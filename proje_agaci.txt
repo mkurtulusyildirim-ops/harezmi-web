@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-11-30 16:03:02
+📅 Tarih: 2026-11-30 16:19:28
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -265,8 +265,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (1.6 MB)
-│   │   └── 📄 app.log  (6.5 KB)
+│   │   ├── 📄 access.log  (2.3 MB)
+│   │   └── 📄 app.log  (9.1 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -311,19 +311,17 @@
 │   │   ├── 📄 README.md  (590.0 B)
 │   │   └── 🐍 smoke_load.py  (2.4 KB)
 │   └── 📁 web/
-│       ├── 🖼️ ahu_preview.png  (12.4 KB)
 │       ├── 🐍 bim_fixture.py  (2.4 KB)
 │       ├── ⚙️ editor_fixtures.json  (31.1 KB)
 │       ├── 🐍 envelope_fixture.py  (3.6 KB)
 │       ├── ⚙️ package-lock.json  (7.3 KB)
 │       ├── ⚙️ package.json  (171.0 B)
-│       ├── 🖼️ psychro_preview.png  (134.0 KB)
-│       ├── ⚙️ revision_test_results.json  (88.0 B)
 │       ├── 🐍 shell_fixture.py  (1.6 KB)
 │       ├── 🐍 test_accessibility.py  (1.3 KB)
 │       ├── 🐍 test_admin_access.py  (5.6 KB)
 │       ├── 🐍 test_advanced_features.py  (10.2 KB)
 │       ├── 🐍 test_bim.py  (7.8 KB)
+│       ├── 🐍 test_branding.py  (3.5 KB)
 │       ├── 🐍 test_commercial.py  (5.3 KB)
 │       ├── 📄 test_design_dom.cjs  (5.4 KB)
 │       ├── 📄 test_design_state.cjs  (3.4 KB)
@@ -343,9 +341,7 @@
 │       ├── 🐍 test_subscription_admin.py  (4.0 KB)
 │       ├── 🐍 test_ventilation_parity.py  (11.3 KB)
 │       ├── 🐍 test_web_regression.py  (10.9 KB)
-│       ├── 🐍 test_workflow_features.py  (12.6 KB)
-│       ├── 🖼️ vrf-pipe_preview.png  (38.6 KB)
-│       └── 🖼️ vrf-wire_preview.png  (45.9 KB)
+│       └── 🐍 test_workflow_features.py  (12.6 KB)
 ├── 🐍 agac_olustur.py  (4.1 KB)
 ├── ⚙️ compose.pilot.yml  (917.0 B)
 ├── 📄 Dockerfile  (1.2 KB)
@@ -363,7 +359,7 @@
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
-   Toplam Dosya  : 313
-   Python Dosya  : 221
-   Toplam Python Satırı : 61,517
+   Toplam Dosya  : 309
+   Python Dosya  : 222
+   Toplam Python Satırı : 61,616
 ======================================================================

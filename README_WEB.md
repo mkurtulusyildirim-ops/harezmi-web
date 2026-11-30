@@ -28,8 +28,9 @@
   `account_suspended`; hesap ve fiyat vitrini açık kalır). İsteğe bağlı bitiş
   tarihi, kendi hesabını/yöneticiyi koruma (422) ve `admin_audit` kaydı vardır.
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
-  **178/178 OK** (10 yeni test: `test_platform_access.py`); `compileall` temiz.
-  Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
+  **183/183 OK** (10 test `test_platform_access.py`, 5 test `test_branding.py`);
+  `compileall` temiz. Yük dumanı 80 istek/0 hata (83 rps), tasarım DOM testleri
+  12/12 geçti. Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
   alan adı satın alma/DNS, TLS + oturum gateway kurulumu, uzak CI ve ödeme adaptörü
   hâlâ sahibinin kararını bekliyor (alan adı `harezmi.com.tr` olarak belirlendi).
 
