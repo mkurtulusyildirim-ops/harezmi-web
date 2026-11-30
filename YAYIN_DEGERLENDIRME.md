@@ -22,7 +22,7 @@ Masaüstü paritesi kısmi (B−): 4 hesap/iş akışı web'de yok, görsel kiml
 > **Güncel durum (29.11.2026):** §8.1 sertleştirme turunda CI, güvenlik başlıkları/HSTS,
 > imzalı ödeme webhook'u, offsite yedek doğrulaması, KVKK uçları ve gözlemlenebilirlik
 > kapatıldı. Bu bölümdeki 25.11 bulguları tarihsel kayıttır; güncel açık liste §8.1
-> sonundadır. Sürüm kontrolü (`.git`) bu makinede hâlâ yoktur.
+> sonundadır. Sürüm kontrolü (`.git`) 30.11.2026 toparlama turunda kuruldu (bkz. §8.2).
 
 ---
 
@@ -270,3 +270,43 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   sağlayıcıya özgü dönüştürücü yok.
 - LICENSE, görsel kimlik/animasyon, BEP-TR resmî çıktı, birim fiyat kataloğu ve
   masaüstü parite kalemleri (önceki bölümlerdeki liste geçerli).
+
+### 8.2 Toparlama turu — 30.11.2026
+
+**Doğrulanan**
+
+- `python -m unittest discover -s tests/web -p "test_*.py"`: **168 test, 168 OK**.
+- `python -m compileall -q backend tests`: temiz.
+- Çalışma ağacı: **309 dosya, 221 Python dosyası, 60.930 Python satırı** (45 klasör;
+  `proje_agaci.txt` yeniden üretildi).
+
+**Kapananlar**
+
+- **P0-1 (sürüm kontrolü):** `git init -b main` ile depo kuruldu ve ilk commit atıldı
+  (`0d16a05`, 299 dosya, ~5,9 MB). Windows için `core.autocrlf=true`; depo kimliği yerel
+  olarak tanımlandı (`kurtulus.yildirim <kurtulus.yildirim@users.noreply.github.com>`).
+  Uzak depo (origin) henüz tanımlı değil, ekip paylaşımı için sıradaki adım odur.
+- **Sürüm dışı bırakılanlar (`.gitignore` sıkılaştırıldı):** çalışma zamanı verisi
+  (`/data/`, `*.sqlite3`, `*.db`), regresyonun ürettiği `tests/web/*_preview.png`
+  dosyaları, `tests/web/tmp*/` geçici veritabanları, kod tarafından **okunmayan**
+  `backend/data/ai/speaker_model/` (~85 MB) ve `backend/data/ai/*.npy` ses izi artığı
+  (gerçek profiller proje verisinde `ses_profili` anahtarında tutulur).
+- **Çalışma ağacı temizliği:** dünkü koşudan kalan `tests/web/tmpeo50o4kd`
+  (884 KB SQLite) ve elle inceleme PNG'leri kaldırıldı; `proje_agaci.txt` güncellendi
+  (bayat `full_regression.log` / `revision_test_results.json` kayıtları artık yok).
+- **`agac_olustur.py`:** çıktı önce dosyaya yazılıyor ve stdout UTF-8'e sabitleniyor;
+  betik cp1254 konsolunda emoji/Türkçe karakter yüzünden düşüp dosyayı yazamıyordu.
+
+**Hâlâ açık (bu turda kapatılmadı)**
+
+- LICENSE dosyası: lisans seçimi hukuki/ticari bir karar olduğu için sahibine bırakıldı.
+- Gerçek TLS sertifikası, alan adı ve ters proxy yapılandırması; Docker imajının hedef
+  sunucuda derlenmesi ve CI'ın uzak koşusu.
+- Yedekten fiilen geri yükleme tatbikatı.
+- Ödeme sağlayıcısı adaptörü (webhook sözleşmesi hazır, sağlayıcı dönüştürücüsü yok).
+- Görsel kimlik/animasyon paketi, resmî BEP-TR çıktısı, birim fiyat kataloğu ve
+  masaüstü parite kalemleri (önceki bölümlerdeki listeler geçerli).
+
+> Not: Depoda CRLF/LF karışıklığı var (bazı dosyalar CRLF, bazıları LF). Windows'ta
+> `core.autocrlf=true` bunu gizler; ekip/CI ortamında `.gitattributes` ile tek biçime
+> sabitlemek ayrı bir normalizasyon commit'i gerektirir.

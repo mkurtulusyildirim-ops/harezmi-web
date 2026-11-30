@@ -1,5 +1,27 @@
 # Harezmi Jarvis Web — hesap ve grafik revizyonu
 
+## 30 Kasım 2026 — toparlama
+
+- **Sürüm kontrolü:** depo `main` dalında kuruldu, ilk commit atıldı (299 dosya, ~5,9 MB).
+  Uzak depo (`origin`) henüz tanımlı değil; ekip paylaşımı için sıradaki adım odur.
+  Windows'ta `core.autocrlf=true` kullanılıyor, depo kimliği yereldir.
+- **Sürüm dışı bırakılanlar:** çalışma zamanı verisi (`/data/`, `*.sqlite3`, `*.db`),
+  regresyonun ürettiği `tests/web/*_preview.png` dosyaları, `tests/web/tmp*/` geçici
+  veritabanları, kod tarafından okunmayan `backend/data/ai/speaker_model/` (~85 MB) ve
+  `backend/data/ai/*.npy` ses izi artığı (gerçek profiller proje verisinde `ses_profili`
+  anahtarında tutulur, repoda değil).
+- **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` → **168/168 OK**;
+  `python -m compileall -q backend tests` temiz. Çalışma ağacı 309 dosya, 221 Python
+  dosyası, 60.930 Python satırı.
+- **Temizlik:** dünkü koşudan kalan `tests/web/tmpeo50o4kd` geçici SQLite klasörü ve elle
+  inceleme PNG'leri kaldırıldı; `proje_agaci.txt` yeniden üretildi (bayat
+  `full_regression.log` / `revision_test_results.json` kayıtları gitti).
+  `agac_olustur.py` artık çıktıyı önce dosyaya yazıyor ve stdout'u UTF-8'e sabitliyor;
+  cp1254 konsolunda emoji yüzünden düşmüyor.
+- **Açık kalan yayın kalemleri:** LICENSE seçimi, gerçek TLS/alan adı ve ters proxy,
+  yedekten geri yükleme tatbikatı, ödeme sağlayıcı adaptörü. Ayrıntılı liste
+  `YAYIN_DEGERLENDIRME.md` §8.2'de.
+
 
 ## 27 Kasım 2026 — yayın güvenilirliği
 
