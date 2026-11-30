@@ -1,0 +1,37 @@
+{
+  "proje_kunyesi": {
+    "kurumsal_proje_adi": "Yeni Proje",
+    "sehir": "İstanbul",
+    "bina_tipi": "Bina",
+    "kat_sayisi": 5,
+    "toplam_insaat_alani_m2": 1000.0,
+    "mahaller": [],
+    "mekanik": {
+      "isitma": "Merkezi",
+      "sogutma": "VRF"
+    }
+  },
+  "akustik": {
+    "fan_gurultu_db": 99.0,
+    "tahmini_nc": null,
+    "susturucu_onerisi": "Yüksek kayıplı susturucu veya 39.3 m standart susturucu.",
+    "rapor_metni": "### Akustik Ön Değerlendirme (Ampirik)\n- **Tahmini fan ses seviyesi:** 99.0 dBA\n- **NC değerlendirmesi:** Oktav bantlı ses gücü verisi olmadan belirlenemez.\n- **Hedef:** 40.0 dBA\n- **Ön susturucu önerisi:** Yüksek kayıplı susturucu veya 39.3 m standart susturucu.\n- **Not:** Bu sonuç ön değerlendirmedir; nihai seçim için üretici fan spektrumu, kanal geometrisi ve susturucu ekleme kaybı kullanılmalıdır.",
+    "basarili": true
+  },
+  "su_boru_kaybi": {
+    "basinc_kaybi_bar": 0.084,
+    "rapor_metni": "### Su Borusu Basınç Kaybı (Hazen-Williams)\n- **Debi:** 50.0 L/dk\n- **Çap:** 32.0 mm\n- **Uzunluk:** 20.0 m\n- **Malzeme:** Bakır (C=140)\n- **Basınç Kaybı:** 0.084 bar",
+    "basarili": true
+  },
+  "ashrae_taze_hava": {
+    "taze_hava_ls": 55.0,
+    "rapor_metni": "### ASHRAE 62.1 Taze Hava Hesabı\n- **Mahal Tipi:** Ofis\n- **Kişi Sayısı:** 10\n- **Alan:** 100.0 m²\n- **Gerekli Taze Hava:** 55.0 L/s",
+    "basarili": true
+  },
+  "kanal_hesabi": {
+    "debi_m3h": 2000,
+    "basinc_pa": 12.0,
+    "rapor_metni": "### Kanal Hesabı Raporu\n- **Toplam Debi:** 2000.0 m³/h\n- **Tahmini Basınç Kaybı:** 12.0 Pa",
+    "basarili": true
+  }
+}

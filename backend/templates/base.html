@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harezmi Jarvis - Web</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-blue-900 text-white p-4 shadow-md flex justify-between items-center">
+        <h1 class="text-xl font-bold"><a href="/">Harezmi Jarvis Mekanik Tesisat</a></h1>
+        <div class="text-sm">Kullanıcı: Admin</div>
+    </nav>
+    <div class="flex h-screen">
+        <!-- Sol Menü (Sekmeler) -->
+        <aside class="w-64 bg-white shadow-md p-4 overflow-y-auto">
+            <ul class="space-y-2">
+                <li><a href="/sekme0" class="block p-2 rounded hover:bg-blue-100 font-semibold text-blue-800">0. Proje Künyesi</a></li>
+                <li><a href="/sekme1" class="block p-2 rounded hover:bg-blue-100 font-semibold text-blue-800">1. U Değeri / Isıl Performans</a></li>
+                <li><a href="#" class="block p-2 rounded text-gray-500 cursor-not-allowed">2. Isı Kaybı (Yakında)</a></li>
+                <li><a href="#" class="block p-2 rounded text-gray-500 cursor-not-allowed">4. Havalandırma (Yakında)</a></li>
+            </ul>
+        </aside>
+        <!-- İçerik Alanı -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

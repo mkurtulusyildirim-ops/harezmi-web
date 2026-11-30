@@ -1,0 +1,177 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<!-- Alpine.js Kütüphanesi (Sayfa yenilenmeden işlem yapmak için) -->
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<div class="max-w-7xl mx-auto" x-data="projeFormu()">
+    
+    <!-- Başarı Mesajı -->
+    {% if basari_mesaji %}
+    <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
+        <strong class="font-bold">Başarılı!</strong>
+        <span class="block sm:inline">{{ basari_mesaji }}</span>
+    </div>
+    {% endif %}
+
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">🏗️ Proje Tanımı ve Künyesi</h2>
+        <div class="space-x-2">
+            <button @click="ekbHesapla()" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow transition">
+                ⚡ EKB Simüle Et
+            </button>
+        </div>
+    </div>
+
+    <form action="/sekme0/kaydet" method="POST" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- SOL SÜTUN -->
+        <div class="space-y-6">
+            <!-- Proje Künyesi -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-blue-500">
+                <h3 class="font-bold text-lg mb-4 text-blue-800">📋 Proje Künyesi ve Konum</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Proje Adı</label>
+                        <input type="text" name="proje_adi" x-model="form.proje_adi" class="mt-1 block w-full border border-gray-300 rounded-md p-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Ada / Parsel</label>
+                        <input type="text" name="ada_parsel" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Blok</label>
+                        <input type="text" name="blok" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Şehir</label>
+                        <select name="sehir" x-model="form.sehir" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                            {% for sehir in sehirler %}
+                            <option value="{{ sehir }}">{{ sehir }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">İlçe</label>
+                        <input type="text" name="ilce" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bina Geometrisi -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-indigo-500">
+                <h3 class="font-bold text-lg mb-4 text-indigo-800">📐 Bina ve Geometri</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Bina Tipi</label>
+                        <select name="bina_tipi" x-model="form.bina_tipi" @change="mahalleriGuncelle()" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                            {% for tip in bina_tipleri %}
+                            <option value="{{ tip }}">{{ tip }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Yükseklik (m)</label>
+                        <input type="number" name="yukseklik" x-model="form.yukseklik" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Genişlik (m)</label>
+                        <input type="number" name="genislik" x-model="form.genislik" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ SÜTUN -->
+        <div class="space-y-6">
+            <!-- Mahal Dağılımı (Dinamik) -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-orange-500">
+                <h3 class="font-bold text-lg mb-4 text-orange-800">📋 Mahal Dağılımı ve Adetleri</h3>
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                    <template x-for="mahal in aktifMahaller" :key="mahal">
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                            <span class="text-sm font-medium text-gray-700" x-text="mahal"></span>
+                            <input type="number" :name="'mahal_' + mahal" value="0" min="0" class="w-20 border border-gray-300 rounded p-1 text-center">
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- EKB Simülasyon Sonucu -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-emerald-500">
+                <h3 class="font-bold text-lg mb-4 text-emerald-800">📊 EKB Performans Öngörüsü</h3>
+                <div class="text-center p-6 rounded-lg bg-gray-100 border border-gray-200" :class="ekbSonuc ? 'bg-' + ekbSonuc.renk + '-100' : ''">
+                    <div class="text-sm text-gray-500 mb-1">ÖNGÖRÜLEN EKB SINIFI</div>
+                    <div class="text-4xl font-bold mb-2" x-text="ekbSonuc ? ekbSonuc.ekb_sinifi : '-'" :class="ekbSonuc ? 'text-' + ekbSonuc.renk + '-600' : 'text-gray-400'"></div>
+                    <div class="text-sm text-gray-600" x-text="ekbSonuc ? ekbSonuc.ozgul_tuketim + ' kWh/m².yıl' : 'Hesaplama bekleniyor...'"></div>
+                </div>
+            </div>
+            
+            <!-- Kaydet Butonu -->
+            <div class="bg-white p-4 rounded-lg shadow flex justify-end">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition transform hover:scale-105">
+                    💾 Projeyi Kaydet
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function projeFormu() {
+    return {
+        form: {
+            proje_adi: '',
+            sehir: 'İSTANBUL',
+            bina_tipi: 'Okul',
+            yukseklik: '',
+            genislik: ''
+        },
+        aktifMahaller: [],
+        ekbSonuc: null,
+        mahalSozlugu: {
+            "Okul": ["Sınıf", "Öğretmen Odası", "Laboratuvar", "Kütüphane", "Yemekhane", "Spor Salonu", "Koridor", "Teknik Merkez"],
+            "Hastane": ["Yatak Odası", "Ameliyathane", "Poliklinik", "Radyoloji", "Laboratuvar", "Eczane", "Depo", "Teknik Merkez"],
+            "Otel": ["Misafir Odası", "Lobi", "Restoran", "Toplantı Salonu", "Spa", "Çamaşırhane", "Teknik Merkez"],
+            "Konut": ["Daire", "Banyo", "Mutfak", "Balkon", "Otopark", "Sığınak"],
+            "Yüksek Bina": ["Ofis", "Konferans Salonu", "Koridor", "Kafe", "WC", "Teknik Kat"],
+            "Ofis": ["Özel Ofis", "Toplantı Odası", "Koridor", "WC", "Kafe", "Arşiv"],
+            "AVM": ["Mağaza", "Food Court", "Sinema", "WC", "Teknik Oda", "Depo"],
+            "Spor Tesisi": ["Soyunma Odası", "Fitness", "Yüzme Havuzu", "Salon", "Banyo", "Teknik Oda"],
+            "Endüstriyel": ["Üretim", "Depo", "Boya", "Soyunma", "Ofis", "Kazan Dairesi"]
+        },
+        init() {
+            this.mahalleriGuncelle();
+        },
+        mahalleriGuncelle() {
+            this.aktifMahaller = this.mahalSozlugu[this.form.bina_tipi] || [];
+        },
+        async ekbHesapla() {
+            let formData = new FormData();
+            formData.append('genislik', this.form.genislik || 0);
+            formData.append('yukseklik', this.form.yukseklik || 0);
+            formData.append('sehir', this.form.sehir);
+
+            try {
+                let response = await fetch('/api/sekme0/hesapla_ekb', {
+                    method: 'POST',
+                    body: formData
+                });
+                let result = await response.json();
+                
+                if(result.status === 'success') {
+                    let sinif = result.data.ekb_sinifi;
+                    let renkMap = {"A": "green", "B": "lime", "C": "yellow", "D": "orange", "E": "red", "F": "red"};
+                    result.data.renk = renkMap[sinif] || "blue";
+                    this.ekbSonuc = result.data;
+                } else {
+                    alert("Hesaplama Hatası: " + result.message);
+                }
+            } catch (e) {
+                alert("Sunucuya bağlanılamadı.");
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

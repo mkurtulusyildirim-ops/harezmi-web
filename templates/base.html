@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Statik varlık sürümü: static/js veya static/css değiştiğinde aşağıdaki ?v= damgasını artırın;
+     aksi halde tarayıcı önbelleği eski JS/CSS'i servis eder (StaticFiles Cache-Control göndermiyor). #}
+  <title>MEK · Mechanical Engineering Kit</title>
+  <link rel="stylesheet" href="/static/css/workspace.css?v=20261125-u4">
+  {% if active_tab == 1 %}<script src="/static/js/tailwind.min.js?v=20261125-u4"></script>{% endif %}
+  <script>
+    window.harezmiProject = localStorage.getItem('harezmi-project') || 'default';
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, options = {}) => {
+      const url = typeof input === 'string' ? new URL(input, location.origin) : new URL(input.url);
+      if (url.origin === location.origin && url.pathname.startsWith('/api/')) {
+        options.headers = new Headers(options.headers || {});
+        options.headers.set('X-Project-ID', window.harezmiProject);
+      }
+      return nativeFetch(input, options);
+    };
+  </script>
+  <script src="/static/js/mek_i18n.js?v=20261125-u4"></script><script src="/static/js/workspace.js?v=20261125-u4" defer></script>
+  <script src="/static/js/module_docs.js?v=20261125-u4" defer></script>
+  <script src="/static/js/module_guide.js?v=20261125-u4" defer></script>
+  {% if active_tab in (4, 19) %}<script type="importmap">{"imports":{"three":"/static/js/three/three.module.js"}}</script>{% endif %}
+  {% if active_tab != 1 %}<script src="/static/js/chart.js?v=20261125-u4" defer></script>{% endif %}
+  <script src="/static/js/visuals.js?v=20261125-u4" defer></script>
+  <script src="/static/js/design_state.js?v=20261125-u4" defer></script>
+  <script src="/static/js/design_editors.js?v=20261125-u4" defer></script>
+</head>
+<body data-tab="{{ active_tab|default(18) }}">
+  <a class="skip-link" href="#workspace">İçeriğe geç</a>
+  <aside class="sidebar" aria-label="Ana menü">
+    <a class="brand" href="/"><span class="brand-icon">M</span><span>MEK<small>MEKANİK TESİSAT ÇALIŞMA ALANI</small></span></a>
+    <div class="nav-group">PROJE</div>
+    <a href="/" data-nav="18">▦ <span>Proje Panosu</span></a>
+    <a href="/sekme0" data-nav="0">▤ <span>Proje Künyesi</span></a>
+    <a href="/sekme19" data-nav="19">⬡ <span>BIM Model ve Hesap</span></a>
+    <div class="nav-group">HESAP VE TASARIM</div>
+    {% for id,label in [(1,'U Değeri / Isıl Performans'),(2,'Isı Kaybı'),(3,'Isı Kazancı'),(4,'Havalandırma'),(5,'Klima Santrali'),(6,'Isıtma'),(7,'Soğutma'),(8,'Havuz'),(9,'Sıhhi Tesisat'),(10,'Yangın'),(11,'Buhar')] %}
+    <a href="/sekme{{id}}" data-nav="{{id}}"><span class="nav-number">{{'%02d'|format(id)}}</span><span>{{label}}</span></a>
+    {% endfor %}
+    <div class="nav-group">ANALİZ VE TESLİM</div>
+    {% for id,label in [(12,'Raporlama'),(13,'Enerji Simülasyonu'),(14,'PDF Denetimi'),(15,'DXF Denetimi'),(16,'Hakediş & Keşif'),(17,'Yapay Zeka Asistanı')] %}
+    <a href="/sekme{{id}}" data-nav="{{id}}"><span class="nav-number">{{id}}</span><span>{{label}}</span></a>
+    {% endfor %}
+    {% if admin %}
+    <div class="nav-group">SİSTEM</div>
+    <a href="/admin" data-nav="admin">⚙ <span>Yönetici Paneli</span></a>
+    {% endif %}
+    <div class="sidebar-foot">MEK<br><span>Yerel proje çalışma alanı</span></div>
+  </aside>
+  <div class="app-body">
+    <header class="topbar"><button class="mobile-menu" aria-label="Menüyü aç" onclick="document.body.classList.toggle('menu-open')">☰</button>
+      <div class="breadcrumb">Çalışma alanı <span>/</span> <strong>{{title|default('U Değeri')}}</strong></div>
+      <select id="mek-language" aria-label="Language / Dil" style="max-width:130px"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option></select><div id="account-status" role="status" style="padding:8px;font-size:12px"></div>
+      <script>document.addEventListener('DOMContentLoaded',async()=>{try{const r=await fetch('/api/web/account');if(!r.ok)return;const a=await r.json();document.getElementById('account-status').textContent=a.plan==='local'?MEK.t('Yerel çalışma alanı'):a.period+' · '+a.plan+' · Her sekmede ayda '+a.limit_per_tab+' rapor';}catch{}});</script>
+      <div class="topbar-actions">
+        <button class="icon-button" id="docs-open" type="button" aria-label="Yöntem ve standartlar" aria-expanded="false" aria-controls="docs-drawer" title="Yöntem, formüller ve standartlar">ℹ</button>
+        <div class="project-switch"><label for="project-select">AKTİF PROJE</label><select id="project-select" aria-label="Aktif proje"><option>Yükleniyor…</option></select><a href="/sekme0" class="icon-button" title="Proje yönetimi">＋</a></div>
+      </div>
+    </header>
+    <main class="main-content" id="workspace" tabindex="-1">{% block content %}{% endblock %}</main>
+    <footer class="app-footer">MEK <span>Hesaplar aktif projeye kaydedilir.</span></footer>
+  </div>
+  <div class="docs-backdrop" id="docs-backdrop" hidden></div>
+  <aside class="docs-drawer" id="docs-drawer" role="dialog" aria-modal="true" aria-labelledby="docs-title" hidden>
+    <div class="docs-head">
+      <div><p class="eyebrow">YÖNTEM VE STANDARTLAR</p><h2 id="docs-title">Modül hakkında</h2></div>
+      <button class="icon-button" id="docs-close" type="button" aria-label="Belgeyi kapat">✕</button>
+    </div>
+    <div class="docs-body" id="docs-body"></div>
+  </aside>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

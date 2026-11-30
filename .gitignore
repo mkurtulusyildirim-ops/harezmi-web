@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Ortam ve sırlar
+.env
+.env.*
+!.env.production.example
+
+# Çalışma zamanı verisi (kaynak/referans verisi backend/data altında tutulur)
+/data/
+*.sqlite3
+*.db
+
+# Kullanılmayan ön eğitimli konuşmacı modeli (~85 MB).
+# Web uygulaması ses izini MFCC ile kendi üretir; bu dizini okuyan kod yoktur.
+# Ayrı bir depoda/artefakt sunucusunda tutulmalı, repoya girmemeli.
+backend/data/ai/speaker_model/
+# Ses profili artıkları: gerçek profiller proje verisinde (ses_profili) tutulur.
+backend/data/ai/*.npy
+
+# Günlükler ve yerel çalıştırma artıkları
+*.log
+_run_*.txt
+_run_out.log
+_run_err.log
+
+# Node / tarayıcı testleri
+node_modules/
+tests/web/node_modules/
+tests/web/revision_test_results.json
+# Regresyon koşusunun ürettiği elle inceleme çıktıları ve geçici veritabanları
+tests/web/*_preview.png
+tests/web/tmp*/
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

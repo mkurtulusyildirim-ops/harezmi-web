@@ -1,0 +1,2026 @@
+{
+    "proje_kunyesi": {
+        "kurumsal_proje_adi": "İstanbul Maslak Entegre Sağlık, Konaklama ve Kültür Kompleksi (Master Pro Sürüm v5.0)",
+        "ada_parsel": "2840 Ada / 12 Parsel",
+        "blok": "A Blok Karma Kompleks (Hastane + Otel Rezidans + Otopark & Teknik Merkez)",
+        "bina_tipi": "Karma Kullanım (Sağlık + Turizm + Otopark)",
+        "kat_sayisi": 10,
+        "toplam_insaat_alani_m2": 24500.0,
+        "iklim_bolgesi": 3,
+        "dis_sicaklik_td": -3.0,
+        "ic_hesap_sicakliklari": {
+            "otopark": 15.0,
+            "siginak": 18.0,
+            "poliklinik": 22.0,
+            "ameliyathane": 22.0,
+            "yogun_bakim": 22.0,
+            "otel_oda": 22.0
+        }
+    },
+    "yapi_bilesenleri_ts825": {
+        "DD-HASTANE": {
+            "u_degeri": 0.35,
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                "Alüminyum Kompozit",
+                "8cm Taşyünü",
+                "Bims Blok",
+                "Alçı Sıva"
+            ],
+            "kopru_zammi_yuzde": 5
+        },
+        "DD-OTEL": {
+            "u_degeri": 0.38,
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                "Dekoratif Sıva",
+                "7cm XPS Levha",
+                "Tuvenan Tuğla",
+                "İç Sıva"
+            ],
+            "kopru_zammi_yuzde": 5
+        },
+        "PERDE-BODRUM": {
+            "u_degeri": 0.41,
+            "bilesen_tipi": "Toprak Temaslı Perde",
+            "katmanlar": [
+                "Toprak",
+                "Membran",
+                "7cm XPS",
+                "30cm Beton"
+            ],
+            "kopru_zammi_yuzde": 3
+        },
+        "DÖ-ARA": {
+            "u_degeri": 0.52,
+            "bilesen_tipi": "Kat Arası Döşeme",
+            "katmanlar": [
+                "Şap",
+                "İzolyum Ses",
+                "Asmolen",
+                "Tavan Sıva"
+            ],
+            "kopru_zammi_yuzde": 0
+        },
+        "ÇATI-TERAS": {
+            "u_degeri": 0.32,
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                "Çakıl",
+                "Membran",
+                "10cm XPS",
+                "Buhar Kesici",
+                "Betonarme"
+            ],
+            "kopru_zammi_yuzde": 5
+        }
+    },
+    "kat_bazli_mahal_matrisi": {
+        "Kat-2_Otopark_Teknik": {
+            "alan_m2": 2500.0,
+            "yukseklik_m": 3.5,
+            "toplam_isi_kaybi_w": 68000.0,
+            "sogutma_yuku_w": 0.0,
+            "taze_hava_m3h": 15000.0,
+            "ekipmanlar": [
+                "Yangın Pompası",
+                "Hidrofor Grubu",
+                "MBR Arıtma",
+                "Kazan Dairesi"
+            ]
+        },
+        "Kat-1_Siginak_Otopark": {
+            "alan_m2": 2500.0,
+            "yukseklik_m": 3.0,
+            "toplam_isi_kaybi_w": 45000.0,
+            "sogutma_yuku_w": 8000.0,
+            "taze_hava_m3h": 12000.0,
+            "ekipmanlar": [
+                "HEPA Sığınak Santrali",
+                "Jet-Fanlar",
+                "Duman Damperleri"
+            ]
+        },
+        "Zemin_Hastane_Acil": {
+            "alan_m2": 1800.0,
+            "yukseklik_m": 4.0,
+            "toplam_isi_kaybi_w": 52000.0,
+            "sogutma_yuku_w": 65000.0,
+            "taze_hava_m3h": 18000.0,
+            "ekipmanlar": [
+                "Acil Poliklinik Fancoilleri",
+                "Trikaj Aspiratörleri"
+            ]
+        },
+        "Kat1_Hastane_Laboratuvar": {
+            "alan_m2": 1800.0,
+            "yukseklik_m": 3.5,
+            "toplam_isi_kaybi_w": 48000.0,
+            "sogutma_yuku_w": 60000.0,
+            "taze_hava_m3h": 16000.0,
+            "ekipmanlar": [
+                "Laboratuvar Çeker Ocak Egzozları",
+                "Sterilizasyon Buhar Hattı"
+            ]
+        },
+        "Kat2_Hastane_Ameliyathane": {
+            "alan_m2": 1600.0,
+            "yukseklik_m": 3.8,
+            "toplam_isi_kaybi_w": 42000.0,
+            "sogutma_yuku_w": 85000.0,
+            "taze_hava_m3h": 24000.0,
+            "ekipmanlar": [
+                "AHU-HASTANE-01 (%100 Taze Havalı Hijyenik)",
+                "Laminar Flow Üniteleri"
+            ]
+        },
+        "Kat3_Hastane_Yatakhane": {
+            "alan_m2": 1800.0,
+            "yukseklik_m": 3.2,
+            "toplam_isi_kaybi_w": 39000.0,
+            "sogutma_yuku_w": 45000.0,
+            "taze_hava_m3h": 10000.0,
+            "ekipmanlar": [
+                "Hasta Odası 4 Borulu Fancoiller",
+                "Tıbbi Gaz Panelleri"
+            ]
+        },
+        "Kat4_Otel_Lobi_Restoran": {
+            "alan_m2": 1200.0,
+            "yukseklik_m": 4.5,
+            "toplam_isi_kaybi_w": 35000.0,
+            "sogutma_yuku_w": 55000.0,
+            "taze_hava_m3h": 14000.0,
+            "ekipmanlar": [
+                "AHU-OTEL-01 (Konfor Santrali)",
+                "Mutfak Davlumbaz Egzoz Sistemi"
+            ]
+        },
+        "Kat5_Otel_Konaklama_1": {
+            "alan_m2": 1000.0,
+            "yukseklik_m": 2.8,
+            "toplam_isi_kaybi_w": 28000.0,
+            "sogutma_yuku_w": 32000.0,
+            "taze_hava_m3h": 4000.0,
+            "ekipmanlar": [
+                "Otel Odası Gizli Tavan Fancoilleri",
+                "VRF İç Üniteleri"
+            ]
+        },
+        "Kat6_Otel_Konaklama_2": {
+            "alan_m2": 1000.0,
+            "yukseklik_m": 2.8,
+            "toplam_isi_kaybi_w": 28000.0,
+            "sogutma_yuku_w": 32000.0,
+            "taze_hava_m3h": 4000.0,
+            "ekipmanlar": [
+                "Otel Odası Gizli Tavan Fancoilleri",
+                "VRF İç Üniteleri"
+            ]
+        },
+        "Kat7_Otel_Konaklama_3": {
+            "alan_m2": 1000.0,
+            "yukseklik_m": 2.8,
+            "toplam_isi_kaybi_w": 28000.0,
+            "sogutma_yuku_w": 32000.0,
+            "taze_hava_m3h": 4000.0,
+            "ekipmanlar": [
+                "Otel Odası Gizli Tavan Fancoilleri",
+                "VRF İç Üniteleri"
+            ]
+        },
+        "Kat8_Otel_VIP_Suit_Teras": {
+            "alan_m2": 900.0,
+            "yukseklik_m": 3.5,
+            "toplam_isi_kaybi_w": 25000.0,
+            "sogutma_yuku_w": 30000.0,
+            "taze_hava_m3h": 3500.0,
+            "ekipmanlar": [
+                "VIP Suit Klima Cihazları",
+                "Kapalı Havuz Nem Alma Santrali"
+            ]
+        }
+    },
+    "detayli_mekanik_ekipman_ve_hidrolik": {
+        "yangin_sistemi_nfpa": {
+            "standart": "NFPA 13 / NFPA 20",
+            "ana_yangin_pompasi_gpm": 750,
+            "ana_yangin_pompasi_basinc_bar": 10.5,
+            "dizel_yedek_pompa_gpm": 750,
+            "jokey_pompa_gpm": 10,
+            "yangin_suyu_deposu_m3": 150.0,
+            "boru_caplari": {
+                "ana_besleme": "DN 150 Çelik",
+                "kolonlar": "DN 100 Çelik",
+                "bransmanlar": "DN 25 - DN 32"
+            }
+        },
+        "sihhi_ve_aritma_sistemi": {
+            "kullanim_suyu_hidroforu": {
+                "debi_m3h": 35.0,
+                "basinc_bar": 8.5,
+                "tip": "3 x %50 Frekans Konvertörlü Kademeli Paket"
+            },
+            "gri_su_aritma_mbr": {
+                "kapasite_m3_gun": 60.0,
+                "teknoloji": "Membran Biyoreaktör + UV Dezenfeksiyon",
+                "kullanim_yeri": "Rezervuar Besleme ve Peyzaj"
+            },
+            "su_depolari_m3": {
+                "kullanim_suyu": 120.0,
+                "gri_su_dengeleme": 50.0,
+                "yagmur_suyu": 40.0
+            }
+        },
+        "isitma_ve_sogutma_merkezi": {
+            "kazan_dairesi": "3 x 600 kW Kaskad Yoğuşmalı Çelik Kazan",
+            "chiller_grubu": "2 x 400 kW Hava Soğutmalı Screw Chiller",
+            "genlesme_tanki_lt": 750,
+            "sirkulasyon_pompasi": "In-line Frekans Konvertörlü (14 mSS, 60 m³/h)"
+        },
+        "buhar_ve_havuz_sistemleri": {
+            "buhar_kazani_kg_h": 600,
+            "buhar_kullanim_yeri": "Sterilizasyon, Çamaşırhane ve Mutfak Nemlendirme",
+            "kapali_havuz_m3": 300.0,
+            "havuz_sirkulasyon_suresi_saat": 4.0,
+            "havuz_filtrasyon_ve_nem_alma": "Kum Filtresi + Klor Dozaj Otomasyonu + 4000 m³/h Nem Alma Santrali"
+        }
+    },
+    "yapi_bilesenleri": {
+        "DD1": 0.432,
+        "DD2": 0.47,
+        "DD3": 0.526,
+        "DD4": 0.423,
+        "DD5": 0.437,
+        "DD6": 0.288,
+        "DD7": 0.423,
+        "DD8": 0.419,
+        "DÖ1": 0.522,
+        "DÖ2": 0.511,
+        "DÖ3": 0.486,
+        "DÖ4": 2.002,
+        "DÖ5": 2.971,
+        "DÖ6": 0.517,
+        "ÇA1": 0.437,
+        "ÇA2": 0.37,
+        "ÇA3": 0.39,
+        "ÇA4": 0.386,
+        "ÇA5": 0.364,
+        "ÇA6": 0.387,
+        "ÇA7": 0.366,
+        "ÇA8": 0.382,
+        "İD1": 0.854,
+        "İD2": 1.667
+    },
+    "yapi_detaylari": {
+        "DD1": {
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "30.0",
+                    "lamda": "2.50",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Çimento Harçlı Sıva",
+                    "d": "1.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "7.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.10.2",
+                    "ad": "Isı Yalıtım Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.08",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD2": {
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "8.5",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.1",
+                    "ad": "Cam Yünü Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "13.5",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Dış Sıva",
+                    "d": "3.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD3": {
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                {
+                    "kod": "6.3.1",
+                    "ad": "Alçı Levha",
+                    "d": "1.25",
+                    "lamda": "0.35",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Yapıştırıcı Harç",
+                    "d": "1.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "19.0",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Dış Sıva",
+                    "d": "3.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD4": {
+            "bilesen_tipi": "Toprak Temaslı Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Betonarme Perde Duvar",
+                    "d": "30.0",
+                    "lamda": "2.50",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Düzeltme Sıvası",
+                    "d": "3.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "7.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.10.2",
+                    "ad": "Su Yalıtım Membranı",
+                    "d": "0.6",
+                    "lamda": "0.08",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD5": {
+            "bilesen_tipi": "Toprak Temaslı Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Betonarme Perde Duvar",
+                    "d": "30.0",
+                    "lamda": "2.50",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Düzeltme Sıvası",
+                    "d": "3.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "7.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD6": {
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                {
+                    "kod": "6.3.1",
+                    "ad": "Alçı Levha",
+                    "d": "1.25",
+                    "lamda": "0.35",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Yapıştırıcı Harç",
+                    "d": "1.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "22.5",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Yapıştırıcı Harç",
+                    "d": "1.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.10.2",
+                    "ad": "Isı Yalıtım Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.08",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD7": {
+            "bilesen_tipi": "Toprak Temaslı Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "7.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.10.2",
+                    "ad": "Su Yalıtım Membranı",
+                    "d": "0.6",
+                    "lamda": "0.08",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Düzeltme Sıvası",
+                    "d": "3.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Betonarme Perde Duvar",
+                    "d": "30.0",
+                    "lamda": "2.50",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DD8": {
+            "bilesen_tipi": "Dış Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "30.0",
+                    "lamda": "2.50",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Çimento Harçlı Sıva",
+                    "d": "1.0",
+                    "lamda": "1.60",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "7.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.10.2",
+                    "ad": "Isı Yalıtım Sıvası",
+                    "d": "0.8",
+                    "lamda": "0.08",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "11.3.1.3.2",
+                    "ad": "Havalandırma Boşluğu",
+                    "d": "3.0",
+                    "lamda": "0.167",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ1": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "8.1.2",
+                    "ad": "Parke Kaplama",
+                    "d": "0.8",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Tesviye Betonu",
+                    "d": "2.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Şap (Harç)",
+                    "d": "4.0",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.1",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "1.0",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ2": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "1.8",
+                    "ad": "Karo Mozaik",
+                    "d": "1.5",
+                    "lamda": "1.3",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Tesviye Betonu",
+                    "d": "2.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Şap (Harç)",
+                    "d": "4.0",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Grobeton",
+                    "d": "15.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "3.1",
+                    "ad": "Blokaj",
+                    "d": "15.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ3": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "8.1.2",
+                    "ad": "Ahşap Parke",
+                    "d": "0.8",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "8.1.2",
+                    "ad": "Ahşap Kör Döşeme",
+                    "d": "2.0",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Tesviye Betonu",
+                    "d": "2.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Grobeton",
+                    "d": "15.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "3.1",
+                    "ad": "Blokaj",
+                    "d": "15.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ4": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "8.1.2",
+                    "ad": "Parke Kaplama",
+                    "d": "0.8",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Çimento Harçlı Şap",
+                    "d": "3.0",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "6.5",
+                    "ad": "Kartonlu Alçı Levha",
+                    "d": "1.25",
+                    "lamda": "0.25",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ5": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "8.1.2",
+                    "ad": "Parke Kaplama",
+                    "d": "0.8",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Çimento Harçlı Şap",
+                    "d": "3.0",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.8.2",
+                    "ad": "Anorganik Esaslı Dış Sıva",
+                    "d": "0.6",
+                    "lamda": "0.35",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "DÖ6": {
+            "bilesen_tipi": "Döşeme",
+            "katmanlar": [
+                {
+                    "kod": "8.1.2",
+                    "ad": "Parke Kaplama",
+                    "d": "0.8",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Tesviye Betonu",
+                    "d": "2.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Şap (Harç)",
+                    "d": "4.0",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "5.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.6",
+                    "ad": "Şap (Harç)",
+                    "d": "2.5",
+                    "lamda": "1.4",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.1",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "1.0",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA1": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Camyünü Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA2": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Eğim Betonu",
+                    "d": "5.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "3.1",
+                    "ad": "Çakıl",
+                    "d": "10.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA3": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Eğim Betonu",
+                    "d": "5.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA4": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Eğim Betonu",
+                    "d": "5.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Harç",
+                    "d": "3.0",
+                    "lamda": "1.6",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "1.8",
+                    "ad": "Karo Döşeme Kaplaması",
+                    "d": "1.5",
+                    "lamda": "1.3",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA5": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Eğim Betonu",
+                    "d": "5.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "3.1",
+                    "ad": "Çakıl",
+                    "d": "10.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.2",
+                    "ad": "Harç",
+                    "d": "5.0",
+                    "lamda": "1.6",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "1.8",
+                    "ad": "Karo Döşeme Kaplaması",
+                    "d": "1.5",
+                    "lamda": "1.3",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA6": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.2",
+                    "ad": "Eğim Betonu",
+                    "d": "5.0",
+                    "lamda": "1.65",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "8.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "5.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA7": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "8.2.1",
+                    "ad": "Kontraplak",
+                    "d": "2.5",
+                    "lamda": "0.13",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "6.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "8.1.1",
+                    "ad": "Çatı Tahtası",
+                    "d": "10.0",
+                    "lamda": "0.13",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "8.1.2",
+                    "ad": "Ahşap Kaplama",
+                    "d": "2.0",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "ÇA8": {
+            "bilesen_tipi": "Çatı",
+            "katmanlar": [
+                {
+                    "kod": "4.3",
+                    "ad": "Tavan Sıvası",
+                    "d": "2.0",
+                    "lamda": "0.7",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "5.1.1",
+                    "ad": "Donatılı Beton",
+                    "d": "12.0",
+                    "lamda": "2.5",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.5.2",
+                    "ad": "Taşyünü Yalıtım Levhası",
+                    "d": "6.0",
+                    "lamda": "0.04",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "8.1.1",
+                    "ad": "Çatı Tahtası",
+                    "d": "10.0",
+                    "lamda": "0.13",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "8.1.2",
+                    "ad": "Ahşap Kaplama",
+                    "d": "2.0",
+                    "lamda": "0.2",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "5",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "İD1": {
+            "bilesen_tipi": "İç Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "13.5",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "10.3.2.1.2",
+                    "ad": "XPS Yalıtım Levhası",
+                    "d": "2.0",
+                    "lamda": "0.035",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "0",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        },
+        "İD2": {
+            "bilesen_tipi": "İç Duvar",
+            "katmanlar": [
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "7.1.5.5",
+                    "ad": "Yatay Delikli Tuğla",
+                    "d": "13.5",
+                    "lamda": "0.45",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                },
+                {
+                    "kod": "4.1",
+                    "ad": "İç Sıva",
+                    "d": "2.0",
+                    "lamda": "1.00",
+                    "hafif_harç": false,
+                    "kuvars_kumu": false
+                }
+            ],
+            "kopru_zammi": "0",
+            "psi": "0.00",
+            "chi": "0.00",
+            "bridge_length": "0.0",
+            "bridge_count": "0"
+        }
+    },
+    "kapı_pencereler": {
+        "P-01": 1.4,
+        "K-01": 1.8
+    },
+    "mahaller": {
+        "M-101 Salon": {
+            "metadata": {
+                "kat_adi": "Normal Kat",
+                "kot": "0",
+                "ti": 22.0,
+                "isletme_metni": "Konut",
+                "isitilmayan_hacim": false,
+                "hacim_sicaklik_farki": 5.0
+            },
+            "elemanlar": [
+                {
+                    "kod": "TD-01",
+                    "yon": "Kuzey",
+                    "l": 6.0,
+                    "h": 3.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 0.38,
+                    "dt_manuel": 25.0,
+                    "alan": 18.0,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                },
+                {
+                    "kod": "P-01",
+                    "yon": "Kuzey",
+                    "l": 3.0,
+                    "h": 2.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 1.4,
+                    "dt_manuel": 25.0,
+                    "alan": 6.0,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                },
+                {
+                    "kod": "CT-01",
+                    "yon": "Üst",
+                    "l": 5.0,
+                    "h": 6.5,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 0.22,
+                    "dt_manuel": 25.0,
+                    "alan": 32.5,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                }
+            ],
+            "hesap_sonuclari": [
+                {
+                    "id": 1,
+                    "kod": "TD-01",
+                    "yon": "Kuzey",
+                    "l": 6.0,
+                    "h": 3.0,
+                    "fuga": 0.0,
+                    "brut_alan": 18.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 18.0,
+                    "u": 0.38,
+                    "dt": 25.0,
+                    "q_zamsiz": 171.0,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 171.0,
+                    "ze": 1.0,
+                    "dt_manuel": 25.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                },
+                {
+                    "id": 2,
+                    "kod": "P-01",
+                    "yon": "Kuzey",
+                    "l": 3.0,
+                    "h": 2.0,
+                    "fuga": 0.0,
+                    "brut_alan": 6.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 6.0,
+                    "u": 1.4,
+                    "dt": 25.0,
+                    "q_zamsiz": 209.99999999999997,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 209.99999999999997,
+                    "ze": 1.0,
+                    "dt_manuel": 25.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                },
+                {
+                    "id": 3,
+                    "kod": "CT-01",
+                    "yon": "Üst",
+                    "l": 5.0,
+                    "h": 6.5,
+                    "fuga": 0.0,
+                    "brut_alan": 32.5,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 32.5,
+                    "u": 0.22,
+                    "dt": 25.0,
+                    "q_zamsiz": 178.75,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 178.75,
+                    "ze": 1.0,
+                    "dt_manuel": 25.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                }
+            ],
+            "hesap_ozeti": {
+                "zamsiz_toplam": 559.75,
+                "alan_toplam": 56.5,
+                "d_degeri": 0.0,
+                "sutun_adi": "A",
+                "zd_orani": 0,
+                "qs": 0.0,
+                "toplam_isi": 559.75,
+                "qe": 0,
+                "q_komşu": 0.0,
+                "kopru_toplam": 0.0
+            },
+            "alan": 0.0,
+            "yukseklik": 0.0
+        },
+        "M-102 Yatak Odası": {
+            "metadata": {
+                "kat_adi": "Normal Kat",
+                "kot": "0",
+                "ti": 20.0,
+                "isletme_metni": "Konut",
+                "isitilmayan_hacim": false,
+                "hacim_sicaklik_farki": 5.0
+            },
+            "elemanlar": [
+                {
+                    "kod": "TD-01",
+                    "yon": "Doğu",
+                    "l": 4.0,
+                    "h": 3.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 0.38,
+                    "dt_manuel": 23.0,
+                    "alan": 12.0,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                },
+                {
+                    "kod": "P-01",
+                    "yon": "Doğu",
+                    "l": 1.75,
+                    "h": 2.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 1.4,
+                    "dt_manuel": 23.0,
+                    "alan": 3.5,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                }
+            ],
+            "hesap_sonuclari": [
+                {
+                    "id": 1,
+                    "kod": "TD-01",
+                    "yon": "Doğu",
+                    "l": 4.0,
+                    "h": 3.0,
+                    "fuga": 0.0,
+                    "brut_alan": 12.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 12.0,
+                    "u": 0.38,
+                    "dt": 23.0,
+                    "q_zamsiz": 104.88000000000001,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 104.88000000000001,
+                    "ze": 1.0,
+                    "dt_manuel": 23.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                },
+                {
+                    "id": 2,
+                    "kod": "P-01",
+                    "yon": "Doğu",
+                    "l": 1.75,
+                    "h": 2.0,
+                    "fuga": 0.0,
+                    "brut_alan": 3.5,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 3.5,
+                    "u": 1.4,
+                    "dt": 23.0,
+                    "q_zamsiz": 112.69999999999999,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 112.69999999999999,
+                    "ze": 1.0,
+                    "dt_manuel": 23.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                }
+            ],
+            "hesap_ozeti": {
+                "zamsiz_toplam": 217.57999999999998,
+                "alan_toplam": 15.5,
+                "d_degeri": 0.0,
+                "sutun_adi": "A",
+                "zd_orani": 0,
+                "qs": 0.0,
+                "toplam_isi": 217.57999999999998,
+                "qe": 0,
+                "q_komşu": 0.0,
+                "kopru_toplam": 0.0
+            },
+            "alan": 0.0,
+            "yukseklik": 0.0
+        },
+        "M-103 Mutfak": {
+            "metadata": {
+                "kat_adi": "Normal Kat",
+                "kot": "0",
+                "ti": 20.0,
+                "isletme_metni": "Konut",
+                "isitilmayan_hacim": false,
+                "hacim_sicaklik_farki": 5.0
+            },
+            "elemanlar": [
+                {
+                    "kod": "TD-01",
+                    "yon": "Güney",
+                    "l": 2.66,
+                    "h": 3.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 0.38,
+                    "dt_manuel": 23.0,
+                    "alan": 8.0,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                },
+                {
+                    "kod": "K-01",
+                    "yon": "Güney",
+                    "l": 1.0,
+                    "h": 2.8,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 1.8,
+                    "dt_manuel": 23.0,
+                    "alan": 2.8,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                }
+            ],
+            "hesap_sonuclari": [
+                {
+                    "id": 1,
+                    "kod": "TD-01",
+                    "yon": "Güney",
+                    "l": 2.66,
+                    "h": 3.0,
+                    "fuga": 0.0,
+                    "brut_alan": 7.98,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 7.98,
+                    "u": 0.38,
+                    "dt": 23.0,
+                    "q_zamsiz": 69.7452,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 69.7452,
+                    "ze": 1.0,
+                    "dt_manuel": 23.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                },
+                {
+                    "id": 2,
+                    "kod": "K-01",
+                    "yon": "Güney",
+                    "l": 1.0,
+                    "h": 2.8,
+                    "fuga": 0.0,
+                    "brut_alan": 2.8,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 2.8,
+                    "u": 1.8,
+                    "dt": 23.0,
+                    "q_zamsiz": 115.92,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 115.92,
+                    "ze": 1.0,
+                    "dt_manuel": 23.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                }
+            ],
+            "hesap_ozeti": {
+                "zamsiz_toplam": 185.6652,
+                "alan_toplam": 10.780000000000001,
+                "d_degeri": 0.0,
+                "sutun_adi": "A",
+                "zd_orani": 0,
+                "qs": 0.0,
+                "toplam_isi": 185.6652,
+                "qe": 0,
+                "q_komşu": 0.0,
+                "kopru_toplam": 0.0
+            },
+            "alan": 0.0,
+            "yukseklik": 0.0
+        },
+        "M-104 Banyo": {
+            "metadata": {
+                "kat_adi": "Normal Kat",
+                "kot": "0",
+                "ti": 24.0,
+                "isletme_metni": "Konut",
+                "isitilmayan_hacim": false,
+                "hacim_sicaklik_farki": 5.0
+            },
+            "elemanlar": [
+                {
+                    "kod": "ID-01",
+                    "yon": "İç",
+                    "l": 4.0,
+                    "h": 3.5,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 1.2,
+                    "dt_manuel": 4.0,
+                    "alan": 14.0,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                },
+                {
+                    "kod": "TTD-02",
+                    "yon": "Alt",
+                    "l": 2.5,
+                    "h": 2.6,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "fuga": 0.0,
+                    "ze": 1.0,
+                    "u": 0.45,
+                    "dt_manuel": 15.0,
+                    "alan": 6.5,
+                    "cam": "",
+                    "dograma": "",
+                    "ic_golge": "",
+                    "dis_golge": "",
+                    "shgc": 0.0,
+                    "psi": 0.0,
+                    "chi": 0.0,
+                    "psi_uzunluk": 0.0,
+                    "chi_adet": 0,
+                    "zemin_temasli": false
+                }
+            ],
+            "hesap_sonuclari": [
+                {
+                    "id": 1,
+                    "kod": "ID-01",
+                    "yon": "İç",
+                    "l": 4.0,
+                    "h": 3.5,
+                    "fuga": 0.0,
+                    "brut_alan": 14.0,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 14.0,
+                    "u": 1.2,
+                    "dt": 4.0,
+                    "q_zamsiz": 67.2,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 67.2,
+                    "ze": 1.0,
+                    "dt_manuel": 4.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                },
+                {
+                    "id": 2,
+                    "kod": "TTD-02",
+                    "yon": "Alt",
+                    "l": 2.5,
+                    "h": 2.6,
+                    "fuga": 0.0,
+                    "brut_alan": 6.5,
+                    "adet": 1,
+                    "bosluk": 0.0,
+                    "net_alan": 6.5,
+                    "u": 0.45,
+                    "dt": 15.0,
+                    "q_zamsiz": 43.87500000000001,
+                    "zh": 0,
+                    "zw": 0,
+                    "zd": 0,
+                    "z_toplam": 0,
+                    "q_nihai": 43.87500000000001,
+                    "ze": 1.0,
+                    "dt_manuel": 15.0,
+                    "kopru_ek": 0,
+                    "zemin_ek": 0
+                }
+            ],
+            "hesap_ozeti": {
+                "zamsiz_toplam": 111.07500000000002,
+                "alan_toplam": 20.5,
+                "d_degeri": 0.0,
+                "sutun_adi": "A",
+                "zd_orani": 0,
+                "qs": 0.0,
+                "toplam_isi": 111.07500000000002,
+                "qe": 0,
+                "q_komşu": 0.0,
+                "kopru_toplam": 0.0
+            },
+            "alan": 0.0,
+            "yukseklik": 0.0
+        }
+    }
+}

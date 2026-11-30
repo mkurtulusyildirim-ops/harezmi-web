@@ -1,0 +1,46 @@
+{
+    "01 Havuz": {
+        "metadata": {
+            "kat_adi": "",
+            "kot": "0",
+            "ti": 20.0,
+            "isletme_metni": "1 (Sürekli İşletme)",
+            "isitilmayan_hacim": false,
+            "hacim_sicaklik_farki": 5.0
+        },
+        "elemanlar": [
+            {
+                "kod": "DD1",
+                "yon": "K",
+                "l": 2.0,
+                "h": 5.0,
+                "adet": 1,
+                "bosluk": 0.0,
+                "fuga": 0.0,
+                "ze": 1.0,
+                "u": 0.5637,
+                "dt_manuel": null,
+                "alan": 10.0,
+                "cam": "",
+                "dograma": "",
+                "ic_golge": "",
+                "dis_golge": "",
+                "shgc": 0.0,
+                "psi": 0.0,
+                "chi": 0.0,
+                "psi_uzunluk": 0.0,
+                "chi_adet": 0,
+                "zemin_temasli": false
+            }
+        ],
+        "alan": "0.0",
+        "yukseklik": "0.0",
+        "toplam_kat": "1",
+        "bulundugu_kat": "1",
+        "t_komşu": "None",
+        "a_komşu": "0.0",
+        "havalandirma_tipi": "Doğal",
+        "gerikazanim_verimi": "0.0",
+        "mekanik_debi": "0"
+    }
+}

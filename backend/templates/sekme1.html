@@ -1,0 +1,477 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<!-- Chart.js kütüphanesi (En güncel ve stabil sürüm) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+<style>[x-cloak]{display:none!important}</style>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('uHesabiApp', () => ({
+        sehirler: [], bilesenTipleri: [], malzemeler: [], kutuphane: { bilesenler: {}, saydamlar: {} },
+        yukleniyor: false, hataMesaji: '', sonuc: null, chartObj: null, sortableObj: null,
+        
+        _hesapSeq: 0,
+        _hesapTimer: null,
+        _abortCtrl: null,
+
+        form: {
+            proje_adi: 'Yeni Proje', sehir: 'İSTANBUL', bilesen_tipi: '1- Dış Duvar', kod: 'DD1',
+            ri: 0.130, rd: 0.040, psi: 0, chi: 0, bridge_len: 0, bridge_cnt: 0, kopru_zammi: 5, ti: 20, rhi: 50, rhe: 80,
+            saydamlar: [ 
+                { id: 1, kod: 'ÇP', u: 2.40 }, 
+                { id: 2, kod: 'İP', u: 2.40 }, 
+                { id: 3, kod: 'DK', u: 4.00 }, 
+                { id: 4, kod: 'İK', u: 2.50 } 
+            ],
+            katmanlar: []
+        },
+
+        async init() {
+            try {
+                let res = await fetch('/api/sekme1/veriler');
+                let data = await res.json();
+                this.sehirler = data.sehirler || [];
+                this.bilesenTipleri = data.bilesen_tipleri || {};
+                this.malzemeler = data.malzemeler || [];
+                this.kutuphane = data.kutuphane || { bilesenler: {}, saydamlar: {} };
+                
+                if(this.sehirler.length > 0) this.form.sehir = this.sehirler[0];
+                if(Object.keys(this.bilesenTipleri).length > 0) this.form.bilesen_tipi = Object.keys(this.bilesenTipleri)[0];
+                
+                this.katmanEkle('B01', 3.0);
+                this.katmanEkle('Y01', 13.5);
+                this.$nextTick(() => { this.initSortable(); });
+                this.hesapla();
+            } catch (e) {
+                this.hataMesaji = "Veriler yüklenemedi: " + e.message;
+            }
+        },
+
+        bilesenTipiDegisti() {
+            let tip = this.bilesenTipleri[this.form.bilesen_tipi];
+            if(tip) { 
+                this.form.ri = parseFloat(tip.ri) || 0.13; 
+                this.form.rd = parseFloat(tip.rd) || 0.04; 
+                this.hesapla(); 
+            }
+        },
+
+        initSortable() {
+            let el = document.getElementById('sortable-layers');
+            if(el && !this.sortableObj) {
+                this.sortableObj = Sortable.create(el, {
+                    handle: '.drag-handle', animation: 150,
+                    draggable: '.layer-row',
+                    onEnd: (evt) => {
+                        let rows = Array.from(el.querySelectorAll('.layer-row'));
+                        let map = new Map(this.form.katmanlar.map(k => [String(k.id), k]));
+                        let yeni = rows.map(r => map.get(r.getAttribute('data-id'))).filter(Boolean);
+                        if(yeni.length === this.form.katmanlar.length) {
+                            this.form.katmanlar = yeni;
+                        }
+                        this.$nextTick(() => { this.hesapla(); });
+                    }
+                });
+            }
+        },
+
+        katmanEkle(kod = '', d_cm = 3.0) { 
+            let lamda = 0.04;
+            if(kod) { let m = this.malzemeler.find(x => x.kod === kod); if(m) lamda = parseFloat(m.lamda) || 0.04; }
+            this.form.katmanlar.push({ id: Date.now() + Math.random(), kod: kod, d_cm: parseFloat(d_cm), lamda: parseFloat(lamda), r_kat: 0, hafif_harc: false, kuvars_kumu: false }); 
+            this.$nextTick(() => { this.initSortable(); });
+            this.planliHesapla(0);
+        },
+
+        katmanSil(i) { 
+            this.form.katmanlar.splice(i, 1); 
+            this.$nextTick(() => { this.hesapla(); });
+        },
+
+        malzemeDegisti(index) {
+            let kat = this.form.katmanlar[index];
+            let m = this.malzemeler.find(x => x.kod === kat.kod);
+            if(m) { kat.lamda = parseFloat(m.lamda) || 0.04; this.hesapla(); }
+        },
+
+        saydamEkle(kod = '', u = 2.4) {
+            if(kod && this.form.saydamlar.some(s => s.kod === kod)) return alert("Bu kod zaten ekli.");
+            this.form.saydamlar.push({ id: Date.now() + Math.random(), kod: kod, u: parseFloat(u) || 2.4 });
+            this.hesapla();
+        },
+
+        saydamSil(index) {
+            this.form.saydamlar.splice(index, 1);
+            this.hesapla();
+        },
+
+        planliHesapla(delay = 300) {
+            clearTimeout(this._hesapTimer);
+            this._hesapTimer = setTimeout(() => this.hesapla(), delay);
+        },
+
+        async hesapla() {
+            let seq = ++this._hesapSeq;
+            if(this._abortCtrl) { try { this._abortCtrl.abort(); } catch(_) {} }
+            this._abortCtrl = new AbortController();
+
+            this.yukleniyor = true; 
+            this.hataMesaji = '';
+
+            let payload = { 
+                ...this.form, 
+                ri: parseFloat(this.form.ri) || 0.13, rd: parseFloat(this.form.rd) || 0.04,
+                katmanlar: this.form.katmanlar.map(k => ({...k, d_cm: parseFloat(k.d_cm)||0, lamda: parseFloat(k.lamda)||0.04})),
+                saydamlar: this.form.saydamlar.map(s => ({...s, u: parseFloat(s.u)||0}))
+            };
+
+            try {
+                let res = await fetch('/api/sekme1/hesapla', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(payload),
+                    signal: this._abortCtrl.signal
+                });
+                
+                if(seq !== this._hesapSeq) return;
+
+                let data = await res.json();
+                if(data.status === 'success') {
+                    this.sonuc = data;
+                    if(data.updated_layers) { 
+                        data.updated_layers.forEach((l, i) => { if(this.form.katmanlar[i]) this.form.katmanlar[i].r_kat = l.r_kat; }); 
+                    }
+                    this.$nextTick(() => {
+                        if(data.glaser && data.glaser.x_R && data.glaser.x_R.length > 0) {
+                            this.cizGrafik(data.glaser);
+                        }
+                    });
+                } else { 
+                    this.hataMesaji = "Hata: " + data.message; 
+                }
+            } catch (e) {
+                if(e.name === 'AbortError') return;
+                if(seq === this._hesapSeq) this.hataMesaji = "Sunucu hatası: " + e.message;
+            } finally {
+                if(seq === this._hesapSeq) this.yukleniyor = false;
+            }
+        },
+
+        cizGrafik(glaser) {
+            // Chart.js henüz yüklenmediyse bekle
+            if (typeof Chart === 'undefined') {
+                setTimeout(() => this.cizGrafik(glaser), 300);
+                return;
+            }
+
+            // DOM'un tamamen yüklenmesini bekle (500ms)
+            setTimeout(() => {
+                let canvasEl = document.getElementById('glaserChart');
+                if(!canvasEl) {
+                    console.error("Canvas bulunamadı!");
+                    return;
+                }
+
+                if(this.chartObj) { 
+                    try { this.chartObj.destroy(); } catch(e) {}
+                    this.chartObj = null;
+                }
+
+                try {
+                    // Chart.js v4 için canvas elementini doğrudan veriyoruz
+                    this.chartObj = new Chart(canvasEl, {
+                        type: 'line',
+                        data: { 
+                            labels: glaser.x_R.map(x => Number(x).toFixed(3)),
+                            datasets: [
+                                { 
+                                    label: 'Doygun Buhar Basıncı (Psat)', 
+                                    data: glaser.y_Psat.map(Number), 
+                                    borderColor: '#94A3B8', 
+                                    borderDash: [5, 5], 
+                                    yAxisID: 'y', 
+                                    borderWidth: 2, 
+                                    pointRadius: 2 
+                                }, 
+                                { 
+                                    label: 'Kısmi Buhar Basıncı (P)', 
+                                    data: glaser.y_P.map(Number), 
+                                    borderColor: '#3B82F6', 
+                                    backgroundColor: 'rgba(59, 130, 246, 0.1)', 
+                                    yAxisID: 'y', 
+                                    borderWidth: 2, 
+                                    pointRadius: 3 
+                                },
+                                { 
+                                    label: 'Sıcaklık (°C)', 
+                                    data: glaser.y_T.map(Number), 
+                                    borderColor: '#F59E0B', 
+                                    yAxisID: 'y1', 
+                                    borderWidth: 1.5, 
+                                    borderDash: [2, 2], 
+                                    pointRadius: 0 
+                                }
+                            ] 
+                        },
+                        options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false, 
+                            interaction: { mode: 'index', intersect: false },
+                            scales: { 
+                                x: { title: { display: true, text: 'Isıl Direnç R (m²K/W)' } },
+                                y: { position: 'left', title: { display: true, text: 'Buhar Basıncı (Pa)' } }, 
+                                y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Sıcaklık (°C)' } } 
+                            },
+                            plugins: { legend: { position: 'bottom' } }
+                        }
+                    });
+                    console.log("Grafik başarıyla çizildi!");
+                } catch (error) {
+                    console.error("Grafik çizim hatası:", error);
+                }
+            }, 500);
+        },
+
+        async kutuphaneyeKaydet(islem) {
+            try {
+                let icerik = (islem === 'bilesen') 
+                    ? { ...this.form, u_val: this.sonuc ? this.sonuc.u_val : 0, glaser: this.sonuc ? this.sonuc.glaser : {} } 
+                    : { saydamlar: this.form.saydamlar };
+                
+                let res = await fetch('/api/sekme1/kaydet', { 
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ islem: islem, kod: this.form.kod, icerik: icerik }) 
+                });
+                let data = await res.json();
+                if(data.status === 'success') { 
+                    this.kutuphane = data.kutuphane; 
+                    alert("Başarıyla kaydedildi."); 
+                } else {
+                    alert("Kayıt hatası: " + data.message);
+                }
+            } catch (e) { alert("Bağlantı hatası: " + e.message); }
+        },
+
+        async kutuphanedenSil(islem, kod) {
+            if(!confirm(`'${kod}' silinsin mi?`)) return;
+            try {
+                let res = await fetch('/api/sekme1/sil', { 
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ islem: islem, kod: kod }) 
+                });
+                let data = await res.json();
+                if(data.status === 'success') this.kutuphane = data.kutuphane;
+            } catch (e) { alert("Silme hatası: " + e.message); }
+        },
+
+        kutuphanedenYukle(islem, kod, veri) {
+            if(islem === 'bilesen') {
+                let yeni = (veri.katmanlar || []).map((k, i) => ({ 
+                    ...k, 
+                    id: Date.now() + i + Math.random(), 
+                    d_cm: parseFloat(k.d_cm) || 0, 
+                    lamda: parseFloat(k.lamda) || 0.04,
+                    hafif_harc: !!(k.hafif_harc || k['hafif_harç']),
+                    kuvars_kumu: !!k.kuvars_kumu
+                }));
+                this.form = { ...this.form, ...veri, kod: kod, katmanlar: yeni };
+                this.$nextTick(() => { this.initSortable(); this.hesapla(); });
+            }
+        },
+
+        async pdfIndir() {
+            if(!this.sonuc) return alert("Lütfen önce hesaplama yapın.");
+            try {
+                let payload = { form: this.form, sonuc: this.sonuc, kutuphane: this.kutuphane };
+                let res = await fetch('/api/sekme1/pdf', { 
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(payload) 
+                });
+                if(!res.ok) throw new Error("Sunucu hatası: " + res.status);
+                
+                let blob = await res.blob(); 
+                let url = URL.createObjectURL(blob); 
+                let a = document.createElement('a'); 
+                a.href = url; 
+                a.download = `${this.form.proje_adi || 'Proje'}_TS825_Raporu.pdf`; 
+                a.click(); 
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (e) { alert("PDF hatası: " + e.message); }
+        }
+    }));
+});
+</script>
+
+<div class="max-w-[1400px] mx-auto p-4" x-data="uHesabiApp" x-cloak>
+    <div x-show="hataMesaji" class="bg-red-100 text-red-800 p-4 mb-4 rounded" x-text="hataMesaji"></div>
+    
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">🧱 Isıl Performans ve TS 825 U Hesabı</h2>
+        <button @click="hesapla()" :disabled="yukleniyor" class="bg-indigo-600 text-white px-6 py-2 rounded disabled:opacity-50 transition">
+            <span x-show="!yukleniyor">⚡ Hesapla</span>
+            <span x-show="yukleniyor">⏳ Hesaplanıyor...</span>
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Sol Taraf -->
+        <div class="xl:col-span-2 space-y-6">
+            <!-- Proje & Şehir -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-blue-500">
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                    <div><label class="text-sm font-medium">Proje Adı</label><input type="text" x-model="form.proje_adi" class="w-full border p-2 rounded text-sm"></div>
+                    <div><label class="text-sm font-medium">Şehir</label>
+                        <select x-model="form.sehir" @change="hesapla()" class="w-full border p-2 rounded text-sm">
+                            <template x-for="s in sehirler" :key="s"><option :value="s" x-text="s"></option></template>
+                        </select>
+                    </div>
+                    <div><label class="text-sm font-medium">Bileşen Tipi</label>
+                        <select x-model="form.bilesen_tipi" @change="bilesenTipiDegisti()" class="w-full border p-2 rounded text-sm">
+                            <template x-for="(t, k) in bilesenTipleri" :key="k"><option :value="k" x-text="k"></option></template>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-6 gap-2 bg-gray-50 p-3 rounded border items-end text-sm">
+                    <div><label class="text-xs text-gray-500 font-bold">Kod</label><input type="text" x-model="form.kod" class="w-full border p-1 text-sm"></div>
+                    <div><label class="text-xs text-gray-500">ψ</label><input type="number" step="0.001" x-model="form.psi" @input="planliHesapla()" class="w-full border p-1 text-sm"></div>
+                    <div><label class="text-xs text-gray-500">χ</label><input type="number" step="0.001" x-model="form.chi" @input="planliHesapla()" class="w-full border p-1 text-sm"></div>
+                    <div><label class="text-xs text-gray-500">Uzunluk</label><input type="number" step="0.1" x-model="form.bridge_len" @input="planliHesapla()" class="w-full border p-1 text-sm"></div>
+                    <div><label class="text-xs text-gray-500">Adet</label><input type="number" x-model="form.bridge_cnt" @input="planliHesapla()" class="w-full border p-1 text-sm"></div>
+                    <div><label class="text-xs text-gray-500">Zam (%)</label><input type="number" x-model="form.kopru_zammi" @input="planliHesapla()" class="w-full border p-1 text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Saydamlar -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-purple-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-purple-800">🚪 Kapı ve Pencereler</h3>
+                    <button @click="saydamEkle()" class="text-sm bg-purple-100 text-purple-700 px-3 py-1 rounded font-bold">+ Ekle</button>
+                </div>
+                <div class="space-y-2">
+                    <template x-for="(say, index) in form.saydamlar" :key="say.id">
+                        <div class="flex gap-2 items-center bg-gray-50 p-2 rounded border">
+                            <input type="text" x-model="say.kod" placeholder="Kod" class="w-1/3 border p-1 text-sm">
+                            <input type="number" step="0.01" x-model="say.u" placeholder="U" class="w-1/3 border p-1 text-sm">
+                            <button @click="saydamSil(index)" class="text-red-500 px-2 font-bold">🗑️</button>
+                        </div>
+                    </template>
+                    <div class="flex justify-end mt-2">
+                        <button @click="kutuphaneyeKaydet('saydam')" class="bg-purple-600 text-white px-4 py-1 rounded text-sm shadow font-bold">🪟 Kaydet</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Katmanlar -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-orange-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-orange-800">🧱 Katmanlar</h3>
+                    <button @click="katmanEkle()" class="text-sm bg-orange-100 text-orange-700 px-3 py-1 rounded font-bold">+ Katman Ekle</button>
+                </div>
+                <div class="space-y-2" id="sortable-layers">
+                    <div class="flex gap-2 bg-blue-50 p-2 rounded border text-sm font-bold text-blue-800 pointer-events-none items-center">
+                        <div class="w-8 text-center">Ri</div><div class="flex-1">İç Yüzey Direnci</div><div class="w-20"></div><div class="w-20"></div><div class="w-24 text-center" x-text="(parseFloat(form.ri) || 0.130).toFixed(3)"></div><div class="w-24"></div>
+                    </div>
+                    
+                    <template x-for="(kat, index) in form.katmanlar" :key="kat.id">
+                        <div class="layer-row flex gap-2 items-center bg-gray-50 p-3 rounded border shadow-sm" :data-id="String(kat.id)">
+                            <div class="drag-handle cursor-move text-gray-400 text-lg font-bold">⋮⋮</div>
+                            <div class="w-6 text-center text-gray-500 text-sm font-bold" x-text="index + 1"></div>
+                            <div class="flex-1">
+                                <select x-model="kat.kod" @change="malzemeDegisti(index)" class="w-full border p-1 text-sm bg-white rounded">
+                                    <option value="">Seçiniz...</option>
+                                    <template x-for="m in malzemeler" :key="m.kod"><option :value="m.kod" x-text="m.kod + ' - ' + m.ad"></option></template>
+                                </select>
+                            </div>
+                            <div class="w-20"><input type="number" step="0.1" x-model="kat.d_cm" @input="planliHesapla()" class="w-full border p-1 text-sm text-center rounded"></div>
+                            <div class="w-20"><input type="number" step="0.001" x-model="kat.lamda" @input="planliHesapla()" class="w-full border p-1 text-sm text-center rounded"></div>
+                            <div class="w-20"><input type="text" :value="kat.r_kat ? Number(kat.r_kat).toFixed(3) : '0.000'" readonly class="w-full border bg-gray-100 p-1 text-sm text-center font-bold text-blue-600 rounded"></div>
+                            <div class="flex flex-col text-xs px-1 space-y-1">
+                                <label class="flex items-center"><input type="checkbox" x-model="kat.hafif_harc" @change="hesapla()" class="mr-1"> Hafif Harç</label>
+                                <label class="flex items-center"><input type="checkbox" x-model="kat.kuvars_kumu" @change="hesapla()" class="mr-1"> Kuvars</label>
+                            </div>
+                            <button @click="katmanSil(index)" class="text-red-500 px-1 font-bold">🗑️</button>
+                        </div>
+                    </template>
+
+                    <div class="flex gap-2 bg-blue-50 p-2 rounded border text-sm font-bold text-blue-800 pointer-events-none items-center">
+                        <div class="w-8 text-center">Rd</div><div class="flex-1">Dış Yüzey Direnci</div><div class="w-20"></div><div class="w-20"></div><div class="w-24 text-center" x-text="(parseFloat(form.rd) || 0.040).toFixed(3)"></div><div class="w-24"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Glaser Parametreleri -->
+            <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center border-t-4 border-teal-500 flex-wrap gap-4">
+                <div class="flex gap-4 items-center flex-wrap">
+                    <h4 class="font-bold text-gray-700">🌧️ Yoğuşma (Glaser):</h4>
+                    <div class="text-sm flex items-center gap-1">Ti:<input type="number" x-model="form.ti" @input="planliHesapla()" class="w-16 border p-1 text-center rounded"></div>
+                    <div class="text-sm flex items-center gap-1">İç RH:<input type="number" x-model="form.rhi" @input="planliHesapla()" class="w-16 border p-1 text-center rounded"></div>
+                    <div class="text-sm flex items-center gap-1">Dış RH:<input type="number" x-model="form.rhe" @input="planliHesapla()" class="w-16 border p-1 text-center rounded"></div>
+                </div>
+                <button @click="hesapla()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded text-sm font-bold transition">📊 Analizi Yenile</button>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf -->
+        <div class="space-y-6">
+            <!-- Sonuç Kartı -->
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-emerald-500 text-center">
+                <div class="text-sm text-gray-500 font-bold">U DEĞERİ</div>
+                <div class="text-5xl font-extrabold text-blue-900 my-2" x-text="sonuc ? Number(sonuc.u_val).toFixed(4) : '0.0000'"></div>
+                <div x-show="sonuc" class="space-y-2 text-sm text-left mt-4">
+                    <div :class="sonuc && sonuc.ts825_uygun ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="p-2 rounded font-bold text-center">TS 825: <span x-text="sonuc && sonuc.ts825_uygun ? 'UYGUN' : 'UYGUN DEĞİL'"></span></div>
+                    <div class="flex justify-between bg-gray-50 p-2 border rounded"><span class="font-bold text-gray-600">Sınıf:</span> <span class="font-bold text-indigo-600" x-text="sonuc ? sonuc.sinif : '-'"></span></div>
+                    <div :class="sonuc && sonuc.risk ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-green-50 text-green-600 border border-green-200'" class="p-2 font-bold text-center rounded"><span x-text="sonuc && sonuc.risk ? '❌ Risk VAR' : '✅ Risk YOK'"></span></div>
+                </div>
+            </div>
+
+            <!-- Kütüphane -->
+            <div class="bg-white p-4 rounded-lg shadow border-t-4 border-indigo-500">
+                <h4 class="font-bold text-gray-700 mb-2">📚 Kayıtlı Elemanlar</h4>
+                <div class="h-40 overflow-y-auto bg-gray-50 border rounded p-2 mb-2 text-sm space-y-1">
+                    <template x-for="(b, kod) in kutuphane.bilesenler" :key="'b_'+kod">
+                        <div class="flex justify-between items-center hover:bg-blue-50 p-1 rounded group cursor-pointer" @click="kutuphanedenYukle('bilesen', kod, b)">
+                            <span>🧱 <b x-text="kod"></b> (U=<span x-text="b && b.u_val != null ? Number(b.u_val).toFixed(3) : '-'"></span>)</span>
+                            <button @click.stop="kutuphanedenSil('bilesen', kod)" class="text-red-500 opacity-50 group-hover:opacity-100 px-1 font-bold">🗑️</button>
+                        </div>
+                    </template>
+                    <template x-for="(u, kod) in kutuphane.saydamlar" :key="'s_'+kod">
+                        <div class="flex justify-between items-center hover:bg-blue-50 p-1 rounded group cursor-pointer" @click="saydamEkle(kod, u)">
+                            <span>🪟 <b x-text="kod"></b> (U=<span x-text="Number(u).toFixed(3)"></span>)</span>
+                            <button @click.stop="kutuphanedenSil('saydam', kod)" class="text-red-500 opacity-50 group-hover:opacity-100 px-1 font-bold">🗑️</button>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button @click="kutuphaneyeKaydet('bilesen')" class="bg-blue-600 hover:bg-blue-700 text-white py-2 rounded text-xs font-bold transition">💾 Bileşen Kaydet</button>
+                    <button @click="pdfIndir()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded text-xs font-bold transition">📄 PDF Raporu</button>
+                </div>
+            </div>
+
+            <!-- Grafik (TS 825 Yoğuşma Grafiği) -->
+            <div class="bg-white p-4 rounded-lg shadow border-t-4 border-amber-500">
+                <h4 class="font-bold text-gray-700 mb-2 text-center">📈 TS 825 Yoğuşma Grafiği</h4>
+                <!-- Yükseklik garanti, inline stiller eklendi -->
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="glaserChart" style="width: 100%; height: 100%;"></canvas>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-2 text-center">P eğrisi (mavi), Psat eğrisini (kesikli gri) aştığında yoğuşma riski oluşur.</p>
+            </div>
+            
+            <!-- Kesit -->
+            <div class="bg-white p-4 rounded-lg shadow border-t-4 border-gray-700">
+                <h4 class="font-bold text-gray-700 mb-2 text-center">📐 Kesit Görünümü</h4>
+                <div class="flex h-16 w-full border border-gray-800 overflow-hidden rounded bg-gray-100">
+                    <template x-for="(kat, index) in form.katmanlar" :key="kat.id">
+                        <div class="h-full flex items-center justify-center text-[10px] font-bold text-white border-r border-gray-400 last:border-0 truncate px-1 transition-all"
+                             :style="'flex: ' + Math.max(Number(kat.d_cm) || 1, 0.5) + '; background-color: ' + (['#1e293b', '#334155', '#475569', '#64748b'][index % 4])"
+                             x-text="kat.kod || 'Katman ' + (index+1)"></div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

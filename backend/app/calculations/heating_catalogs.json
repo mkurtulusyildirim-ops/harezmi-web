@@ -1,0 +1,330 @@
+{
+  "ISI_POMPASI_KATALOGU": [
+    {
+      "model_kw": 8
+    },
+    {
+      "model_kw": 12
+    },
+    {
+      "model_kw": 16
+    },
+    {
+      "model_kw": 22
+    },
+    {
+      "model_kw": 32
+    },
+    {
+      "model_kw": 45
+    },
+    {
+      "model_kw": 60
+    },
+    {
+      "model_kw": 90
+    },
+    {
+      "model_kw": 120
+    },
+    {
+      "model_kw": 160
+    },
+    {
+      "model_kw": 200
+    },
+    {
+      "model_kw": 250
+    }
+  ],
+  "KAZAN_KATALOG_KUTUPHANESI": [
+    {
+      "kw": 24,
+      "elektrik_w": 120,
+      "su_hacmi_l": 3.5,
+      "agirlik_kg": 35,
+      "baca_cap_mm": 80
+    },
+    {
+      "kw": 30,
+      "elektrik_w": 140,
+      "su_hacmi_l": 4.2,
+      "agirlik_kg": 38,
+      "baca_cap_mm": 80
+    },
+    {
+      "kw": 35,
+      "elektrik_w": 155,
+      "su_hacmi_l": 5.0,
+      "agirlik_kg": 42,
+      "baca_cap_mm": 80
+    },
+    {
+      "kw": 45,
+      "elektrik_w": 180,
+      "su_hacmi_l": 7.5,
+      "agirlik_kg": 55,
+      "baca_cap_mm": 100
+    },
+    {
+      "kw": 65,
+      "elektrik_w": 220,
+      "su_hacmi_l": 10.0,
+      "agirlik_kg": 72,
+      "baca_cap_mm": 100
+    },
+    {
+      "kw": 80,
+      "elektrik_w": 280,
+      "su_hacmi_l": 14.0,
+      "agirlik_kg": 85,
+      "baca_cap_mm": 125
+    },
+    {
+      "kw": 100,
+      "elektrik_w": 350,
+      "su_hacmi_l": 18.0,
+      "agirlik_kg": 110,
+      "baca_cap_mm": 125
+    },
+    {
+      "kw": 125,
+      "elektrik_w": 420,
+      "su_hacmi_l": 22.0,
+      "agirlik_kg": 135,
+      "baca_cap_mm": 150
+    },
+    {
+      "kw": 150,
+      "elektrik_w": 510,
+      "su_hacmi_l": 35.0,
+      "agirlik_kg": 180,
+      "baca_cap_mm": 150
+    },
+    {
+      "kw": 200,
+      "elektrik_w": 680,
+      "su_hacmi_l": 55.0,
+      "agirlik_kg": 240,
+      "baca_cap_mm": 200
+    },
+    {
+      "kw": 250,
+      "elektrik_w": 850,
+      "su_hacmi_l": 75.0,
+      "agirlik_kg": 310,
+      "baca_cap_mm": 200
+    },
+    {
+      "kw": 300,
+      "elektrik_w": 1100,
+      "su_hacmi_l": 120.0,
+      "agirlik_kg": 450,
+      "baca_cap_mm": 250
+    },
+    {
+      "kw": 400,
+      "elektrik_w": 1450,
+      "su_hacmi_l": 180.0,
+      "agirlik_kg": 580,
+      "baca_cap_mm": 250
+    },
+    {
+      "kw": 500,
+      "elektrik_w": 1900,
+      "su_hacmi_l": 240.0,
+      "agirlik_kg": 720,
+      "baca_cap_mm": 300
+    },
+    {
+      "kw": 600,
+      "elektrik_w": 2400,
+      "su_hacmi_l": 310.0,
+      "agirlik_kg": 890,
+      "baca_cap_mm": 300
+    },
+    {
+      "kw": 800,
+      "elektrik_w": 3200,
+      "su_hacmi_l": 450.0,
+      "agirlik_kg": 1200,
+      "baca_cap_mm": 350
+    },
+    {
+      "kw": 1000,
+      "elektrik_w": 4100,
+      "su_hacmi_l": 620.0,
+      "agirlik_kg": 1650,
+      "baca_cap_mm": 400
+    }
+  ],
+  "RADYATOR_MENDISLIK_DATA": {
+    "Tip 22 (Çift Panel, Çift Konvektör)": {
+      "birim": "metre",
+      "n": 1.33,
+      "watt_m": 1600,
+      "olculer": [
+        "300",
+        "400",
+        "500",
+        "600",
+        "900"
+      ]
+    },
+    "Tip 33 (Üç Panel, Üç Konvektör)": {
+      "birim": "metre",
+      "n": 1.33,
+      "watt_m": 2400,
+      "olculer": [
+        "300",
+        "400",
+        "500",
+        "600",
+        "900"
+      ]
+    },
+    "Döküm Petek (Klasik)": {
+      "birim": "dilim",
+      "n": 1.2,
+      "watt_m": 130,
+      "olculer": [
+        "350",
+        "500",
+        "600",
+        "800"
+      ]
+    },
+    "Alüminyum Radyatör": {
+      "birim": "dilim",
+      "n": 1.3,
+      "watt_m": 145,
+      "olculer": [
+        "350",
+        "500",
+        "600",
+        "800"
+      ]
+    },
+    "Havlupan (Banyo)": {
+      "birim": "adet",
+      "n": 1.1,
+      "watt_m": 450,
+      "olculer": [
+        "400x700",
+        "500x700",
+        "500x1000",
+        "600x1200",
+        "600x1400"
+      ]
+    },
+    "Dekoratif Panel Radyatör": {
+      "birim": "metre",
+      "n": 1.3,
+      "watt_m": 1400,
+      "olculer": [
+        "500",
+        "600",
+        "1800",
+        "2000"
+      ]
+    }
+  },
+  "GENLESME_TABLOSU": {
+    "10": {
+      "Katkısız": 0.0004,
+      "%10 Katkılı": 0.00188,
+      "%20 Katkılı": 0.00304,
+      "%30 Katkılı": 0.00397,
+      "%40 Katkılı": 0.00489,
+      "%50 Katkılı": 0.00599
+    },
+    "20": {
+      "Katkısız": 0.0018,
+      "%10 Katkılı": 0.00377,
+      "%20 Katkılı": 0.00599,
+      "%30 Katkılı": 0.00797,
+      "%40 Katkılı": 0.00973,
+      "%50 Katkılı": 0.01206
+    },
+    "30": {
+      "Katkısız": 0.0044,
+      "%10 Katkılı": 0.00737,
+      "%20 Katkılı": 0.01016,
+      "%30 Katkılı": 0.0131,
+      "%40 Katkılı": 0.01541,
+      "%50 Katkılı": 0.0179
+    },
+    "40": {
+      "Katkısız": 0.0079,
+      "%10 Katkılı": 0.01089,
+      "%20 Katkılı": 0.01436,
+      "%30 Katkılı": 0.01827,
+      "%40 Katkılı": 0.02105,
+      "%50 Katkılı": 0.02381
+    },
+    "50": {
+      "Katkısız": 0.0121,
+      "%10 Katkılı": 0.01617,
+      "%20 Katkılı": 0.02032,
+      "%30 Katkılı": 0.02441,
+      "%40 Katkılı": 0.02776,
+      "%50 Katkılı": 0.03089
+    },
+    "60": {
+      "Katkısız": 0.0171,
+      "%10 Katkılı": 0.0215,
+      "%20 Katkılı": 0.02635,
+      "%30 Katkılı": 0.03073,
+      "%40 Katkılı": 0.03456,
+      "%50 Katkılı": 0.03808
+    },
+    "70": {
+      "Katkısız": 0.0227,
+      "%10 Katkılı": 0.02741,
+      "%20 Katkılı": 0.03266,
+      "%30 Katkılı": 0.03733,
+      "%40 Katkılı": 0.04176,
+      "%50 Katkılı": 0.04577
+    },
+    "80": {
+      "Katkısız": 0.029,
+      "%10 Katkılı": 0.0335,
+      "%20 Katkılı": 0.03915,
+      "%30 Katkılı": 0.04402,
+      "%40 Katkılı": 0.04896,
+      "%50 Katkılı": 0.05359
+    },
+    "90": {
+      "Katkısız": 0.0359,
+      "%10 Katkılı": 0.04073,
+      "%20 Katkılı": 0.04648,
+      "%30 Katkılı": 0.05154,
+      "%40 Katkılı": 0.05679,
+      "%50 Katkılı": 0.06183
+    },
+    "100": {
+      "Katkısız": 0.0434,
+      "%10 Katkılı": 0.04806,
+      "%20 Katkılı": 0.05401,
+      "%30 Katkılı": 0.05917,
+      "%40 Katkılı": 0.06474,
+      "%50 Katkılı": 0.07021
+    },
+    "110": {
+      "Katkısız": 0.0515,
+      "%10 Katkılı": 0.05688,
+      "%20 Katkılı": 0.06284,
+      "%30 Katkılı": 0.06799,
+      "%40 Katkılı": 0.07356,
+      "%50 Katkılı": 0.07904
+    },
+    "120": {
+      "Katkısız": 0.0603,
+      "%10 Katkılı": 0.06568,
+      "%20 Katkılı": 0.07164,
+      "%30 Katkılı": 0.07679,
+      "%40 Katkılı": 0.08236,
+      "%50 Katkılı": 0.08784
+    }
+  }
+}

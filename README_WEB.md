@@ -1,0 +1,278 @@
+# Harezmi Jarvis Web — hesap ve grafik revizyonu
+
+
+## 27 Kasım 2026 — yayın güvenilirliği
+
+- Temiz kurulum yedeği başlangıç işlemi commit edildikten sonra alınır.
+- Hesap/BIM/ajan/toplu hesap ve içe aktarma taslakları aylık rapor hakkı tüketmez. Başarıyla hazırlanan PDF/Excel/PPTX çıktısı için atomik rapor rezervasyonu yapılır. Konsolide çıktıda yer alan hesapların hakları birlikte denetlenir. Aynı rapor arşivden yeniden indirilebilir; sonuç silmek tüketimi geri açmaz.
+- Menfez katalogları ContextVar ile işlem bağlamında ayrılır; ortak ürün sözlüğü değiştirilmez. Debi/NR koşullarını sağlamayan ürüne geri dönüş kaldırılmıştır.
+- Eski havuz kimyasal reçete motoru üretimde bağımsız doğrulama bekler. Genel pilotun doğrulanmış ürün doz dönüşümü ayrı bir ön hesaptır.
+- Yerel çalışma kopyasının taşınabilir kaynağı Sites deposundaki `python-service/` altında sürümlenir; kökteki Worker dosyaları public siteyi çalıştırır. Python servisi Sites Worker içinde çalışmaz. Sunucu hesabı, kalıcı veri alanı ve gateway kurulumu ayrıca gereklidir.
+- Masaüstü tanıtımı public sitede `/masaustu` yolundadır. Bir kurulum paketi veya birleşik lisans vaadi verilmez.
+- Testler Windows'taki mevcut Python ortamında çalıştırıldı. Docker bu makinede bulunmadığından Linux/container kurulumuna onay verilmedi. CI tanımı eklendi; uzak CI çalıştırması henüz doğrulanmadı.
+
+## 29 Kasım 2026 — yayın sertleştirme
+
+- **Güvenlik başlıkları ve TLS:** Tüm yanıtlar (429/5xx dahil) `X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` ve CSP alır. İstek
+  `X-Forwarded-Proto: https` taşıyorsa `Strict-Transport-Security` eklenir; uç nokta
+  daha sıkı bir değer verdiyse varsayılan onu ezmez. HSTS yalnızca TLS sonlandıran
+  ters proxy arkasında ve `FORWARDED_ALLOW_IPS` doğru yapılandırıldığında çalışır.
+- **Hız sınırı:** `/api/*` için süreç içi kayan pencere; kategoriye göre ayrı
+  limitler (`RULES`) ve `Retry-After` başlıklı 429. Üretimde varsayılan açık;
+  `HAREZMI_RATE_LIMIT=true|false`, `HAREZMI_RATE_LIMIT_PER_MINUTE`,
+  `HAREZMI_RATE_LIMIT_WINDOW_SECONDS` ile ayarlanır. Çok işçili kurulumda her
+  işçi kendi sayacını tutar; kesin dağıtık limit için Redis/DB katmanı gerekir.
+- **Aylık AI/OCR kotası:** `ai`, `agent`, `ocr`, `vision`, `voice` türleri için
+  `ai_usage` tablosunda kullanıcı/ay bazlı atomik tüketim; aşımda 429. Varsayılanlar
+  500/300/100/100/50, `HAREZMI_<TÜR>_MONTHLY_LIMIT` ile değiştirilir; `0` sınırsız.
+- **Yükleme doğrulaması:** Dosya uçları boyut sınırına ek olarak uzantı ve ilk
+  bayt (magic byte) eşleşmesini denetler; içerik türü uyuşmazsa 422 döner.
+- **Yedekleme ve offsite:** Yedek önce geçici dosyaya yazılıp atomik taşınır,
+  yanına `*.sha256` bütünlük dosyası konur. `HAREZMI_BACKUP_OFFSITE_DIR` verilirse
+  kopya geçici dosya üzerinden atomik alınır ve hedefte yeniden hesaplanan
+  SHA-256 ile doğrulanır (uyuşmazlıkta önceki sağlam kopya korunur);
+  `HAREZMI_BACKUP_KEEP_DAYS` ile hem yerel hem offsite eski yedekler budanır.
+  `/readyz` veritabanı erişimini ve son yedeğin yaşını/offsite durumunu raporlar;
+  yedek yoksa, 48 saatten eskiyse veya tanımlı offsite kopyası eksik/bayatsa
+  `status=degraded` döner (DB yoksa 503). İçerik bütünlüğü için yönetici
+  `GET /api/web/admin/backups?verify=true` kullanılır.
+  Yönetici uçları: `GET/POST /api/web/admin/backups`.
+- **İmzalı ödeme webhook'u:** `POST /api/web/payments/webhook`;
+  `X-Harezmi-Payment-Timestamp` + `X-Harezmi-Payment-Signature: sha256=HMAC(secret, timestamp + "." + raw_body)`.
+  Zaman aşımı varsayılan 300 sn, TRY dışı ve bilinmeyen olay reddedilir. Tutar/plan
+  `commercial.activate_verified_payment` içinde yeniden doğrulanır; aynı `event_id`
+  ikinci kez abonelik üretmez. `HAREZMI_PAYMENT_SECRET` yoksa uç 503 döner.
+- **KVKK:** `GET /api/web/privacy` sorumlu/iletişim/saklama özetini, `GET /api/web/quota`
+  kota durumunu döndürür. `DELETE /api/web/account` iki aşamalı onay ister
+  (`X-Harezmi-Confirm: DELETE-MY-DATA`) ve kullanıcının projelerini, ses profilini,
+  kullanım/yetki kayıtlarını siler. Yasal muhasebe kaydı olarak yalnızca
+  `payment_events` (olay kimliği + kullanıcı kimliği) tutulur. Ses profili için
+  `HAREZMI_VOICE_CONSENT_REQUIRED` (üretimde varsayılan açık) ve
+  `HAREZMI_VOICE_RETENTION_DAYS` uygulanır.
+- **Gözlemlenebilirlik:** `HAREZMI_LOG_DIR` altında döndürmeli erişim/uygulama
+  günlükleri (`HAREZMI_LOG_LEVEL`, `HAREZMI_LOG_MAX_BYTES`, `HAREZMI_LOG_BACKUP_COUNT`),
+  istek kimliği (`X-Request-ID`) ve süreç içi metrikler. Yönetici `GET /api/web/admin/metrics`
+  ve `/api/health` bu özeti döndürür. Gövde, parola veya dosya içeriği loglanmaz.
+- **Dağıtım:** Docker konteyneri root olmayan `mek` kullanıcısıyla çalışır,
+  `HEALTHCHECK` `/healthz` çağırır. `.github/workflows/ci.yml` Python regresyon,
+  Node tasarım ve Playwright duman işlerini çalıştırır. TLS için ters proxy
+  (Caddy/nginx) kullanın; uygulama sertifikayı kendisi sonlandırmaz.
+- Yeni regresyon testleri: `tests/web/test_release_hardening.py` (14 test) başlık/HSTS,
+  kimlik doğrulanmadan kullanıcı başlığına güvenmeyen hız sınırı, 429 + `Retry-After`,
+  gizli ayrıntı sızdırmayan 500, magic byte, kota, yedek checksum/offsite/verify,
+  offsite checksum uyuşmazlığı, aynı dizin reddi, yerel+offsite budama, eksik offsite uyarısı, imzalı
+  webhook idempotency, hatalı imza/tutar, KVKK silme, `/privacy`, `/quota`, `/readyz`.
+
+## Çalıştırma
+
+Proje klasöründe:
+
+```powershell
+.\venv\Scripts\python.exe run_app.py
+```
+
+Tarayıcı: http://127.0.0.1:8000/
+
+Kurulum yeniden yapılacaksa `venv\Scripts\python.exe -m pip install -r requirements-web.txt` kullanın.
+
+### Docker (pilot)
+
+`compose.pilot.yml` imajı derler, `mek` adlı root olmayan kullanıcıyla çalıştırır
+ve portu yalnızca `127.0.0.1:8000` üzerinde açar. Önce üretim ortam dosyasını
+kopyalayıp en az `HAREZMI_GATEWAY_SECRET`, `MEK_PILOT_USERS`, `MEK_ADMIN_USERS`
+ve istenirse `HAREZMI_PAYMENT_SECRET` değerlerini doldurun:
+
+```powershell
+Copy-Item .env.production.example .env.production
+docker compose -f compose.pilot.yml up -d --build
+docker compose -f compose.pilot.yml ps
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/healthz
+```
+
+`/app/data` adlandırılmış `mek_data` volume'ünde tutulur. Offsite yedek için
+`HAREZMI_BACKUP_OFFSITE_DIR` tanımlayacaksanız bu yolu ayrı bir disk/volume olarak
+`mek` servisine bağlayın; aynı dizini yerel yedek dizini olarak vermeyin. TLS'i
+Caddy/nginx gibi bir ters proxy sonlandırmalıdır. Docker bu geliştirme makinesinde
+kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
+`docker compose ... build` sonucunu doğrulayın.
+
+## Bu revizyonda düzeltilenler
+
+- Isı kaybı: geometri, net alan, fuga, yön/kat/işletme zamları, ısı köprüsü, zemin, komşu, doğal ve mekanik havalandırma, satır bazlı ΔT ve ara hesaplar.
+- Isı kazancı: 24 saatlik CTS/RTS; duvar, güneş ve iç yük serileri; üfleme, karışım entalpisi, duyulur/gizli serpantin hesabı ve psikrometrik noktalar.
+- Kazan, radyatör, ısı pompası, eşanjör, radyatör bağlantısı, akümülasyon ve boyler: masaüstünün hesap blokları Qt bağımlılığından ayrılarak aktarıldı; gerçek işlem adımları korunur.
+- Genleşme: sabit katsayı yerine masaüstü sıcaklık/antifriz tablosu ve interpolasyonu; ön su hacmi, basınç faktörü ve katalog seçimi.
+- Isıtma borusu: akışkan özellikleri, debi, otomatik/manuel DN, Reynolds, Haaland, armatür ζ, cihaz kayıpları ve pompa basıncı. Seri güzergâh / paralel devre ayrımı yapılabilir.
+- Mahal havalandırması: masaüstü mahal kataloğuna göre kişi + alan taze hava, egzoz ve duman hesabı.
+- U hesabı doğrudan masaüstü `UValueCalculator` / `CondensationAnalyzer` motorlarına bağlandı. Katman dirençleri, toplam R, köprü katkısı ve Sd gösterilir. Glaser ekseni sayısal ısıl dirençtir.
+- Sonuç ekranı dört görünüm içerir: Sonuç Tablosu, Hesap Aşamaları, Grafik ve Şemalar, Teknik Rapor.
+- VRF borulama/kablolama ve AHU hücre çizimleri masaüstündeki çizim motorlarından üretilir. Psikrometrik noktalar, yük/kayıp grafikleri ve genleşme/baca/radyatör şemaları eklendi.
+- Kanal bölümleri için dal bağlantı şeması ve kotları gösteren şematik 3B görünüm eklendi; bu görünüm ölçekli CAD uygulama çizimi değildir.
+- Etkileşimli 3B kanal ağı (Three.js): kayıtlı X/Y/Z koordinatlarıyla döndürme/yakınlaştırma, hız–basınç–ses ölçütüne göre renklendirme, bölüm etiketleri, akış parçacığı animasyonu ve tıklanabilir bölüm ayrıntısı. Kanal düzenleyicisinde hesap öncesi “3B önizleme” aynı görüntüleyiciyi kullanır; basınç/ses alanları hesap sonrası dolar. Gövde kalınlığı okunabilirlik için görsel olarak abartılır; ölçü etiketlerdeki kesit değerleridir.
+- Akış dinamiği panosu: sistem karakteristiği, yaklaşık fan karakteristiği ve eğri kesişimi; bölüm bazlı hız/debi dağılımı; kritik hat boyunca birikimli basınç kaybı. Fan eğrisi yaklaşık gösterimdir, üretici kataloğu yerine geçmez.
+- 8760 saatlik enerji profilinde aylık ısıtma/soğutma bar grafiği ve aylık tablo birlikte sunulur.
+- Grafikleri PNG, hesapları grafiklerle birlikte PDF olarak indirme; şemalarda yakınlaştırma. Kanal 3B sahnesi ve akış dinamiği verisi `/api/web/scene/{id}` uç noktasından üretilir; veri yalnızca kayıtlı hesaptan türetilir.
+- U kütüphanesi → mahal hesabı; mahal yükleri → cihaz seçimi/AHU; boru basınç kaybı → sirkülasyon pompası veri bağlantıları.
+- Masaüstü proje JSON'undan künye, mahaller, geometri, yapı katmanları ve U kütüphanesi eşlenir. Isı kaybı/kazancı ekranında proje mahali seçilerek girdiler yüklenebilir; özgün dosya da korunur.
+- U ekranının JavaScript bağımlılıkları sabit sürümlerle yerel dosyaya alındı; CDN bağlantısı gerekmez.
+- AHU görsel düzenleyicisi: hücre ekleme/silme, sürükleyerek sıralama, özellik düzenleme ve geri al/yinele.
+- Kanal görsel düzenleyicisi: dal ekleme, düğümleri fare/klavye ile taşıma, X/Y/Z kotları, isteğe bağlı koordinattan uzunluk hesabı ve döngü denetimi.
+- VRF görsel düzenleyicisi: blok/kat/mahal ağacı; kat ve mahal ekleme, mahal veya grubu başka üst gruba taşıma. Yeni “VRF kat / blok tasarımı” hesabı aynı hiyerarşiyi seçim, refnet, boru, şarj, kapasite, enerji, ses ve yağ dönüşü motorlarında kullanır.
+- Tasarımlar hesap yapılmadan da projeye kaydedilebilir; JSON dışa aktarımında korunur. Eşzamanlı kayıtta revizyon çakışması denetlenir. Tasarım değiştiğinde eski hesap açıkça işaretlenir.
+- EKB / TS 825: Proje Künyesi ve Enerji Simülasyonu sekmelerinde proje künyesi + U kütüphanesinden yıllık enerji ihtiyacı ve A–F sınıfı hesaplanır; sonuç projeye kaydedilir. Eksik U kategorileri varsayılanla hesaplanır ve arayüzde bildirilir.
+- Menfez kataloğu: Excel/CSV ile firma ürünleri proje bazında yüklenir, `hava-menfez_sec` şemasındaki firma listesine eklenir ve hesap motoruna aktarılır. Kullanıcı kataloğu proje JSON'unda saklanır.
+- Peyzaj hidroforu: `peyzaj_dogrulama` denetim kuralları (hat hızı, basınç sapması, infiltrasyon, eğim, geri akış, damla regülatörü, statik basınç, kot farkı, depo hacmi) hesap sonucuna `dogrulama` olarak eklenir.
+- Hakediş: Excel içe aktarma (web şablonu ve masaüstü `Is_Kalemleri` ağacı), şablon indirme, dönem geçmişi ve proje bazlı iş kalemi kütüphanesi eklendi. Dönemler `hakedis_donemleri`, kütüphane `hakedis_kalem_kutuphanesi` olarak projede saklanır.
+- Isı kaybı/kazancı hesapları başarılı olduğunda mahal girdileri proje mahal listesine (`isi_kaybi_girdisi` / `isi_kazanci_girdisi`) otomatik yazılır; kapalı/yeniden açılan oturumda mahal seçimi korunur.
+- Yönetici paneli (`/admin`): modül bazlı pilot erişimi, kullanıcı onayı ve denetim kaydı. Üretimde `MEK_ADMIN_USERS` boşsa panel kapalıdır (fail-closed). Yerelde liste boşken yalnızca aynı makineden (`127.0.0.1`/`::1`) girilir; uzak istemciler 403 alır ve panel yanıtları `Cache-Control: no-store`, `X-Frame-Options: DENY` başlıklarıyla döner. `user_roles` tablosundaki `admin` etiketi tek başına panel açmaz; yetki daima `MEK_ADMIN_USERS` listesinden gelir. Aynı kural `project/backup` yedeği ve tüm `/api/web/admin/*` uçları için geçerlidir. Yerel modda loopback izni `request.client.host` üzerinden verilir; sunucuyu ters proxy veya tünel (ngrok vb.) arkasına alırsanız bu izin yanlış pozitif üretir, yani yerel modu internete açmayın: üretimde `HAREZMI_MODE=production` + dolu `MEK_ADMIN_USERS` kullanın.
+- Abonelik yönetimi: `/api/web/account` plan, aylık sekme kotası ve kullanımı döndürür. `/admin` panelinden yalnızca yönetici elle plan atar veya kaldırır (`PUT`/`DELETE /api/web/admin/users/{id}/subscription`); işlem denetim kaydına yazılır. Elle atama `paid_members` ve `payment_events` kaydı üretmez, yani ödeme kanıtı yerine geçmez. Sağlayıcı entegrasyonu `POST /api/web/payments/webhook` üzerinden imza, zaman damgası, para birimi ve tutar doğrulamasından sonra `commercial.activate_verified_payment` çağırır; `HAREZMI_PAYMENT_SECRET` tanımlı değilse ödeme ucu kapalıdır (503). Aynı `event_id` idempotenttir.
+- Hesap ajanı: modül/araç seçen, projede kayıtlı tasarım veya doğrulanmış örnekle hesabı çalıştırıp sonucu kaydeden `/api/web/assistant/agent` uç noktası ve arayüz paneli. Ollama yoksa kural tabanlı planlayıcı çalışır.
+
+## Proje yaşam döngüsü tamamlamaları
+
+- PDF denetimi artık yalnızca sayfa sayısı/metin göstermez: U değeri ve mahal
+  tablolarını çıkarır, TS 825 / ASHRAE limitleriyle karşılaştırır ve seçilen
+  bileşen/mahalleri proje U kütüphanesine ve mahal listesine aktarır
+  (`/api/web/inspect/pdf`, `/api/web/inspect/pdf/import`).
+- DXF denetimi katman/nesne/metin çıkarımının yanında disiplin bazlı çapraz
+  kontrol, uyarı/bilgi notu, SVG çizim önizlemesi ve denetim özetini projeye
+  kaydetme sunar (`/api/web/inspect/dxf`, `/api/web/inspect/dxf/import`).
+- Raporlama sekmesinde konsolide PDF, Excel, PPTX sunum, BOM JSON/Excel ve tüm
+  mahallerin uzman PDF'lerini birleştiren çıktılar vardır
+  (`/api/web/report/project*`).
+- Proje künyesinde ada/parsel, blok, bina genişliği, mekanik sistem, EKB hedef
+  sınıfı, GES, su kazanımı ve atık yönetimi alanları; şehir seçiminde otomatik
+  Td/yaz tasarım sıcaklığı; bina tipine göre mahal şablonu üretimi vardır.
+- Tüm mahallerde toplu ısı kaybı/kazancı hesabı, mahal özet tablosu ve mahal
+  listesi Excel içe/dışa aktarımı eklendi
+  (`/api/web/calculate/batch`, `/api/web/project/rooms/*`).
+- Hakediş tarafında proje ayarları (taraflar, sözleşme, kesinti oranları,
+  fiyat farkı katsayıları), dönem gerçekleşmesi (miktar veya kümülatif yüzde),
+  fiziki ilerleme, vergi/kesinti özeti ve tek dosyalık tam proje Excel paketi
+  eklendi (`/api/web/hakedis/ayarlar`, `/api/web/hakedis/gerceklesme`,
+  `/api/web/hakedis/full-excel`).
+- Yönetici panelinde kullanıcı bazlı modül yetkileri, rol ataması ve kullanıcı
+  onayı/yetki silme vardır; pilot modda `catalog` ve hesap uçları bu listeyi
+  uygular.
+- Asistana proje içi hibrit anahtar kelime + hash vektör araması (RAG benzeri bağlam), PDF/Excel/
+  CSV/JSON dosya metni çıkarımı, görsel analizi (yerel Ollama `llava`) ve
+  tarayıcı destekli sesli giriş/yanıt okuma eklendi.
+- Proje kopyalama/silme, yönetici SQLite yedeği, son 100 proje sürümünü geri
+  yükleme ve tek hesap kaydını silme eklendi. Varsayılan veritabanında günde en
+  fazla bir otomatik yedek `data/backups/` altında tutulur; `POST /api/web/admin/backups`
+  ile isteğe bağlı yedek alınır, `GET /api/web/admin/backups` checksum/offsite
+  durumunu ve `?verify=true` ile son 5 yedeğin bütünlük doğrulamasını sunar. Web
+  projesi ayrıca masaüstü JSON biçimine çevrilebilir (`/api/web/export/desktop`).
+
+## Son parity turu
+
+- Taranmış PDF/görsel OCR: `/api/web/inspect/pdf` ve `/api/web/assistant/file`
+  metin katmanı zayıfsa PyMuPDF + RapidOCR kullanır; `ocr` alanında sayfa,
+  güven skoru ve hata notları döner. Yetenek durumu
+  `/api/web/system/capabilities` ile sorgulanır.
+- DWG köprüsü: `.dwg` dosyaları ODA File Converter veya LibreDWG varsa otomatik
+  DXF'e çevrilip denetlenir. Araç yolu `HAREZMI_ODA_CONVERTER` ile verilir;
+  yoksa 422 ve kurulum yönergesi döner.
+- 8760 saatlik enerji profili: `enerji-saatlik` modülü aylık enerji, pik ısıtma/
+  soğutma saatleri, ortalama günlük elektrik profili ve ham saatlik serileri
+  üretir. Enerji sekmesi ve proje panosunda grafik/tablo olarak gösterilir;
+  ham profil `/api/web/export/energy-hourly/{id}` ile CSV indirilebilir.
+- Hakediş pursantaj ağacı: masaüstü `Üst ID`/`Yol` hiyerarşisi korunur; grup
+  bazlı sözleşme, bu dönem, kümülatif, gerçekleşme ve ağırlık yüzdeleri
+  hesaplanır; tam Excel paketine `Pursantaj` sayfası eklenir.
+- Proje kopyalama artık BIM/IFC modellerini ve `result_context` köken
+  bağlantılarını da kopyalar. Proje silme BIM kayıtlarını temizler.
+- Ses profili: 1–3 WAV kaydıyla proje bazlı MFCC kosinüs doğrulaması
+  (`/api/web/assistant/voice/enroll|verify|status`). Bu hafif bir yerel
+  doğrulamadır; biyometrik güvenlik ürünü değildir.
+- Ajan yeni araçlar: `pursantaj`, `enerji_saatlik`, `bim_listesi`.
+- Modül seçicide arama ve favoriler; tablo/odak erişilebilirliği; skip-link,
+  `aria-current`, görünür klavye odağı ve `aria-label` iyileştirmeleri.
+- Tarayıcı E2E (`tests/e2e`) ve ASGI yük duman testi (`tests/load`) eklendi;
+  bunlar normal unittest sayımı dışında isteğe bağlı çalışır.
+- Havalandırma paritesi: masaüstü sığınak taze hava/duman/WC, otopark CO seyreltme
+  ve merdiven/asansör basınçlandırma hesap blokları `*_detayli` motorlarına
+  aktarıldı. Filtre referans basıncı (`FILTRE_KAYIP`), duman ve WC debisi ayrımı,
+  kaçak + piston debisi, kapı açma kuvveti ve CO konsantrasyon kontrolü sonuç
+  sözlüğünde döner. Şema seçenekleri (`filtre`, `sistem_tipi`), rapor şablonu
+  eşlemesi ve ajan anahtar kelimeleri `hava-siginak_*`, `hava-otopark_*`,
+  `hava-basinclandirma_*` anahtarları için eklendi.
+- Yardımcı hesap motoru (`YardimciHesapMotoru`) web kaydına bağlandı: fan
+  akustik/NC, Darcy-Weisbach kanal sürtünmesi, Hazen-Williams su borusu kaybı,
+  NFPA 13 sprinkler uzak alan hidroliği ve ASHRAE 62.1 Rp/Ra taze hava modülleri
+  `hava-*`, `sihhi-su_boru_kaybi` ve `yangin-sprinkler_uzak_alan` anahtarlarıyla
+  hesaplanıp raporlanır.
+
+
+
+## Modül belgeleri ("Hakkında" çekmecesi)
+
+- Üst çubuktaki ℹ düğmesi ve hesap panelindeki "ℹ Yöntem ve formüller" düğmesi
+  sağdan açılan çekmeceyi besler; içerik katmanlı veriden birleştirilir:
+  `backend/app/module_docs_data.py` içindeki `AILELER` (sekme düzeyi yöntem,
+  formül, standart, kaynak), `MODUL_EK` (modüle özel ek formüller ve notlar) ve
+  `ARACLAR` (hesap modülü olmayan künye/rapor/denetim sekmeleri). Belge üretimi
+  hesap çalıştırmaz, proje verisi okumaz.
+- Uçlar: `GET /api/web/docs` sekme dizinini ve katman denetimini (`errors` boşsa
+  veri tutarlı) döndürür; `GET /api/web/docs/{tab}?module=` birleşik belgeyi verir.
+  Bilinmeyen sekme, bilinmeyen modül veya sekme-modül uyuşmazlığı 404 döner.
+- Liste alanları (`formuller`, `standartlar`, `kaynaklar`, `kullanim`, `ipuclari`,
+  `notlar`) doğal anahtarla tekrarsız birleşir; ilk dolu `baslik`/`yontem` korunur,
+  başlık yoksa sekme adı kullanılır. Çekmecedeki modül seçici aynı sekmedeki diğer
+  modüllerin belgesine geçiş sağlar.
+- Front-end: `static/js/module_docs.js` (çekmece, Esc ile kapatma, odak yönetimi,
+  `mek:module` olayı), `templates/base.html` işaretlemesi ve
+  `static/css/workspace.css` stilleri. `module_docs_data.py` katmanlarında ek
+  yazımı olmayan modüller sekme (aile) belgesiyle görüntülenir.
+
+## Bilinen kapsam sınırları
+
+- Ana sekmeler ve mevcut hesap motorları webde açılır; bu, masaüstündeki bütün ekran davranışlarının birebir karşılığı olduğuna dair onay değildir.
+- Tam CAD/BIM nesne düzenleme ve DWG çizimi üzerinde montaj yoktur. DWG, ODA File Converter veya LibreDWG `dwg2dxf` kuruluysa sunucuda otomatik DXF'e çevrilir (`HAREZMI_ODA_CONVERTER`); araç yoksa açıklayıcı hata döner. DXF tarafında çıkarım, önizleme ve denetim vardır; genel amaçlı CAD editörü değildir.
+- Taranmış PDF'ler için isteğe bağlı yerel OCR vardır: PyMuPDF rasterleştirme + RapidOCR/ONNX. OCR yalnızca metin katmanı zayıf olduğunda devreye girer; düşük çözünürlük, eğik tarama ve Türkçe ondalık ayırıcı hataları için sonuçlar aktarım öncesi doğrulanmalıdır.
+- Sesli giriş/okuma tarayıcının Web Speech API desteğine bağlıdır. Proje bazlı hafif ses izi (MFCC + kosinüs) doğrulaması vardır; bu biyometrik güvenlik sertifikası değildir ve kritik işlemlerde parola/onay yerine geçmez. Görsel analizi yerel Ollama `llava` modeli gerektirir.
+- 8760 saatlik enerji profili; sinüzoidal dış sıcaklık, doluluk/güneş programı ve tasarım yükü oranına dayanan yaklaşık bir mühendislik modelidir. EnergyPlus/TRNSYS dinamik bina simülasyonu değildir; pik saat ve aylık dağılım için kullanılır.
+- Hakediş pursantaj ağacı, `grup_yolu`/masaüstü `Üst ID` bilgisinden üretilir. Grup satırları özet ve ilerleme amaçlıdır; sözleşme hiyerarşisinin hukuki/idari doğrulaması ayrıca yapılmalıdır.
+- Proje kopyalama BIM modellerini ve BIM köken bağlantılarını kopyalar; IFC dosyalarının büyük olması kopyalama süresini ve disk kullanımını artırabilir.
+- BOM, motor sonuçlarındaki ürün/seçim alanlarından türetilir; üretici fiyatı, stok veya marka-malzeme kataloğu değildir. Kesin satın alma listesi için kalemleri doğrulayın.
+- Her motor yapılandırılmış formül günlüğü üretmez; bu modüllerde motorun teknik raporu ve ara sonuçları gösterilir. Olmayan üretici performans eğrisi çizilmez.
+- Eski kayıtlar yeni grafik verilerini içermezse hesabı yeniden çalıştırın.
+- VRF motorunun katalog/CR ve boru limiti uyarıları korunur; hesap üretmesi tasarımın uygun olduğu anlamına gelmez.
+- Yerel AI ekranı kurulu ve çalışır Ollama servisi/modeli gerektirir.
+- Sayısal kontroller seçilmiş girdiler içindir; bütün mühendislik uç durumları için tam masaüstü-web eşitliği henüz kanıtlanmış değildir.
+
+## Regresyon testleri
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements-test-web.txt
+.\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
+```
+
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket 168 testtir (29.11.2026 doğrulaması: 168/168 OK).
+
+Görsel editör durum testleri (Node.js):
+
+```powershell
+node --test tests\web\test_design_state.cjs
+```
+
+DOM etkileşim testleri için `tests/web/package.json` içindeki geliştirme bağımlılıkları kurulup `node --test tests/web/test_design_dom.cjs` çalıştırılabilir. DOM testleri tarayıcıdaki piksel düzeni ve gerçek fare sürükleme doğrulamasının yerini tutmaz.
+
+Tarayıcı E2E ve hafif yük testi (isteğe bağlı, normal 168 test sayımına dahil değildir):
+
+```powershell
+cd tests\e2e
+npm install
+npx playwright install chromium
+# Ayrı terminalde sunucu: .\venv\Scripts\python.exe run_app.py
+npx playwright test
+
+cd ..\..
+.\venv\Scripts\python.exe tests\load\smoke_load.py
+```
+
+Playwright testleri gerçek Chromium, E2E klasörü ve çalışan sunucu ister. Yük
+testi ASGI içinde 80 istek/10 eşzamanlı işçi çalıştırır; üretim kapasite testi
+değildir.
+

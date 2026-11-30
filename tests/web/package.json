@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node --test test_design_state.cjs test_design_dom.cjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
+}

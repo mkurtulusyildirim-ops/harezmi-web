@@ -1,0 +1,81 @@
+{
+  "mahaller": {},
+  "bilesenler": {
+    "DD1": 0.5637
+  },
+  "saydamlar": {},
+  "detaylar": {
+    "DD1": {
+      "katmanlar": [
+        {
+          "kod": "4.1",
+          "ad": "Kireç harcı, kireç-çimento harcı",
+          "d": "2",
+          "lamda": "1.0",
+          "hafif_harç": false,
+          "kuvars_kumu": false
+        },
+        {
+          "kod": "7.1.1-2400",
+          "ad": "Klinker tuğla duvar (2400 kg/m³)",
+          "d": "20",
+          "lamda": "1.4",
+          "hafif_harç": false,
+          "kuvars_kumu": false
+        },
+        {
+          "kod": "10.3.2-035",
+          "ad": "XPS - gr.035 (su yalıtım dışı)",
+          "d": "5",
+          "lamda": "0.035",
+          "hafif_harç": false,
+          "kuvars_kumu": false
+        },
+        {
+          "kod": "4.2",
+          "ad": "Çimento harcı",
+          "d": "2",
+          "lamda": "1.6",
+          "hafif_harç": false,
+          "kuvars_kumu": false
+        }
+      ],
+      "kopru_zammi": "5",
+      "bilesen_tipi": "1- Dış Duvar (Rsi: 0.13, Rse: 0.04)",
+      "psi": "0.00",
+      "chi": "0.00",
+      "bridge_length": "0.0",
+      "bridge_count": "0"
+    }
+  },
+  "radyatorler": {},
+  "havalandirma_verileri": [],
+  "klima_santrali_verileri": [],
+  "proje_tanimi": {
+    "kurumsal_proje_adi": "",
+    "ada_parsel": "",
+    "blok": "",
+    "bina_tipi": "Konut",
+    "yukseklik": "12",
+    "genislik": "20",
+    "sehir": "İSTANBUL",
+    "ilce": "",
+    "mahalle": "",
+    "isitma": "Radyatör",
+    "sogutma": "Split Klima",
+    "sicak_su": "Sub-Station",
+    "teknik_kat": "Bodrum Kat",
+    "ekb_sinifi": "A Sınıfı",
+    "yenilenebilir_enerji": "Yok",
+    "su_kazanim": "Yağmur + Gri Su Kombine",
+    "atik_yonetimi": "Standart Evsel Atık",
+    "mahal_adetleri": {
+      "Daire": 20,
+      "Banyo": 20,
+      "Mutfak": 20,
+      "Balkon": 20,
+      "Otopark": 1,
+      "Sığınak": 1
+    }
+  }
+}

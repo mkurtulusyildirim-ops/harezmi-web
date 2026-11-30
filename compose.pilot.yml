@@ -1,0 +1,28 @@
+services:
+  mek:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env.production
+    environment:
+      # Port yalnızca loopback'e açık; TLS sonlandıran ters proxy aynı makinede.
+      # Docker köprüsünde proxy kaynak IP'si 127.0.0.1 görünmediğinden tüm
+      # kaynaklara izin verilir. Portu 0.0.0.0'a açmayın; aksi halde istemciler
+      # X-Forwarded-Proto/X-Forwarded-For başlıklarını taklit edebilir.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - mek_data:/app/data
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+volumes:
+  mek_data:

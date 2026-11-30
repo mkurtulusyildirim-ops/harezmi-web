@@ -1,0 +1,68 @@
+[
+  {
+    "module": "yerden_isitma_hesabi",
+    "class": "YerdenIsitmaHesabiFrame",
+    "method": "harici_yerden_isitma_hesapla",
+    "source": "isitma/yerden_isitma_hesabi.py"
+  },
+  {
+    "module": "sirkulasyon_pompasi_hesabi",
+    "class": "SirkulasyonPompasiFrame",
+    "method": "harici_sirkulasyon_pompasi_hesapla",
+    "source": "isitma/sirkulasyon_pompasi_hesabi.py"
+  },
+  {
+    "module": "substation",
+    "class": "SubStationBorulamaFrame",
+    "method": "harici_borulama_hesapla",
+    "source": "isitma/substation.py"
+  },
+  {
+    "module": "substation",
+    "class": "SubStationSerpantinFrame",
+    "method": "harici_serpantin_hesapla",
+    "source": "isitma/substation.py"
+  },
+  {
+    "module": "chiller_hesabi",
+    "class": "ChillerHesabiFrame",
+    "method": "harici_chiller_hesapla",
+    "source": "sogutma_havalandirma/chiller_hesabi.py"
+  },
+  {
+    "module": "sogutma_kulesi_hesabi",
+    "class": "SogutmaKulesiFrame",
+    "method": "harici_sogutma_kulesi_hesapla",
+    "source": "sogutma_havalandirma/sogutma_kulesi_hesabi.py"
+  },
+  {
+    "module": "soguk_hava_deposu_hesabi",
+    "class": "SogukHavaDeposuFrame",
+    "method": "harici_soguk_hava_deposu_hesapla",
+    "source": "sogutma_havalandirma/soguk_hava_deposu_hesabi.py"
+  },
+  {
+    "module": "hidronik_dengeleme_sogutma",
+    "class": "HidronikDengelemeSogutmaFrame",
+    "method": "harici_hidronik_dengeleme_hesapla",
+    "source": "sogutma_havalandirma/hidronik_dengeleme_sogutma.py"
+  },
+  {
+    "module": "hvac_otomasyonu_bms",
+    "class": "HvacOtomasyonuFrame",
+    "method": "harici_hvac_otomasyon_hesapla",
+    "source": "sogutma_havalandirma/hvac_otomasyonu_bms.py"
+  },
+  {
+    "module": "klima_santrali_hesabi",
+    "class": "KlimaSantraliFrame",
+    "method": "harici_klima_santrali_hesapla",
+    "source": "sogutma_havalandirma/klima_santrali_hesabi.py"
+  },
+  {
+    "module": "vrf_sistemleri_hesabi",
+    "class": "VRFSistemleriFrame",
+    "method": "harici_vrf_hesapla",
+    "source": "sogutma_havalandirma/vrf_sistemleri_hesabi.py"
+  }
+]

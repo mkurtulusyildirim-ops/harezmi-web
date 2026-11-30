@@ -1,0 +1,38 @@
+{
+  "mahaller": {},
+  "bilesenler": {},
+  "saydamlar": {},
+  "detaylar": {},
+  "radyatorler": {},
+  "havalandirma_verileri": [],
+  "klima_santrali_verileri": [],
+  "proje_tanimi": {
+    "kurumsal_proje_adi": "ATR OKUL",
+    "ada_parsel": "",
+    "blok": "",
+    "bina_tipi": "Okul",
+    "yukseklik": "",
+    "genislik": "",
+    "sehir": "İSTANBUL",
+    "ilce": "",
+    "mahalle": "",
+    "isitma": "Yerden Isıtma",
+    "sogutma": "VRF",
+    "sicak_su": "Sub-Station",
+    "teknik_kat": "Bodrum Kat",
+    "ekb_sinifi": "A Sınıfı",
+    "yenilenebilir_enerji": "Çatı Tipi Fotovoltaik (PV)",
+    "su_kazanim": "Yağmur + Gri Su Kombine",
+    "atik_yonetimi": "Çoklu Ayrıştırma",
+    "mahal_adetleri": {
+      "Sınıf": 0,
+      "Öğretmen Odası": 0,
+      "Laboratuvar": 0,
+      "Kütüphane": 0,
+      "Yemekhane": 0,
+      "Spor Salonu": 0,
+      "Koridor": 0,
+      "Teknik Merkez": 0
+    }
+  }
+}

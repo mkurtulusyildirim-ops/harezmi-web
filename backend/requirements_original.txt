@@ -1,0 +1,42 @@
+# ==============================================================================
+# Harezmi Jarvis - Bağımlılıklar (Güncel)
+# ==============================================================================
+
+# --- Arayüz ve Görselleştirme ---
+PySide6>=6.6.0
+matplotlib>=3.8.0
+reportlab>=4.0.0
+
+# --- Veri İşleme ve Dosya Yönetimi ---
+pandas>=2.0.0
+numpy>=1.24.0
+openpyxl>=3.1.0
+python-docx>=1.0.0
+pdfplumber>=0.10.0
+ezdxf>=1.3.0
+sqlalchemy>=2.0.0
+passlib>=1.7.0
+
+# --- Mühendislik ve Termodinamik Hesaplamalar ---
+psychrolib>=2.5.0
+
+# --- Görüntü İşleme ve OCR ---
+opencv-python>=4.9.0
+pytesseract>=0.3.10       # OCR için (PaddleOCR alternatifi)
+# ultralytics>=8.3.0      # (Not: YOLO kullanacaksanız yorumdan çıkarın)
+
+# --- Yapay Zeka ve Vektör Veritabanı ---
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+
+# --- Ses İşleme ---
+SpeechRecognition>=3.10.0
+pyttsx3>=2.90
+sounddevice>=0.4.6
+ctranslate2>=4.6.1
+faster-whisper>=1.1.0
+noisereduce>=3.0.3
+speechbrain>=1.0.3
+
+# --- Genel Ağ İşlemleri ---
+requests>=2.31.0

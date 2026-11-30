@@ -1,0 +1,17 @@
+[
+  {
+    "file": "alpine.min.js",
+    "source": "https://registry.npmjs.org/alpinejs/-/alpinejs-3.14.9.tgz",
+    "sha256": "3ed1eed252488921df65e363d6715deb04d7f92aaedb9e52199fdf73cb1e0ad3"
+  },
+  {
+    "file": "sortable.min.js",
+    "source": "https://registry.npmjs.org/sortablejs/-/sortablejs-1.15.6.tgz",
+    "sha256": "6d0a831fc19b4bae851797ad3393157e861afb7862459c11226359b27e2c4337"
+  },
+  {
+    "file": "tailwind.min.js",
+    "source": "https://registry.npmjs.org/@tailwindcss/browser/-/browser-4.1.17.tgz",
+    "sha256": "b88f385271a662db43a77bcdd36770c5d36f6d3e5de019fa195504085ed1d032"
+  }
+]

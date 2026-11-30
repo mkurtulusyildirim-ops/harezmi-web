@@ -1,0 +1,41 @@
+{
+    "proje_adi": "ORNEK_E2E_20261104_150046",
+    "tarih": "2026-11-04 15:00:46.448591",
+    "mahaller": [
+        {
+            "ad": "Salon",
+            "alan_m2": 30,
+            "hacim_m3": 90,
+            "kisi": 5
+        },
+        {
+            "ad": "Yatak Odasi",
+            "alan_m2": 15,
+            "hacim_m3": 45,
+            "kisi": 2
+        }
+    ],
+    "hesaplamalar": {
+        "u_degeri": {
+            "U_W_m2K": 0.5229465332251375,
+            "R_m2K_W": 1.9122413793103448
+        },
+        "isi_kaybi": {
+            "Q_W": 504.00000000000006
+        },
+        "havalandirma": {
+            "kesit_tipi": "dikdortgen",
+            "en_mm": 200.0,
+            "boy_mm": 350.0,
+            "cap_mm": 0.0,
+            "alan_m2": 0.06999999999999999,
+            "hiz_ms": 3.968253968253969,
+            "esdeger_cap_m": 0.28644348897983907
+        },
+        "hakedis": {
+            "ara_toplam": 5600.0,
+            "genel_toplam": 7728.0
+        }
+    },
+    "hatalar": []
+}

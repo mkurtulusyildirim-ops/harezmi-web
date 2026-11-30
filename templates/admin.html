@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEK · Yönetici Paneli</title>
+  <link rel="stylesheet" href="/static/css/workspace.css">
+  <style>
+    body{background:#f1f5f9;margin:0;font-family:system-ui,Segoe UI,sans-serif;color:#0f172a}
+    .admin-wrap{max-width:1180px;margin:0 auto;padding:24px}
+    .admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .admin-head h1{margin:0;font-size:24px}
+    .admin-meta{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:14px 18px;display:flex;gap:26px;flex-wrap:wrap;font-size:13px}
+    .admin-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px}
+    @media(max-width:900px){.admin-grid{grid-template-columns:1fr}}
+    .admin-card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+    .admin-card h2{margin:0 0 10px;font-size:16px}
+    .admin-card p.note{font-size:12px;color:#475569;margin:0 0 12px}
+    .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .admin-actions input{flex:1;min-width:180px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+    .admin-actions button{border:0;border-radius:8px;padding:8px 12px;background:#1d4ed8;color:#fff;cursor:pointer;font-weight:600}
+    .admin-actions button.ghost{background:#e2e8f0;color:#0f172a}
+    .admin-actions button.danger{background:#b91c1c}
+    .module-list{max-height:520px;overflow:auto;border-top:1px solid #e2e8f0}
+    .module-row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #f1f5f9;font-size:13px}
+    .module-row small{margin-left:auto;color:#64748b;white-space:nowrap}
+    .module-row input{width:16px;height:16px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+    th{color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    #admin-message{margin:12px 0;padding:10px 12px;border-radius:8px;background:#e0f2fe;color:#075985;display:none;font-size:13px}
+    #admin-message.error{background:#fee2e2;color:#991b1b}
+    .audit{font-size:12px;color:#334155;max-height:260px;overflow:auto}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px;z-index:100}
+    .modal-card{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px;width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(15,23,42,.3)}
+    .modal-card h2{margin:0;font-size:17px}
+    .modal-card .module-list{max-height:52vh}
+    .modal-card input[placeholder]{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+    td select{padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px}
+  </style>
+</head>
+<body>
+<div class="admin-wrap">
+  <div class="admin-head">
+    <div><h1>Yönetici Paneli</h1><p class="note">Kullanıcı onayı, pilot modül erişimi ve kullanım denetimi.</p></div>
+    <div><a href="/" style="margin-right:12px">← Çalışma alanı</a><button class="ghost" onclick="load()">Yenile</button></div>
+  </div>
+  <div id="admin-message" role="status"></div>
+  <div class="admin-meta" id="admin-meta">Yükleniyor…</div>
+  <div class="admin-grid" style="margin-top:18px">
+    <section class="admin-card">
+      <h2>Hesap modülleri</h2>
+      <p class="note">Üretim modunda yalnızca işaretli modüller pilot kullanıcılara açılır. Kaydedilen liste ortam değişkenini geçersiz kılar.</p>
+      <div class="admin-actions">
+        <input id="module-filter" placeholder="Modül ara…" aria-label="Modül ara">
+        <button class="ghost" onclick="selectAll(true)">Tümünü seç</button>
+        <button class="ghost" onclick="selectAll(false)">Temizle</button>
+        <button onclick="saveModules()">Kaydet</button>
+        <button class="danger" onclick="resetModules()">Ortam değişkenine dön</button>
+      </div>
+      <div class="module-list" id="module-list"></div>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <section class="admin-card">
+        <h2>Kullanıcılar</h2>
+        <p class="note">Pilot onayı panelden verilebilir. Üretimde oturum kullanıcısı site geçidinden gelir.</p>
+        <div class="admin-actions"><input id="new-user" placeholder="Kullanıcı kimliği ekle…" aria-label="Yeni kullanıcı kimliği"><button onclick="addUser()">Kullanıcı ekle</button></div>
+        <table><thead><tr><th>Kullanıcı</th><th>Proje</th><th>Plan</th><th>Onay</th><th>Rol</th><th>Yetki</th><th>İşlem</th></tr></thead><tbody id="user-list"></tbody></table>
+      </section>
+      <section class="admin-card">
+        <h2>Denetim kaydı</h2>
+        <div class="audit" id="audit-list"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+let state = null;
+function mesaj(text, error=false){const n=$('#admin-message');n.textContent=text;n.style.display='block';n.classList.toggle('error',error);}
+async function call(url, options={}){const r=await fetch(url,options);let d={};try{d=await r.json();}catch{}if(!r.ok)throw Error(d.detail||d.message||'İşlem başarısız.');return d;}
+function moduleRow(m){
+  const row=document.createElement('label');row.className='module-row';row.dataset.key=m.key;row.dataset.label=(m.label+' '+m.key).toLocaleLowerCase('tr');
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=m.enabled;cb.dataset.key=m.key;
+  const name=document.createElement('span');name.textContent=m.label;
+  const meta=document.createElement('small');meta.textContent=`${m.tab_label} · ${m.key}`;
+  row.append(cb,name,meta);return row;
+}
+function draw(){
+  const {modules,users,usage,audit,mode,override_active,period,module_errors}=state;
+  $('#admin-meta').innerHTML=`<span><b>Mod:</b> ${mode}</span><span><b>Dönem:</b> ${period}</span>`+
+    `<span><b>Geçersiz kılma:</b> ${override_active?'panel listesi':'ortam değişkeni'}</span>`+
+    `<span><b>Modül:</b> ${modules.filter(m=>m.enabled).length}/${modules.length}</span>`;
+  const list=$('#module-list');list.replaceChildren();
+  for(const m of modules)list.append(moduleRow(m));
+  $('#user-list').replaceChildren();
+  if(!users.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=7;td.textContent='Kullanıcı kaydı yok.';tr.append(td);$('#user-list').append(tr);}
+  for(const u of users){
+    const tr=document.createElement('tr');
+    const reports=Object.values(usage[u.user_id]||{}).reduce((a,b)=>a+b,0);
+    const nameTd=document.createElement('td');
+    const nameText=document.createElement('div');nameText.textContent=u.user_id;
+    const reportText=document.createElement('small');reportText.textContent=`${reports} rapor`;
+    nameTd.append(nameText,reportText);tr.append(nameTd);
+    const projectTd=document.createElement('td');projectTd.textContent=u.projects;tr.append(projectTd);
+    const planTd=document.createElement('td');
+    const planText=document.createElement('div');planText.textContent=u.plan;
+    const expiresText=document.createElement('small');expiresText.textContent=(u.expires||'-').slice(0,10);
+    const planBtn=document.createElement('button');planBtn.className='ghost';planBtn.textContent='Plan';
+    planBtn.onclick=()=>openSubscription(u.user_id,u.plan);
+    planTd.append(planText,expiresText,planBtn);tr.append(planTd);
+    const td=document.createElement('td');const b=document.createElement('button');b.className='ghost';
+    b.textContent=u.approved?'Onaylı':'Onayla';b.onclick=()=>setUser(u.user_id,!u.approved);td.append(b);tr.append(td);
+    const roleTd=document.createElement('td');const role=document.createElement('select');role.setAttribute('aria-label',u.user_id+' rolü');for(const value of ['admin','mühendis','viewer','kullanıcı'])role.append(new Option(value,value));role.value=u.role||'kullanıcı';role.onchange=()=>setRole(u.user_id,role.value);roleTd.append(role);tr.append(roleTd);
+    const permTd=document.createElement('td');const perm=document.createElement('button');perm.className='ghost';perm.textContent=u.permission_override?`Özel (${u.permission_count})`:'Genel';perm.onclick=()=>openPermissions(u.user_id);permTd.append(perm);tr.append(permTd);
+    const actionTd=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='Sil';del.onclick=()=>deleteUser(u.user_id);actionTd.append(del);tr.append(actionTd);
+    $('#user-list').append(tr);
+  }
+  const auditList=$('#audit-list');auditList.replaceChildren();
+  for(const a of audit){const d=document.createElement('div');d.textContent=`${a.created.slice(0,19).replace('T',' ')} · ${a.user_id} · ${a.action}`;auditList.append(d);}
+  if(module_errors.length){const d=document.createElement('div');d.textContent='Yüklenemeyen modül: '+module_errors.map(e=>e.module).join(', ');d.style.color='#b91c1c';auditList.append(d);}
+  $('#module-filter').oninput=e=>{const q=e.target.value.toLocaleLowerCase('tr');document.querySelectorAll('.module-row').forEach(r=>r.style.display=r.dataset.label.includes(q)?'':'none');};
+}
+async function load(){try{state=await call('/api/web/admin/overview');draw();}catch(e){mesaj(e.message,true);}}
+function selectAll(value){document.querySelectorAll('#module-list input[type=checkbox]').forEach(cb=>cb.checked=value);}
+async function saveModules(){
+  const modules=[...document.querySelectorAll('#module-list input[type=checkbox]:checked')].map(cb=>cb.dataset.key);
+  if(!modules.length&&!confirm('Hiçbir modül seçili değil. Üretimde tüm hesaplar kapanır. Devam edilsin mi?'))return;
+  try{const d=await call('/api/web/admin/modules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({modules})});mesaj(`Modül listesi kaydedildi (${d.allowed_modules.length}).`);await load();}catch(e){mesaj(e.message,true);}
+}
+async function resetModules(){try{const d=await call('/api/web/admin/modules',{method:'DELETE'});mesaj(d.message);await load();}catch(e){mesaj(e.message,true);}}
+async function setUser(user_id,approve){try{await call('/api/web/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id,approve})});mesaj(`${user_id} ${approve?'onaylandı':'onayı kaldırıldı'}.`);await load();}catch(e){mesaj(e.message,true);}}
+async function addUser(){const input=$('#new-user'),user_id=input.value.trim();if(!user_id){mesaj('Kullanıcı kimliği yazın.',true);return;}try{await call('/api/web/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id,approve:true})});input.value='';mesaj(`${user_id} onaylandı.`);await load();}catch(e){mesaj(e.message,true);}}
+async function setRole(user_id,role){try{await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/role',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role})});mesaj(`${user_id} rolü ${role} olarak kaydedildi.`);await load();}catch(e){mesaj(e.message,true);}}
+async function deleteUser(user_id){
+  if(!confirm(`${user_id} kullanıcısının onayı ve yetkileri kaldırılsın mı? Projeleri korunur.`))return;
+  try{const d=await call('/api/web/admin/users/'+encodeURIComponent(user_id),{method:'DELETE'});mesaj(d.message);await load();}catch(e){mesaj(e.message,true);}
+}
+async function openPermissions(user_id){
+  try{
+    const d=await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/permissions');
+    const back=document.createElement('div');back.className='modal-backdrop';
+    const card=document.createElement('div');card.className='modal-card';
+    const title=document.createElement('h2');title.textContent=user_id+' · modül yetkileri';
+    const note=document.createElement('p');note.className='note';note.textContent='Bu liste kaydedilirse genel pilot listesini kullanıcı için geçersiz kılar. Boş liste bırakılırsa kullanıcı hiçbir hesabı açamaz.';
+    const filter=document.createElement('input');filter.placeholder='Modül ara…';filter.setAttribute('aria-label','Yetki modülü ara');
+    const list=document.createElement('div');list.className='module-list';
+    const selected=new Set(d.override||d.effective||[]);
+    const modules=Object.values(d.modules).sort((a,b)=>a.tab-b.tab||a.label.localeCompare(b.label,'tr'));
+    for(const m of modules){const row=document.createElement('label');row.className='module-row';row.dataset.label=(m.label+' '+m.key).toLocaleLowerCase('tr');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(m.key);cb.dataset.key=m.key;const name=document.createElement('span');name.textContent=m.label;const meta=document.createElement('small');meta.textContent='Sekme '+m.tab+' · '+m.key;row.append(cb,name,meta);list.append(row);}
+    filter.oninput=()=>{const q=filter.value.toLocaleLowerCase('tr');list.querySelectorAll('.module-row').forEach(row=>row.style.display=row.dataset.label.includes(q)?'':'none');};
+    const actions=document.createElement('div');actions.className='admin-actions';
+    const save=document.createElement('button');save.textContent='Yetkileri kaydet';
+    save.onclick=async()=>{const modules=[...list.querySelectorAll('input[type=checkbox]:checked')].map(cb=>cb.dataset.key);try{await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/permissions',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({modules})});mesaj(`${user_id} için ${modules.length} modül yetkisi kaydedildi.`);back.remove();await load();}catch(e){mesaj(e.message,true);}};
+    const reset=document.createElement('button');reset.className='ghost';reset.textContent='Genel listeye dön';reset.onclick=async()=>{try{const r=await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/permissions',{method:'DELETE'});mesaj(r.message);back.remove();await load();}catch(e){mesaj(e.message,true);}};
+    const close=document.createElement('button');close.className='ghost';close.textContent='Kapat';close.onclick=()=>back.remove();
+    actions.append(save,reset,close);card.append(title,note,filter,list,actions);back.append(card);document.body.append(back);
+  }catch(e){mesaj(e.message,true);}
+}
+async function openSubscription(user_id,currentPlan){
+  const prices={starter:99,professional:199,office:399};
+  const back=document.createElement('div');back.className='modal-backdrop';
+  const card=document.createElement('div');card.className='modal-card';
+  const title=document.createElement('h2');title.textContent=user_id+' · abonelik';
+  const note=document.createElement('p');note.className='note';
+  note.textContent='Elle atama ödeme kaydı (paid_members) üretmez; sekme başına aylık rapor hakkını hemen değiştirir. Ödeme alındıysa tutar ve tarih ayrıca kaydedilmelidir.';
+  const plan=document.createElement('select');plan.setAttribute('aria-label','Abonelik planı');
+  for(const value of ['starter','professional','office'])plan.append(new Option(`${value} · ${prices[value]} TL/ay`,value));
+  plan.value=prices[currentPlan]?currentPlan:'starter';
+  const date=document.createElement('input');date.type='date';date.setAttribute('aria-label','Abonelik bitiş tarihi');
+  const next=new Date();next.setMonth(next.getMonth()+1);date.value=next.toISOString().slice(0,10);
+  const actions=document.createElement('div');actions.className='admin-actions';
+  const save=document.createElement('button');save.textContent='Kaydet';
+  save.onclick=async()=>{
+    if(!date.value){mesaj('Bitiş tarihi seçin.',true);return;}
+    try{
+      await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/subscription',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:plan.value,expires:date.value})});
+      mesaj(`${user_id} planı ${plan.value} olarak kaydedildi.`);back.remove();await load();
+    }catch(e){mesaj(e.message,true);}
+  };
+  const clear=document.createElement('button');clear.className='danger';clear.textContent='Aboneliği kaldır';
+  clear.onclick=async()=>{
+    if(!confirm(`${user_id} aboneliği kaldırılsın mı? Kullanıcı ücretsiz plana döner.`))return;
+    try{const r=await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/subscription',{method:'DELETE'});mesaj(r.message);back.remove();await load();}catch(e){mesaj(e.message,true);}
+  };
+  const close=document.createElement('button');close.className='ghost';close.textContent='Kapat';close.onclick=()=>back.remove();
+  actions.append(save,clear,close);card.append(title,note,plan,date,actions);back.append(card);document.body.append(back);
+}
+load();
+</script>
+</body>
+</html>

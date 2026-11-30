@@ -1,0 +1,30 @@
+[
+  {
+    "key": "kazan",
+    "cls": "KazanSecimiFrameWeb"
+  },
+  {
+    "key": "radyator",
+    "cls": "RadyatorSecimiFrameWeb"
+  },
+  {
+    "key": "esanjör",
+    "cls": "IsiDegistiriciFrameWeb"
+  },
+  {
+    "key": "baglanti",
+    "cls": "RadyatorBaglantiDetaylariFrameWeb"
+  },
+  {
+    "key": "isi-pompasi",
+    "cls": "IsiPompasiHesabiFrameWeb"
+  },
+  {
+    "key": "akumulasyon",
+    "cls": "AkumulasyonTankiAltFrameWeb"
+  },
+  {
+    "key": "boyler",
+    "cls": "BoylerSecimiAltFrameWeb"
+  }
+]
