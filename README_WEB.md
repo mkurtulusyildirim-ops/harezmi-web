@@ -1,7 +1,15 @@
-# Harezmi Jarvis Web — hesap ve grafik revizyonu
+# Harezmi MEK — resmî web sitesi
 
-## 30 Kasım 2026 — ücretsiz erişim, plan yönetimi ve kullanıcı kısıtları
+**Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
+(alternatif: `harezmi.com`).
 
+## 30 Kasım 2026 — marka, alan adı ve ücretsiz erişim
+
+- **Marka:** Eski çalışma adı arayüzden, raporlardan ve belgelerden tamamen kaldırıldı.
+  Site adı **Harezmi MEK**; tarayıcı başlığı “Harezmi MEK · Mekanik Tesisat”, yönetici
+  paneli “Harezmi MEK · Yönetici Paneli”, üst çubuk rozeti “HAREZMİ MEK”. Rapor
+  üstbilgileri, PDF meta verisi ve masaüstü yapılandırması da aynı adı kullanır.
+- **Alan adı:** `harezmi.com.tr` (alternatif `harezmi.com`); TLS ters proxyde sonlandırılır.
 - **Resmî ama ücretsiz başlangıç:** `free` planı her zaman vardır (0 TL, varsayılan
   sekme başına ayda 3 rapor) ve panelden silinemez. Ücretli planlar isteğe bağlıdır;
   fiyat/limitler `/admin` → "Erişim ve planlar" kartından değiştirilir ve **anında**
@@ -21,7 +29,8 @@
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
   **178/178 OK** (10 yeni test: `test_platform_access.py`); `compileall` temiz.
   Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
-  TLS/alan adı, uzak CI ve ödeme adaptörü hâlâ sahibinin kararını bekliyor.
+  uzak CI ve ödeme adaptörü hâlâ sahibinin kararını bekliyor (alan adı
+  `harezmi.com.tr` olarak belirlendi).
 
 ## 30 Kasım 2026 — toparlama
 
@@ -41,9 +50,9 @@
   `full_regression.log` / `revision_test_results.json` kayıtları gitti).
   `agac_olustur.py` artık çıktıyı önce dosyaya yazıyor ve stdout'u UTF-8'e sabitliyor;
   cp1254 konsolunda emoji yüzünden düşmüyor.
-- **Açık kalan yayın kalemleri:** LICENSE seçimi, gerçek TLS/alan adı ve ters proxy,
-  yedekten geri yükleme tatbikatı, ödeme sağlayıcı adaptörü. Ayrıntılı liste
-  `YAYIN_DEGERLENDIRME.md` §8.2'de.
+- **Açık kalan yayın kalemleri:** LICENSE seçimi, `harezmi.com.tr` için TLS
+  sertifikası ve ters proxy kurulumu, yedekten geri yükleme tatbikatı, ödeme
+  sağlayıcı adaptörü. Ayrıntılı liste `YAYIN_DEGERLENDIRME.md` §8.2'de.
 
 
 ## 27 Kasım 2026 — yayın güvenilirliği
@@ -120,6 +129,14 @@ Proje klasöründe:
 Tarayıcı: http://127.0.0.1:8000/
 
 Kurulum yeniden yapılacaksa `venv\Scripts\python.exe -m pip install -r requirements-web.txt` kullanın.
+
+### Alan adı ve TLS
+
+Yayın adresi **`https://harezmi.com.tr`** olarak seçildi (alternatif: `harezmi.com`).
+Alan adını sunucuya yönlendirdikten sonra TLS'i ters proxy (Caddy/nginx) sonlandırır;
+uygulama yalnızca `127.0.0.1:8000` üzerinde dinler. Sertifika yenilemesi ve
+`Strict-Transport-Security` başlığı proxy katmanında yönetilmelidir; uygulama
+`HAREZMI_MODE=production` ve dolu `MEK_ADMIN_USERS` ile çalıştırılmalıdır.
 
 ### Docker (pilot)
 

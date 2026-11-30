@@ -16,7 +16,7 @@ class DBManager:
     """
     def __init__(self):
         # Eğer Config içinde DB_PATH yoksa güvenli bir varsayılan patika atar
-        self.db_path = getattr(Config, 'DB_PATH', 'data/jarvis_mekanik.db')
+        self.db_path = getattr(Config, 'DB_PATH', 'data/harezmi_mek.db')
         self._ensure_db()
 
     @contextmanager

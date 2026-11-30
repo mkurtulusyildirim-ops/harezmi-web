@@ -81,9 +81,9 @@ def main():
     abs_path = root_dir.resolve()
 
     header = [
-        "🌳 PROJE AĞACI: Harezmi Jarvis Web Projesi",
+        "🌳 PROJE AĞACI: Harezmi MEK Web Sitesi",
         f"📅 Tarih: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"📂 Konum: {abs_path}",
+        f"📂 Konum: {abs_path.name} (yerel çalışma dizini)",
         "=" * 70
     ]
 

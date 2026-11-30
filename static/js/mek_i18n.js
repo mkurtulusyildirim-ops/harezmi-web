@@ -15,7 +15,7 @@ window.MEK_DICTIONARY={"Modüller": ["Modules", "Module"], "Planlar": ["Plans", 
    while(node=walker.nextNode()){const text=node.textContent.trim();if(text)node.textContent=node.textContent.replace(text,MEK.t(text));}
   }
   const note=document.createElement('div');note.className='message';note.style.margin='0 0 16px';
-  note.textContent={tr:'MEK · Sınırlı test sürümü. Dil desteği geliştiriliyor; bazı teknik alanlar ve PDF raporları Türkçedir. Dil seçimi hesap standardını değiştirmez.',en:'MEK · Limited pilot. Translation is in progress; some technical fields and PDF reports remain in Turkish. Language selection does not change the calculation standard.',de:'MEK · Begrenzter Testbetrieb. Übersetzung in Arbeit; einige technische Felder und PDF-Berichte bleiben auf Türkisch. Die Sprachwahl ändert nicht die Berechnungsnorm.'}[lang];
+  note.textContent={tr:'Harezmi MEK · Sınırlı test sürümü. Dil desteği geliştiriliyor; bazı teknik alanlar ve PDF raporları Türkçedir. Dil seçimi hesap standardını değiştirmez.',en:'Harezmi MEK · Limited pilot. Translation is in progress; some technical fields and PDF reports remain in Turkish. Language selection does not change the calculation standard.',de:'Harezmi MEK · Begrenzter Testbetrieb. Übersetzung in Arbeit; einige technische Felder und PDF-Berichte bleiben auf Türkisch. Die Sprachwahl ändert nicht die Berechnungsnorm.'}[lang];
   document.querySelector('.main-content')?.prepend(note);
  });
 })();

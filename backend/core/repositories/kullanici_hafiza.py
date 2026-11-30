@@ -31,7 +31,7 @@ class KullaniciHafiza:
             kullanicilar["admin"] = {
                 "sifre_hash": self._hash("1234"),
                 "rol": "Admin",
-                "firma": "Jarvis Mühendislik",
+                "firma": "Harezmi MEK",
                 "hesap_yapan": "Ad Soyad",
                 "proje_ismi": "OPTİMAL A BLOK"
             }

@@ -142,7 +142,7 @@ class IsitmaPdfRapor:
     def __init__(
         self,
         proje_adi: str = "Isitma Projesi",
-        hazirlayan: str = "Harezmi Jarvis",
+        hazirlayan: str = "Harezmi MEK",
         proje_no: str = "",
     ):
         self.proje_adi = proje_adi

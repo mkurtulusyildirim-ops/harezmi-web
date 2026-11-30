@@ -1,7 +1,7 @@
 # core/services/is_akisi_motoru.py
 # -*- coding: utf-8 -*-
 """
-Harezmi Jarvis - Modüller Arası İş Akışı Motoru
+Harezmi MEK - Modüller Arası İş Akışı Motoru
 Bir modül tamamlandığında, sıradaki mantıklı adımı önerir.
 """
 
@@ -14,7 +14,7 @@ class IsAkisiMotoru:
         "modul_anahtari": {
             "sonraki_adim": "bir_sonraki_modul",
             "mesaj": "Kullanıcıya gösterilecek sesli mesaj",
-            "sebep": "Neden bu adım? (Jarvis chat'e yazar)"
+            "sebep": "Neden bu adım? (Harezmi MEK sohbetine yazılır)"
         }
     """
 

@@ -30,7 +30,7 @@ def etiket_al(arac_id: str, sema: dict) -> dict:
     return {"arac_id": arac_id, **OLGUNLUK_SEVIYELERI[seviye]}
 
 SORUMLULUK_IBARESI = (
-    "Bu rapor, Harezmi Jarvis tarafından danışman niteliğinde üretilmiştir. "
+    "Bu rapor, Harezmi MEK tarafından danışman niteliğinde üretilmiştir. "
     "Nihai mühendislik sorumluluğu proje müellifi mühendistedir. "
     "Olgunluk etiketi 'uzman onaylı' olmayan hesaplar için bağımsız doğrulama gerekir."
 )

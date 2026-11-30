@@ -1,7 +1,7 @@
 # u_referans.py
 # -*- coding: utf-8 -*-
 """
-Jarvis HVAC - Referans Veri Kütüphanesi (TS 825:2024 Uyumlu)
+Harezmi MEK HVAC - Referans Veri Kütüphanesi (TS 825:2024 Uyumlu)
 - Tüm malzeme verileri Ek-E'den alınmıştır (λ, μ, c).
 - Yüzey dirençleri Çizelge 2'ye göre düzenlenmiştir.
 - 6 iklim bölgesi ve güncel limitler.

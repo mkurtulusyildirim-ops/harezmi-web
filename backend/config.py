@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Harezmi Jarvis Mekanik Tesisat Programı - Merkezi Yapılandırma"""
+"""Harezmi MEK Mekanik Tesisat Programı - Merkezi Yapılandırma"""
 
 from pathlib import Path
 
-PROGRAM_ADI = "Harezmi Jarvis Mekanik Tesisat Programı"
-PROGRAM_KISA_ADI = "HarezmiJarvis"
+PROGRAM_ADI = "Harezmi MEK Mekanik Tesisat Programı"
+PROGRAM_KISA_ADI = "HarezmiMEK"
 PROGRAM_SURUM = "2.0.0"
-PROGRAM_KOD_ADI = "harezmi-jarvis"
+PROGRAM_KOD_ADI = "harezmi-mek"
 PROGRAM_ACIKLAMA = "Mekanik tesisat mühendisliği için hesaplama, raporlama, standart kontrolü ve yapay zeka destekli bütünleşik platform"
 PROGRAM_ILHAM = "El-Harezmi (Al-Khwarizmi) - Algoritma ve cebirin kurucusu"
 
@@ -46,7 +46,7 @@ class Config:
     SES_AKTIF = True
     SES_DILI = "tr-TR"
     SES_HIZI = 150
-    UPDATE_URL = "https://raw.githubusercontent.com/kullanici/harezmi-jarvis/main/version.json"
+    UPDATE_URL = "https://harezmi.com.tr/version.json"
 
     STANDART_YUZEYLER = {
         "1- Dış Duvar, Pencere, Kapı (Rsi: 0.13, Rse: 0.04)": {"rsi": 0.13, "rse": 0.04},

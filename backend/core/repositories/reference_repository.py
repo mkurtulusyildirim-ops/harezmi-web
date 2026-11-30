@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Harezmi Jarvis - Referans Veri Deposu"""
+"""Harezmi MEK - Referans Veri Deposu"""
 
 import json
 import sys

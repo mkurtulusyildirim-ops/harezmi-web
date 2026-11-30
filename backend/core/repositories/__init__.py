@@ -1,3 +1,3 @@
-"""Harezmi Jarvis - Veri Erisim Katmani"""
+"""Harezmi MEK - Veri Erisim Katmani"""
 from .reference_repository import ReferenceRepository
 __all__ = ["ReferenceRepository"]

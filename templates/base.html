@@ -4,7 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   {# Statik varlık sürümü: static/js veya static/css değiştiğinde aşağıdaki ?v= damgasını artırın;
      aksi halde tarayıcı önbelleği eski JS/CSS'i servis eder (StaticFiles Cache-Control göndermiyor). #}
-  <title>MEK · Mechanical Engineering Kit</title>
+  <title>Harezmi MEK · Mekanik Tesisat</title>
+  <meta name="description" content="Harezmi MEK — mekanik tesisat hesapları, BIM denetimi, raporlama ve hakediş için tarayıcı tabanlı çalışma alanı.">
+  <meta property="og:site_name" content="Harezmi MEK">
+  <meta property="og:title" content="Harezmi MEK · Mekanik Tesisat">
   <link rel="stylesheet" href="/static/css/workspace.css?v=20261125-u4">
   {% if active_tab == 1 %}<script src="/static/js/tailwind.min.js?v=20261125-u4"></script>{% endif %}
   <script>
@@ -31,7 +34,7 @@
 <body data-tab="{{ active_tab|default(18) }}">
   <a class="skip-link" href="#workspace">İçeriğe geç</a>
   <aside class="sidebar" aria-label="Ana menü">
-    <a class="brand" href="/"><span class="brand-icon">M</span><span>MEK<small>MEKANİK TESİSAT ÇALIŞMA ALANI</small></span></a>
+    <a class="brand" href="/"><span class="brand-icon">H</span><span><b>HAREZMİ</b> MEK<small>MEKANİK TESİSAT ÇALIŞMA ALANI</small></span></a>
     <div class="nav-group">PROJE</div>
     <a href="/" data-nav="18">▦ <span>Proje Panosu</span></a>
     <a href="/sekme0" data-nav="0">▤ <span>Proje Künyesi</span></a>
@@ -48,7 +51,7 @@
     <div class="nav-group">SİSTEM</div>
     <a href="/admin" data-nav="admin">⚙ <span>Yönetici Paneli</span></a>
     {% endif %}
-    <div class="sidebar-foot">MEK<br><span>Yerel proje çalışma alanı</span></div>
+    <div class="sidebar-foot">HAREZMİ MEK<br><span>Yerel proje çalışma alanı</span></div>
   </aside>
   <div class="app-body">
     <header class="topbar"><button class="mobile-menu" aria-label="Menüyü aç" onclick="document.body.classList.toggle('menu-open')">☰</button>

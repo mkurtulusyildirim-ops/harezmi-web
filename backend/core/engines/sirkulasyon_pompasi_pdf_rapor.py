@@ -47,7 +47,7 @@ except Exception as e:
 class SirkulasyonPompasiPdfRapor:
     """Sirkülasyon pompası hesap sonuçlarını PDF olarak raporlar."""
 
-    def __init__(self, proje_adi="Isıtma Projesi", hazirlayan="Harezmi Jarvis"):
+    def __init__(self, proje_adi="Isıtma Projesi", hazirlayan="Harezmi MEK"):
         self.proje_adi = proje_adi
         self.hazirlayan = hazirlayan
         self.styles = getSampleStyleSheet()

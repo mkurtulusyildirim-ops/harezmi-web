@@ -1,6 +1,6 @@
 # MEK · Yayın Öncesi Değerlendirme (25.11.2026)
 
-Kapsam: web uygulaması (`harezmi_web`), masaüstü uygulaması (`Harezmi Jarvis Mekanik Tesisat Programı`),
+Kapsam: web uygulaması (`harezmi_web`), masaüstü uygulaması (`Harezmi MEK Mekanik Tesisat Programı`),
 ulusal/uluslararası emsaller ve görsel/etkileşim beklentileri.
 
 Ölçülen durum (bu makinede doğrulandı):

@@ -153,7 +153,7 @@ def _module_metadata(module: str, label: str) -> dict[str, Any]:
             "Rapor, web arayüzünde çalıştırılan hesabın kaydedilmiş girdi ve "
             "sonuçlarını içerir. Standart uygunluk denetimi ayrıca yapılmalıdır."
         ),
-        "kaynak": "Harezmi Web hesap kaydı",
+        "kaynak": "Harezmi MEK hesap kaydı",
         "formuller": [],
     }
 

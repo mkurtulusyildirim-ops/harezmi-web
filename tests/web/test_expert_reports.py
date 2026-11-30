@@ -72,7 +72,7 @@ class ExpertReports(unittest.TestCase):
                     self.assertEqual(engine, "hakedis:emlak-konut")
                     self.assertIn("HAKEDİŞ RAPORU", text)
                     continue
-                self.assertIn("HAREZMI JARVIS", text)
+                self.assertIn("HAREZMI MEK", text)
                 self.assertIn(self.project["name"], text)
                 self.assertTrue("Girdiler" in text or "GİRDİ" in text or "GIRDI" in text)
 

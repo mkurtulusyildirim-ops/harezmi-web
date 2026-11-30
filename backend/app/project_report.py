@@ -319,7 +319,7 @@ def build_pdf(project: dict[str, Any], results: list[dict[str, Any]]) -> bytes:
     stream = io.BytesIO()
     doc = SimpleDocTemplate(stream, pagesize=A4, rightMargin=1.5 * cm, leftMargin=1.5 * cm,
                             topMargin=1.4 * cm, bottomMargin=1.5 * cm,
-                            title=f"{overview['proje']} · Konsolide Rapor", author="Harezmi Web")
+                            title=f"{overview['proje']} · Konsolide Rapor", author="Harezmi MEK")
     styles = getSampleStyleSheet()
     body = ParagraphStyle("body", parent=styles["Normal"], fontName=font, fontSize=9, leading=13)
     small = ParagraphStyle("small", parent=body, fontSize=7.5, leading=10)
@@ -465,7 +465,7 @@ def build_pdf(project: dict[str, Any], results: list[dict[str, Any]]) -> bytes:
         canvas.saveState()
         canvas.setFont(font, 7)
         canvas.setFillColor(colors.HexColor("#64748b"))
-        canvas.drawString(1.5 * cm, 0.8 * cm, "Harezmi Web · Konsolide Proje Raporu")
+        canvas.drawString(1.5 * cm, 0.8 * cm, "Harezmi MEK · Konsolide Proje Raporu")
         canvas.drawRightString(A4[0] - 1.5 * cm, 0.8 * cm, f"Sayfa {doc_obj.page}")
         canvas.restoreState()
 

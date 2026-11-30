@@ -27,7 +27,7 @@ def open_browser():
 
 if __name__ == "__main__":
     print("==================================================")
-    print("🚀 HAREZMİ JARVIS WEB UYGULAMASI BAŞLATILIYOR...")
+    print("🚀 HAREZMİ MEK WEB UYGULAMASI BAŞLATILIYOR...")
     print("==================================================")
     print("Sunucu arka planda çalışıyor. Kapatmak için bu terminalde CTRL+C yapın.\n")
     
