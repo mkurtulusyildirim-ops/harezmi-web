@@ -48,8 +48,8 @@ def _env_int(name,default):
 def _privacy_payload():
     return {
         'version':os.getenv('HAREZMI_PRIVACY_VERSION','2026-11-29'),
-        'controller':os.getenv('HAREZMI_PRIVACY_CONTROLLER','MEK Mekanik Yapay Zeka'),
-        'contact':os.getenv('HAREZMI_PRIVACY_CONTACT','kvkk@example.com'),
+        'controller':os.getenv('HAREZMI_PRIVACY_CONTROLLER','Harezmi MEK'),
+        'contact':os.getenv('HAREZMI_PRIVACY_CONTACT','kvkk@harezmi.com.tr'),
         'legal_basis':'KVKK m.5/2-c (sözleşmenin ifası) ve m.5/2-f (meşru menfaat); ses profili için açık rıza.',
         'categories':['hesap kimliği','proje/hesap verileri','kullanım ve rapor hakları','ödeme olay kimliği','isteğe bağlı ses profili'],
         'retention':{'projects':'Kullanıcı silene kadar','voice_days':_voice_retention_days(),

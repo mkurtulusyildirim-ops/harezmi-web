@@ -9,7 +9,8 @@
   Site adı **Harezmi MEK**; tarayıcı başlığı “Harezmi MEK · Mekanik Tesisat”, yönetici
   paneli “Harezmi MEK · Yönetici Paneli”, üst çubuk rozeti “HAREZMİ MEK”. Rapor
   üstbilgileri, PDF meta verisi ve masaüstü yapılandırması da aynı adı kullanır.
-- **Alan adı:** `harezmi.com.tr` (alternatif `harezmi.com`); TLS ters proxyde sonlandırılır.
+- **Alan adı:** `harezmi.com.tr` (alternatif `harezmi.com`); TLS ters proxyde, oturum
+  doğrulama gateway katmanında sonlandırılır (bkz. “Alan adı ve TLS”).
 - **Resmî ama ücretsiz başlangıç:** `free` planı her zaman vardır (0 TL, varsayılan
   sekme başına ayda 3 rapor) ve panelden silinemez. Ücretli planlar isteğe bağlıdır;
   fiyat/limitler `/admin` → "Erişim ve planlar" kartından değiştirilir ve **anında**
@@ -29,8 +30,8 @@
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
   **178/178 OK** (10 yeni test: `test_platform_access.py`); `compileall` temiz.
   Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
-  uzak CI ve ödeme adaptörü hâlâ sahibinin kararını bekliyor (alan adı
-  `harezmi.com.tr` olarak belirlendi).
+  alan adı satın alma/DNS, TLS + oturum gateway kurulumu, uzak CI ve ödeme adaptörü
+  hâlâ sahibinin kararını bekliyor (alan adı `harezmi.com.tr` olarak belirlendi).
 
 ## 30 Kasım 2026 — toparlama
 
@@ -132,11 +133,36 @@ Kurulum yeniden yapılacaksa `venv\Scripts\python.exe -m pip install -r requirem
 
 ### Alan adı ve TLS
 
-Yayın adresi **`https://harezmi.com.tr`** olarak seçildi (alternatif: `harezmi.com`).
-Alan adını sunucuya yönlendirdikten sonra TLS'i ters proxy (Caddy/nginx) sonlandırır;
-uygulama yalnızca `127.0.0.1:8000` üzerinde dinler. Sertifika yenilemesi ve
-`Strict-Transport-Security` başlığı proxy katmanında yönetilmelidir; uygulama
-`HAREZMI_MODE=production` ve dolu `MEK_ADMIN_USERS` ile çalıştırılmalıdır.
+Yayın adresi **`https://harezmi.com.tr`** olarak seçildi; alternatif **`harezmi.com`**
+kalıcı yönlendirme ile aynı hosta bağlanır. Üretim iki katmanlıdır, yalnızca TLS
+proxy'si yeterli değildir:
+
+1. **Oturum/gateway katmanı:** Kullanıcı oturumunu doğrular ve uygulamaya giden her
+   isteğe `X-Harezmi-Gateway: <HAREZMI_GATEWAY_SECRET>` ve
+   `X-Harezmi-User: <platform kullanıcı kimliği>` başlıklarını ekler. Başlıklar eksikse
+   veya sır eşleşmezse uygulama **401** döner (fail-closed). Bu nedenle uygulama portu
+   doğrudan internete açılmaz.
+2. **TLS ters proxy:** Sertifikayı sonlandırır, gateway'i ve arkasındaki uygulamayı
+   yayınlar. Uygulama `HAREZMI_MODE=production` ve dolu `MEK_ADMIN_USERS` ile
+   `127.0.0.1:8000` üzerinde dinler; `Strict-Transport-Security` başlığı proxy
+   katmanında yönetilir.
+
+Örnek Caddy (8080 oturum/gateway katmanı, 8000 uygulama):
+
+```caddy
+harezmi.com {
+    redir https://harezmi.com.tr{uri} permanent
+}
+harezmi.com.tr, www.harezmi.com.tr {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+nginx kullanıyorsanız yükleme sınırını uygulamanın 25 MB sınırının üstünde tutun
+(`client_max_body_size 32m;`), PDF/rapor uçları için `proxy_read_timeout 300s;`
+verin ve `proxy_set_header X-Forwarded-Proto $scheme;` ile şema bilgisini koruyun.
+`harezmi.com` için DNS'te A/AAAA kaydı tanımlayın; sertifika iki adı da kapsamalıdır.
 
 ### Docker (pilot)
 
