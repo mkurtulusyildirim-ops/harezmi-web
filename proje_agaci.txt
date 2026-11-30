@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi Jarvis Web Projesi
-📅 Tarih: 2026-11-30 09:19:24
+📅 Tarih: 2026-11-30 15:21:59
 📂 Konum: C:\Users\kurtulus.yildirim\Desktop\Jarvis\Mekanik Yapay Zeka\harezmi_web
 ======================================================================
 ├── 📁 backend/
@@ -34,7 +34,7 @@
 │   │   │   ├── 🐍 __init__.py  (0.0 B)
 │   │   │   └── 🐍 sekme1.py  (13.8 KB)
 │   │   ├── 🐍 __init__.py  (0.0 B)
-│   │   ├── 🐍 admin.py  (17.8 KB)
+│   │   ├── 🐍 admin.py  (26.8 KB)
 │   │   ├── 🐍 ai_agent.py  (16.7 KB)
 │   │   ├── 🐍 ai_rag.py  (9.0 KB)
 │   │   ├── 🐍 backup.py  (1.6 KB)
@@ -43,7 +43,7 @@
 │   │   ├── 🐍 bim_worker.py  (3.6 KB)
 │   │   ├── 🐍 cad_convert.py  (3.9 KB)
 │   │   ├── 🐍 catalog_manager.py  (3.9 KB)
-│   │   ├── 🐍 commercial.py  (10.2 KB)
+│   │   ├── 🐍 commercial.py  (16.3 KB)
 │   │   ├── 🐍 desktop_import.py  (7.2 KB)
 │   │   ├── 🐍 ekb.py  (6.1 KB)
 │   │   ├── 🐍 hakedis_export.py  (5.7 KB)
@@ -53,17 +53,17 @@
 │   │   ├── 🐍 ifc_boundaries.py  (6.5 KB)
 │   │   ├── 🐍 ifc_shell.py  (4.3 KB)
 │   │   ├── 🐍 inspection.py  (33.5 KB)
-│   │   ├── 🐍 limiter.py  (5.3 KB)
+│   │   ├── 🐍 limiter.py  (5.7 KB)
 │   │   ├── 🐍 main.py  (2.9 KB)
-│   │   ├── 🐍 mek_pilot.py  (1.0 KB)
+│   │   ├── 🐍 mek_pilot.py  (1.5 KB)
 │   │   ├── 🐍 module_docs.py  (12.3 KB)
 │   │   ├── 🐍 module_docs_data.py  (126.7 KB)
 │   │   ├── 🐍 observability.py  (7.0 KB)
 │   │   ├── 🐍 ocr.py  (4.7 KB)
-│   │   ├── 🐍 payments.py  (4.8 KB)
+│   │   ├── 🐍 payments.py  (4.9 KB)
 │   │   ├── 🐍 project_report.py  (26.8 KB)
 │   │   ├── 🐍 project_tools.py  (15.7 KB)
-│   │   ├── 🐍 quota.py  (3.4 KB)
+│   │   ├── 🐍 quota.py  (4.2 KB)
 │   │   ├── 🐍 registry.py  (18.8 KB)
 │   │   ├── 🐍 reporting_bridge.py  (13.7 KB)
 │   │   ├── 🐍 scene3d.py  (14.0 KB)
@@ -73,7 +73,7 @@
 │   │   ├── 🐍 upload_guard.py  (3.8 KB)
 │   │   ├── 🐍 visuals.py  (14.7 KB)
 │   │   ├── 🐍 voice_auth.py  (5.9 KB)
-│   │   └── 🐍 web_router.py  (58.3 KB)
+│   │   └── 🐍 web_router.py  (58.6 KB)
 │   ├── 📁 core/
 │   │   ├── 📁 bim/
 │   │   │   ├── 🐍 ifc_reader.py  (1003.0 B)
@@ -266,8 +266,8 @@
 │   └── 📄 requirements_original.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (323.6 KB)
-│   │   └── 📄 app.log  (1.2 KB)
+│   │   ├── 📄 access.log  (1.3 MB)
+│   │   └── 📄 app.log  (5.0 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -299,8 +299,8 @@
 │       ├── 🎨 visuals.js  (12.1 KB)
 │       └── 🎨 workspace.js  (83.6 KB)
 ├── 📁 templates/
-│   ├── 🌐 admin.html  (16.7 KB)
-│   ├── 🌐 base.html  (5.6 KB)
+│   ├── 🌐 admin.html  (23.5 KB)
+│   ├── 🌐 base.html  (5.8 KB)
 │   ├── 🌐 sekme1.html  (21.4 KB)
 │   └── 🌐 workspace.html  (530.0 B)
 ├── 📁 tests/
@@ -331,6 +331,7 @@
 │       ├── 🐍 test_mek.py  (2.6 KB)
 │       ├── 🐍 test_module_docs.py  (9.1 KB)
 │       ├── 🐍 test_parity_fixes.py  (11.1 KB)
+│       ├── 🐍 test_platform_access.py  (14.1 KB)
 │       ├── 🐍 test_readable_report.py  (3.3 KB)
 │       ├── 🐍 test_release_hardening.py  (16.0 KB)
 │       ├── 🐍 test_release_safety.py  (6.4 KB)
@@ -342,24 +343,23 @@
 │       ├── 🐍 test_web_regression.py  (10.9 KB)
 │       └── 🐍 test_workflow_features.py  (12.6 KB)
 ├── 🐍 agac_olustur.py  (4.1 KB)
-├── 📄 agac_run.log  (0.0 B)
 ├── ⚙️ compose.pilot.yml  (917.0 B)
 ├── 📄 Dockerfile  (1.2 KB)
 ├── ⚙️ package.json  (36.0 B)
-├── 📄 proje_agaci.txt  (19.5 KB)
+├── 📄 proje_agaci.txt  (19.8 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (26.1 KB)
+├── 📄 README_WEB.md  (27.8 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
-└── 📄 YAYIN_DEGERLENDIRME.md  (21.2 KB)
+└── 📄 YAYIN_DEGERLENDIRME.md  (24.8 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
    Toplam Dosya  : 309
-   Python Dosya  : 221
-   Toplam Python Satırı : 60,930
+   Python Dosya  : 222
+   Toplam Python Satırı : 61,627
 ======================================================================

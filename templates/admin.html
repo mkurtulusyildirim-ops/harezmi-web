@@ -36,6 +36,11 @@
     .modal-card .module-list{max-height:52vh}
     .modal-card input[placeholder]{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
     td select{padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px}
+    .plan-row{display:grid;grid-template-columns:82px minmax(0,1fr) 84px 84px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+    .plan-row.head{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+    .plan-row input{padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;min-width:0}
+    .plan-row input:disabled{background:#e2e8f0;color:#475569}
+    .restriction-tag{color:#b91c1c;display:block}
   </style>
 </head>
 <body>
@@ -60,6 +65,16 @@
       <div class="module-list" id="module-list"></div>
     </section>
     <div style="display:flex;flex-direction:column;gap:18px">
+      <section class="admin-card">
+        <h2>Erişim ve planlar</h2>
+        <p class="note">Erişim modu ve plan fiyat/limitleri kaydedildiği anda siteye yansır. Ücretsiz plan her zaman açıktır ve silinemez.</p>
+        <div class="admin-actions">
+          <select id="access-mode" aria-label="Erişim modu"><option value="pilot">Onaylı pilot</option><option value="open">Herkese açık · ücretsiz</option></select>
+          <button onclick="saveAccess()">Erişimi kaydet</button>
+        </div>
+        <div id="plan-list"></div>
+        <div class="admin-actions" style="margin-top:10px;margin-bottom:0"><button onclick="savePlans()">Planları kaydet</button></div>
+      </section>
       <section class="admin-card">
         <h2>Kullanıcılar</h2>
         <p class="note">Pilot onayı panelden verilebilir. Üretimde oturum kullanıcısı site geçidinden gelir.</p>
@@ -87,10 +102,13 @@ function moduleRow(m){
   row.append(cb,name,meta);return row;
 }
 function draw(){
-  const {modules,users,usage,audit,mode,override_active,period,module_errors}=state;
+  const {modules,users,usage,audit,mode,override_active,period,module_errors,access_mode,access_modes}=state;
   $('#admin-meta').innerHTML=`<span><b>Mod:</b> ${mode}</span><span><b>Dönem:</b> ${period}</span>`+
+    `<span><b>Erişim:</b> ${(access_modes||{})[access_mode]||access_mode}</span>`+
     `<span><b>Geçersiz kılma:</b> ${override_active?'panel listesi':'ortam değişkeni'}</span>`+
     `<span><b>Modül:</b> ${modules.filter(m=>m.enabled).length}/${modules.length}</span>`;
+  const accessSelect=$('#access-mode');if(accessSelect)accessSelect.value=access_mode||'pilot';
+  drawPlans();
   const list=$('#module-list');list.replaceChildren();
   for(const m of modules)list.append(moduleRow(m));
   $('#user-list').replaceChildren();
@@ -101,7 +119,12 @@ function draw(){
     const nameTd=document.createElement('td');
     const nameText=document.createElement('div');nameText.textContent=u.user_id;
     const reportText=document.createElement('small');reportText.textContent=`${reports} rapor`;
-    nameTd.append(nameText,reportText);tr.append(nameTd);
+    nameTd.append(nameText,reportText);
+    if(u.restriction){const tag=document.createElement('small');tag.className='restriction-tag';
+      const label=(state.restriction_statuses||{})[u.restriction.status]||u.restriction.status;
+      tag.textContent=label+(u.restriction.until?' · '+u.restriction.until.slice(0,10):'')+(u.restriction.reason?' · '+u.restriction.reason:'');
+      nameTd.append(tag);}
+    tr.append(nameTd);
     const projectTd=document.createElement('td');projectTd.textContent=u.projects;tr.append(projectTd);
     const planTd=document.createElement('td');
     const planText=document.createElement('div');planText.textContent=u.plan;
@@ -113,7 +136,10 @@ function draw(){
     b.textContent=u.approved?'Onaylı':'Onayla';b.onclick=()=>setUser(u.user_id,!u.approved);td.append(b);tr.append(td);
     const roleTd=document.createElement('td');const role=document.createElement('select');role.setAttribute('aria-label',u.user_id+' rolü');for(const value of ['admin','mühendis','viewer','kullanıcı'])role.append(new Option(value,value));role.value=u.role||'kullanıcı';role.onchange=()=>setRole(u.user_id,role.value);roleTd.append(role);tr.append(roleTd);
     const permTd=document.createElement('td');const perm=document.createElement('button');perm.className='ghost';perm.textContent=u.permission_override?`Özel (${u.permission_count})`:'Genel';perm.onclick=()=>openPermissions(u.user_id);permTd.append(perm);tr.append(permTd);
-    const actionTd=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='Sil';del.onclick=()=>deleteUser(u.user_id);actionTd.append(del);tr.append(actionTd);
+    const actionTd=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='Sil';del.onclick=()=>deleteUser(u.user_id);
+    const restrict=document.createElement('button');restrict.className='ghost';restrict.textContent=u.restriction?'Kısıtı kaldır':'Kısıtla';
+    restrict.onclick=()=>u.restriction?clearRestriction(u.user_id):openRestriction(u.user_id);
+    actionTd.append(restrict,del);tr.append(actionTd);
     $('#user-list').append(tr);
   }
   const auditList=$('#audit-list');auditList.replaceChildren();
@@ -158,15 +184,16 @@ async function openPermissions(user_id){
   }catch(e){mesaj(e.message,true);}
 }
 async function openSubscription(user_id,currentPlan){
-  const prices={starter:99,professional:199,office:399};
+  const catalog=(state&&state.plans)||{};
+  const paid=Object.entries(catalog).filter(([key])=>key!=='free').map(([key,plan])=>[key,plan.price,plan.label]);
   const back=document.createElement('div');back.className='modal-backdrop';
   const card=document.createElement('div');card.className='modal-card';
   const title=document.createElement('h2');title.textContent=user_id+' · abonelik';
   const note=document.createElement('p');note.className='note';
   note.textContent='Elle atama ödeme kaydı (paid_members) üretmez; sekme başına aylık rapor hakkını hemen değiştirir. Ödeme alındıysa tutar ve tarih ayrıca kaydedilmelidir.';
   const plan=document.createElement('select');plan.setAttribute('aria-label','Abonelik planı');
-  for(const value of ['starter','professional','office'])plan.append(new Option(`${value} · ${prices[value]} TL/ay`,value));
-  plan.value=prices[currentPlan]?currentPlan:'starter';
+  for(const [value,price,label] of paid)plan.append(new Option(`${label} · ${price} TL/ay`,value));
+  plan.value=paid.some(([value])=>value===currentPlan)?currentPlan:(paid[0]?paid[0][0]:'starter');
   const date=document.createElement('input');date.type='date';date.setAttribute('aria-label','Abonelik bitiş tarihi');
   const next=new Date();next.setMonth(next.getMonth()+1);date.value=next.toISOString().slice(0,10);
   const actions=document.createElement('div');actions.className='admin-actions';
@@ -185,6 +212,69 @@ async function openSubscription(user_id,currentPlan){
   };
   const close=document.createElement('button');close.className='ghost';close.textContent='Kapat';close.onclick=()=>back.remove();
   actions.append(save,clear,close);card.append(title,note,plan,date,actions);back.append(card);document.body.append(back);
+}
+function drawPlans(){
+  const plans=(state&&state.plans)||{};
+  const list=$('#plan-list');if(!list)return;
+  list.replaceChildren();
+  const head=document.createElement('div');head.className='plan-row head';
+  for(const text of ['Plan','Görünen ad','TL / ay','Rapor / sekme']){const cell=document.createElement('span');cell.textContent=text;head.append(cell);}
+  list.append(head);
+  for(const [key,plan] of Object.entries(plans)){
+    const row=document.createElement('div');row.className='plan-row';row.dataset.key=key;
+    const name=document.createElement('strong');name.textContent=key;
+    const label=document.createElement('input');label.value=plan.label||key;label.setAttribute('aria-label',key+' plan adı');
+    const price=document.createElement('input');price.type='number';price.min='0';price.step='1';price.value=plan.price;price.disabled=key==='free';price.setAttribute('aria-label',key+' aylık fiyat TL');
+    const limit=document.createElement('input');limit.type='number';limit.min='0';limit.step='1';limit.value=plan.limit;limit.setAttribute('aria-label',key+' sekme başına aylık rapor');
+    row.append(name,label,price,limit);list.append(row);
+  }
+  const hint=document.createElement('p');hint.className='note';hint.style.margin='6px 0 0';
+  hint.textContent='Ücretsiz planın fiyatı 0 TL sabittir; limitini artırarak herkese daha çok ücretsiz hak verebilirsiniz. Ücretli planlar isteğe bağlıdır.';
+  list.append(hint);
+}
+async function saveAccess(){
+  const mode=$('#access-mode').value;
+  try{
+    const d=await call('/api/web/admin/access',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})});
+    mesaj(`Erişim modu "${d.label}" olarak kaydedildi. Yeni istekler anında bu moda göre değerlendirilir.`);await load();
+  }catch(e){mesaj(e.message,true);}
+}
+async function savePlans(){
+  const plans=[...document.querySelectorAll('#plan-list .plan-row[data-key]')].map(row=>{
+    const inputs=row.querySelectorAll('input');
+    return {key:row.dataset.key,label:inputs[0].value.trim(),price:Number(inputs[1].value||0),limit:Number(inputs[2].value||0)};
+  });
+  try{
+    await call('/api/web/admin/plans',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({plans})});
+    mesaj('Planlar kaydedildi; yeni fiyat ve limitler anında geçerli.');await load();
+  }catch(e){mesaj(e.message,true);}
+}
+function openRestriction(user_id){
+  const back=document.createElement('div');back.className='modal-backdrop';
+  const card=document.createElement('div');card.className='modal-card';
+  const title=document.createElement('h2');title.textContent=user_id+' · erişim kısıtı';
+  const note=document.createElement('p');note.className='note';
+  note.textContent='Kısıtlı: yeni rapor ve AI/OCR çağrıları kapanır, mevcut projeler görüntülenebilir. Askıya alındı: hesabın tüm API erişimi kapanır. Yönetici hesapları kısıtlanamaz.';
+  const status=document.createElement('select');status.setAttribute('aria-label','Kısıt durumu');
+  for(const [value,label] of Object.entries(state.restriction_statuses||{}))status.append(new Option(label,value));
+  const reason=document.createElement('input');reason.placeholder='Gerekçe (denetim kaydına yazılır)';reason.setAttribute('aria-label','Kısıt gerekçesi');
+  const date=document.createElement('input');date.type='date';date.setAttribute('aria-label','Kısıt bitiş tarihi (isteğe bağlı)');
+  const hint=document.createElement('p');hint.className='note';hint.textContent='Bitiş tarihi boş bırakılırsa kısıt siz kaldırana kadar sürer.';
+  const actions=document.createElement('div');actions.className='admin-actions';
+  const save=document.createElement('button');save.textContent='Kısıtı kaydet';
+  save.onclick=async()=>{
+    try{
+      await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/restriction',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status.value,reason:reason.value,until:date.value||null})});
+      mesaj(`${user_id} için kısıt kaydedildi.`);back.remove();await load();
+    }catch(e){mesaj(e.message,true);}
+  };
+  const close=document.createElement('button');close.className='ghost';close.textContent='Kapat';close.onclick=()=>back.remove();
+  actions.append(save,close);card.append(title,note,status,reason,date,hint,actions);back.append(card);document.body.append(back);
+}
+async function clearRestriction(user_id){
+  if(!confirm(`${user_id} kullanıcısının kısıtı kaldırılsın mı?`))return;
+  try{const d=await call('/api/web/admin/users/'+encodeURIComponent(user_id)+'/restriction',{method:'DELETE'});mesaj(d.message);await load();}
+  catch(e){mesaj(e.message,true);}
 }
 load();
 </script>

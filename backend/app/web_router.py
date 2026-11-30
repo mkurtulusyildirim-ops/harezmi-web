@@ -98,6 +98,16 @@ def catalog():
     from . import mek_pilot as P
     return dict(tabs=R.TABS,modules=[dict(key=k,tab=v['tab'],label=v['label']) for k,v in R.ITEMS.items() if not P.enabled() or k in P.allowed_modules()],errors=R.ERRORS,pilot=P.enabled(),languages=['tr','en','de'])
 
+@router.get('/api/web/plans')
+def plans():
+    """Ücretsiz/ücretli plan kataloğu; pilot onayı gerektirmez.
+
+    Fiyat ve limitler yönetici panelinden geldiği için değişiklikler yeniden
+    dağıtım olmadan siteye yansır.
+    """
+    return C.public_plans()
+
+
 @router.get('/api/web/docs')
 def docs_summary():
     """Sekmelerin belge kapsamını ve veri katmanlarının denetim sonucunu döndürür."""

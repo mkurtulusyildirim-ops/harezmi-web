@@ -442,7 +442,7 @@ def purge_user_data(user_id):
         # Eski kurulumlarda bazı tablolar henüz oluşmamış olabilir; silme işlemi
         # bu yüzden yarıda kalmamalı.
         for table in ('report_usage','report_bonus_spend','ai_usage','subscriptions',
-                      'paid_members','pilot_users','user_permissions','user_roles'):
+                      'paid_members','pilot_users','user_permissions','user_roles','user_restrictions'):
             try:c.execute(f'DELETE FROM {table} WHERE user_id=?',(user,))
             except sqlite3.OperationalError:pass
         # Silme sonrası çalışma alanını boş bırakmamak için temiz bir proje aç.

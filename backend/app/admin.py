@@ -1,15 +1,26 @@
-"""Yönetici paneli: kullanıcı onayı ve modül erişimi.
+"""Yönetici paneli: kullanıcı onayı, modül erişimi, erişim modu ve kısıtlar.
 
 Masaüstü ``ui/admin_panel.py`` yerine web'e uyarlanmıştır. Ayarlar
 SQLite'ta tutulur; ``MEK_PILOT_MODULES`` / ``MEK_PILOT_USERS`` ortam
 değişkenleri varsayılan olarak geçerlidir, panelden kaydedilen değerler
 ortam değişkenlerini geçersiz kılar.
+
+Erişim modeli iki katmanlıdır:
+
+- ``access_mode=open``: herkes ücretsiz planla girebilir (resmî ve halka açık).
+- ``access_mode=pilot``: yalnızca onaylı kullanıcılar girebilir (varsayılan).
+
+``MEK_ADMIN_USERS`` listesindeki kimlikler her iki modda da muaftır: pilot
+onayı, modül listesi, rapor/AI kotası, hız sınırı ve kullanıcı kısıtları
+yönetici hesabını bağlamaz. Böylece yönetici girişi mutlaktır.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -59,6 +70,7 @@ def init(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS user_permissions(user_id TEXT NOT NULL,module TEXT NOT NULL,allowed INTEGER NOT NULL,PRIMARY KEY(user_id,module))")
     conn.execute("CREATE TABLE IF NOT EXISTS user_roles(user_id TEXT PRIMARY KEY,role TEXT NOT NULL,updated TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,created TEXT NOT NULL,user_id TEXT NOT NULL,action TEXT NOT NULL,detail TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS user_restrictions(user_id TEXT PRIMARY KEY,status TEXT NOT NULL,reason TEXT NOT NULL DEFAULT '',until TEXT,created TEXT NOT NULL,updated TEXT NOT NULL)")
 
 
 def _env_set(name: str) -> set[str]:
@@ -84,6 +96,16 @@ def _admin_open_for_local() -> bool:
     return os.getenv("HAREZMI_ADMIN_OPEN", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def is_admin_identity(user_id: str) -> bool:
+    """Kimlik (istek bağlamı olmadan) yönetici listesinde mi?
+
+    Erişim sınırı, kota, hız sınırı ve kısıt katmanları bu işlevi kullanır;
+    böylece yönetici hesabı hiçbir kullanıcı kısıtına takılmaz.
+    """
+    user_id = (user_id or "").strip()
+    return bool(user_id) and user_id in _env_set("MEK_ADMIN_USERS")
+
+
 def is_admin(request: Request | None = None) -> bool:
     """Yönetici paneli yalnızca açıkça yetkilendirilmiş kimliklere açıktır.
 
@@ -96,7 +118,7 @@ def is_admin(request: Request | None = None) -> bool:
     admins = _env_set("MEK_ADMIN_USERS")
     production = os.getenv("HAREZMI_MODE", "local") == "production"
     if admins:
-        if current_user() not in admins:
+        if not is_admin_identity(current_user()):
             return False
         # Yerel modda kimlik doğrulanmadığı için aynı kimlik adını kullanan uzak
         # istemcilere güvenilmez; açıkça HAREZMI_ADMIN_OPEN verilmedikçe reddedilir.
@@ -108,10 +130,14 @@ def is_admin(request: Request | None = None) -> bool:
     return _admin_open_for_local() or _is_loopback(request)
 
 
-def _get(key: str):
+def _get(key: str, conn=None):
+    """Ayarı okur. ``conn`` verilirse çağıranın açık işlemi kullanılır (kilit çakışması olmaz)."""
     try:
-        with storage.connect() as c:
-            row = c.execute("SELECT value FROM admin_settings WHERE key=?", (key,)).fetchone()
+        if conn is not None:
+            row = conn.execute("SELECT value FROM admin_settings WHERE key=?", (key,)).fetchone()
+        else:
+            with storage.connect() as c:
+                row = c.execute("SELECT value FROM admin_settings WHERE key=?", (key,)).fetchone()
     except Exception:
         return None
     if not row:
@@ -122,12 +148,127 @@ def _get(key: str):
         return row["value"]
 
 
+def get_setting(key: str, conn=None):
+    """``commercial`` gibi diğer modüllerin kullandığı genel ayar okuyucusu."""
+    return _get(key, conn)
+
+
 def _set(key: str, value) -> None:
     with storage.connect() as c:
         c.execute(
             "INSERT INTO admin_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (key, json.dumps(value, ensure_ascii=False)),
         )
+
+
+def set_setting(key: str, value) -> None:
+    _set(key, value)
+
+
+ACCESS_MODES = {"pilot": "Onaylı pilot", "open": "Herkese açık · ücretsiz"}
+RESTRICTION_LABELS = {"limited": "Kısıtlı · yeni rapor ve AI kapalı", "suspended": "Askıya alındı · erişim kapalı"}
+
+
+def access_mode(conn=None) -> str:
+    """Etkin erişim modu. Panelden kaydedilen değer ortam değişkenini geçersiz kılar."""
+    value = _get("access_mode", conn)
+    if value in ACCESS_MODES:
+        return value
+    raw = (os.getenv("HAREZMI_ACCESS_MODE") or "").strip().lower()
+    return "open" if raw in {"open", "public", "free", "1", "true", "yes", "on"} else "pilot"
+
+
+def set_access_mode(mode: str) -> str:
+    mode = (mode or "").strip().lower()
+    if mode not in ACCESS_MODES:
+        raise HTTPException(422, "Geçersiz erişim modu. 'open' veya 'pilot' seçin.")
+    _set("access_mode", mode)
+    return mode
+
+
+def _restriction_row(row):
+    if not row:
+        return None
+    return {"user_id": row["user_id"], "status": row["status"],
+            "reason": row["reason"] or "", "until": row["until"]}
+
+
+def restriction(user_id: str, conn=None):
+    """Ham kısıt kaydı (süresi geçmiş olsa bile). Yoksa None."""
+    try:
+        if conn is not None:
+            row = conn.execute("SELECT * FROM user_restrictions WHERE user_id=?", (user_id,)).fetchone()
+        else:
+            with storage.connect() as c:
+                row = c.execute("SELECT * FROM user_restrictions WHERE user_id=?", (user_id,)).fetchone()
+    except Exception:
+        return None
+    return _restriction_row(row)
+
+
+def _restriction_is_active(row) -> bool:
+    if not row or row["status"] not in RESTRICTION_LABELS:
+        return False
+    until = (row.get("until") or "").strip()
+    if not until:
+        return True
+    try:
+        expiry = datetime.datetime.fromisoformat(until)
+    except ValueError:
+        # Bozuk tarih kısıtı kaldırmaz; fail-closed davranıp kaydı uygularız.
+        return True
+    if expiry.tzinfo is None:
+        expiry = expiry.replace(tzinfo=datetime.timezone.utc)
+    return expiry > datetime.datetime.now(datetime.timezone.utc)
+
+
+def effective_restriction(user_id: str, conn=None):
+    """Yürürlükteki kısıt; süresi dolmuş kayıt erişimi bağlamaz."""
+    row = restriction(user_id, conn)
+    return row if _restriction_is_active(row) else None
+
+
+def set_restriction(user_id: str, status: str, reason: str = "", until: str | None = None) -> dict:
+    """Kullanıcıyı kısıtlar. Kendi hesabı ve yönetici kimlikleri korunur."""
+    user_id = (user_id or "").strip()
+    if not user_id:
+        raise HTTPException(422, "Kullanıcı kimliği gerekli.")
+    status = (status or "").strip().lower()
+    if status not in RESTRICTION_LABELS:
+        raise HTTPException(422, "Geçersiz kısıt durumu. 'limited' veya 'suspended' seçin.")
+    if user_id == current_user():
+        raise HTTPException(422, "Kendi hesabınızı kısıtlayamazsınız.")
+    if is_admin_identity(user_id):
+        raise HTTPException(422, "Yönetici hesabı kısıtlanamaz.")
+    until_value = None
+    raw = (until or "").strip()
+    if raw:
+        try:
+            expiry = datetime.datetime.fromisoformat(raw)
+        except ValueError:
+            raise HTTPException(422, "Bitiş tarihi YYYY-AA-GG biçiminde olmalı.")
+        if len(raw) == 10:
+            expiry = expiry.replace(hour=23, minute=59, second=59, tzinfo=ZoneInfo("Europe/Istanbul"))
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=datetime.timezone.utc)
+        if expiry <= datetime.datetime.now(datetime.timezone.utc):
+            raise HTTPException(422, "Bitiş tarihi gelecekte olmalı.")
+        until_value = expiry.astimezone(datetime.timezone.utc).isoformat()
+    reason = (reason or "").strip()[:300]
+    with storage.connect() as c:
+        existing = c.execute("SELECT created FROM user_restrictions WHERE user_id=?", (user_id,)).fetchone()
+        created = existing["created"] if existing else storage.now()
+        c.execute(
+            "INSERT INTO user_restrictions(user_id,status,reason,until,created,updated) VALUES(?,?,?,?,?,?) "
+            "ON CONFLICT(user_id) DO UPDATE SET status=excluded.status,reason=excluded.reason,until=excluded.until,updated=excluded.updated",
+            (user_id, status, reason, until_value, created, storage.now()),
+        )
+    return {"user_id": user_id, "status": status, "reason": reason, "until": until_value}
+
+
+def clear_restriction(user_id: str) -> None:
+    with storage.connect() as c:
+        c.execute("DELETE FROM user_restrictions WHERE user_id=?", (user_id,))
 
 
 def module_override() -> set[str] | None:
@@ -150,6 +291,9 @@ def user_module_override(user_id: str) -> set[str] | None:
 
 def effective_modules(user_id: str | None = None) -> set[str]:
     user_id = user_id or current_user()
+    if is_admin_identity(user_id):
+        # Yönetici hiçbir pilot/kişisel listeye takılmaz; tam katalog geçerlidir.
+        return set(_module_catalog())
     override = user_module_override(user_id)
     if override is not None:
         return override
@@ -228,12 +372,21 @@ def overview(request: Request | None = None) -> dict:
         user_ids = set()
         for table, column in (("project_owners", "user_id"), ("pilot_users", "user_id"),
                               ("subscriptions", "user_id"), ("user_roles", "user_id"),
-                              ("user_permissions", "user_id")):
+                              ("user_permissions", "user_id"), ("user_restrictions", "user_id")):
             try:
                 user_ids.update(row[0] for row in c.execute(f"SELECT DISTINCT {column} FROM {table}"))
             except Exception:
                 continue
         approved = approved_users()
+        open_access = access_mode(c) == "open"
+        restrictions = {}
+        try:
+            for row in c.execute("SELECT * FROM user_restrictions"):
+                data = _restriction_row(row)
+                if _restriction_is_active(data):
+                    restrictions[row["user_id"]] = data
+        except Exception:
+            pass
         for user_id in sorted(user_ids):
             project_count = c.execute("SELECT count(*) FROM project_owners WHERE user_id=?", (user_id,)).fetchone()[0]
             sub = c.execute("SELECT plan,expires FROM subscriptions WHERE user_id=?", (user_id,)).fetchone()
@@ -244,10 +397,11 @@ def overview(request: Request | None = None) -> dict:
                 "projects": project_count,
                 "plan": sub["plan"] if sub else "free",
                 "expires": sub["expires"] if sub else None,
-                "approved": (not production) or user_id in approved,
+                "approved": (not production) or open_access or user_id in approved,
                 "role": user_role(user_id),
                 "permission_override": bool(permission_rows),
                 "permission_count": permissions,
+                "restriction": restrictions.get(user_id),
             })
         usage = {}
         for row in c.execute("SELECT user_id,tab,count(*) AS reports FROM report_usage WHERE period=? GROUP BY user_id,tab", (C.month(),)):
@@ -259,6 +413,10 @@ def overview(request: Request | None = None) -> dict:
         "current_user": current_user(),
         "is_admin": is_admin(request),
         "override_active": override is not None,
+        "access_mode": access_mode(),
+        "access_modes": ACCESS_MODES,
+        "restriction_statuses": RESTRICTION_LABELS,
+        "plans": C.plan_catalog(),
         "allowed_modules": sorted(allowed) if production else sorted(_module_catalog()),
         "tabs": R.TABS,
         "modules": modules,
@@ -300,6 +458,63 @@ def reset_modules():
         c.execute("DELETE FROM admin_settings WHERE key='modules'")
     audit("modules_reset", {})
     return {"status": "ok", "message": "Modül listesi ortam değişkenine döndürüldü."}
+
+
+class AccessBody(BaseModel):
+    mode: str = Field(min_length=1, max_length=20)
+
+
+class PlanEntry(BaseModel):
+    key: str = Field(min_length=1, max_length=40)
+    label: str = Field(default="", max_length=60)
+    price: int = 0
+    limit: int = 0
+
+
+class PlansBody(BaseModel):
+    plans: list[PlanEntry] = Field(default_factory=list)
+
+
+class RestrictionBody(BaseModel):
+    status: str = Field(min_length=1, max_length=20)
+    reason: str = Field(default="", max_length=300)
+    until: str | None = Field(default=None, max_length=40)
+
+
+@router.put("/access")
+def save_access(body: AccessBody):
+    """Erişim modunu değiştirir; kayıt anında geçerli olur (yeniden başlatma gerekmez)."""
+    mode = set_access_mode(body.mode)
+    audit("access_mode_saved", {"mode": mode})
+    return {"status": "ok", "access_mode": mode, "label": ACCESS_MODES[mode]}
+
+
+@router.put("/plans")
+def save_plans(body: PlansBody):
+    """Ücretsiz/ücretli plan fiyat ve aylık limitlerini kaydeder."""
+    from . import commercial as C
+
+    try:
+        catalog = C.save_plan_catalog([entry.model_dump() for entry in body.plans])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    audit("plans_saved", {"plans": catalog})
+    return {"status": "ok", "plans": catalog}
+
+
+@router.put("/users/{user_id}/restriction")
+def save_user_restriction(user_id: str, body: RestrictionBody):
+    """Kullanıcıyı kısıtlar: ``limited`` yalnızca yeni rapor/AI, ``suspended`` tüm API."""
+    saved = set_restriction(user_id, body.status, body.reason, body.until)
+    audit("user_restricted", saved)
+    return {"status": "ok", **saved}
+
+
+@router.delete("/users/{user_id}/restriction")
+def delete_user_restriction(user_id: str):
+    clear_restriction(user_id)
+    audit("user_restriction_cleared", {"user_id": user_id})
+    return {"status": "ok", "message": "Kısıt kaldırıldı; hesap normal erişime döndü."}
 
 
 @router.post("/users")
@@ -397,6 +612,7 @@ def delete_user(user_id: str):
         c.execute("DELETE FROM pilot_users WHERE user_id=?", (user_id,))
         c.execute("DELETE FROM user_permissions WHERE user_id=?", (user_id,))
         c.execute("DELETE FROM user_roles WHERE user_id=?", (user_id,))
+        c.execute("DELETE FROM user_restrictions WHERE user_id=?", (user_id,))
     audit("user_deleted", {"user_id": user_id})
     return {"status": "ok", "message": "Kullanıcı onayı ve yetkileri kaldırıldı. Projeleri korunur."}
 

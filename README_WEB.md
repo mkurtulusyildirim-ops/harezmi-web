@@ -1,5 +1,28 @@
 # Harezmi Jarvis Web — hesap ve grafik revizyonu
 
+## 30 Kasım 2026 — ücretsiz erişim, plan yönetimi ve kullanıcı kısıtları
+
+- **Resmî ama ücretsiz başlangıç:** `free` planı her zaman vardır (0 TL, varsayılan
+  sekme başına ayda 3 rapor) ve panelden silinemez. Ücretli planlar isteğe bağlıdır;
+  fiyat/limitler `/admin` → "Erişim ve planlar" kartından değiştirilir ve **anında**
+  siteye yansır (yeniden dağıtım gerekmez). Vitrin ucu: `GET /api/web/plans`
+  (pilot onayı istemez, gateway oturumu ister).
+- **Erişim modu:** `pilot` (yalnızca onaylı kullanıcılar, varsayılan) veya `open`
+  (oturum açan herkes ücretsiz planla girer). Panelden `PUT /api/web/admin/access`,
+  ortam geri dönüşü `HAREZMI_ACCESS_MODE=open|pilot`.
+- **Mutlak yönetici girişi:** `MEK_ADMIN_USERS` kimlikleri pilot onayı, modül listesi,
+  rapor hakkı, AI/OCR kotası, hız sınırı ve kullanıcı kısıtlarından muaftır; tam
+  katalog görür. Mühendislik güvenlik kilidi (havuz kimyasal motoru) herkes için
+  geçerli kalır.
+- **Kullanıcı kısıtlama:** `PUT /api/web/admin/users/{id}/restriction` →
+  `limited` (yeni rapor 402, AI/OCR 429) veya `suspended` (tüm API 403
+  `account_suspended`; hesap ve fiyat vitrini açık kalır). İsteğe bağlı bitiş
+  tarihi, kendi hesabını/yöneticiyi koruma (422) ve `admin_audit` kaydı vardır.
+- **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
+  **178/178 OK** (10 yeni test: `test_platform_access.py`); `compileall` temiz.
+  Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
+  TLS/alan adı, uzak CI ve ödeme adaptörü hâlâ sahibinin kararını bekliyor.
+
 ## 30 Kasım 2026 — toparlama
 
 - **Sürüm kontrolü:** depo `main` dalında kuruldu, ilk commit atıldı (299 dosya, ~5,9 MB).

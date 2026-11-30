@@ -48,9 +48,26 @@ def _user() -> str:
     return USER.get()
 
 
+def _superuser() -> bool:
+    from . import admin
+
+    return admin.is_admin_identity(_user())
+
+
+def _limited() -> bool:
+    from . import admin
+
+    row = admin.effective_restriction(_user())
+    return bool(row and row["status"] == "limited")
+
+
 def status() -> dict:
     if not _production():
         return {"enabled": False, "unlimited": True, "period": None, "limits": DEFAULTS, "used": {}}
+    if _superuser():
+        from .commercial import month
+
+        return {"enabled": True, "unlimited": True, "period": month(), "limits": DEFAULTS, "used": {}}
     from .commercial import month
 
     period = month()
@@ -79,6 +96,16 @@ def consume(kind: str, amount: int = 1) -> None:
     """Kotadan düşer; sınır aşıldıysa HTTP 429 yükseltir."""
     if not _production() or amount <= 0:
         return
+    if _superuser():
+        return
+    if _limited():
+        raise HTTPException(
+            429,
+            detail={
+                "code": "account_limited",
+                "message": "Hesabınız kısıtlandığı için asistan, OCR, görsel model ve ses profili kullanımı geçici olarak kapalı.",
+            },
+        )
     kind = kind.strip().lower()
     limit = _limit(kind)
     if limit <= 0:

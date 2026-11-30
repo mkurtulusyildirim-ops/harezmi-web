@@ -73,7 +73,8 @@ def payment_status():
         "webhook": "/api/web/payments/webhook",
         "signature": "HMAC-SHA256(timestamp + '.' + raw_body)",
         "tolerance_seconds": _tolerance(),
-        "plans": {key: {"price_tl": value["price"], "limit_per_tab": value["limit"]} for key, value in C.PLANS.items()},
+        "plans": {key: {"label": value["label"], "price_tl": value["price"], "limit_per_tab": value["limit"]}
+                  for key, value in C.plan_catalog().items()},
         "note": "Webhook yalnızca HAREZMI_PAYMENT_SECRET tanımlıysa açılır; sağlayıcı adaptörü imzayı bu biçimde üretmelidir.",
     }
 

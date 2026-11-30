@@ -115,11 +115,23 @@ def _cors_headers() -> dict[str, str]:
     return {}
 
 
+def _is_admin_request(request: Request) -> bool:
+    """Yönetici kimliği hız sınırına takılmaz (mutlak yönetici girişi)."""
+    user = (request.headers.get("X-Harezmi-User") or "").strip()
+    if not user or not getattr(request.state, "harezmi_authenticated", False):
+        return False
+    from . import admin
+
+    return admin.is_admin_identity(user)
+
+
 async def middleware(request: Request, call_next):
     path = request.url.path
     if request.method in ("OPTIONS", "HEAD") or not path.startswith("/api/"):
         return await call_next(request)
     if not enabled():
+        return await call_next(request)
+    if _is_admin_request(request):
         return await call_next(request)
     identity = _identity(request)
     prefix, limit, window, category = _rule_for(path)

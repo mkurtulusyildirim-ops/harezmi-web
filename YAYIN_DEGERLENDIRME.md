@@ -310,3 +310,64 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
 > Not: Depoda CRLF/LF karışıklığı var (bazı dosyalar CRLF, bazıları LF). Windows'ta
 > `core.autocrlf=true` bunu gizler; ekip/CI ortamında `.gitattributes` ile tek biçime
 > sabitlemek ayrı bir normalizasyon commit'i gerektirir.
+
+### 8.3 Ücretsiz/ekonomik erişim ve mutlak yönetici — 30.11.2026
+
+**Doğrulanan**
+
+- `python -m unittest discover -s tests\web -p "test_*.py"`: **178 test, 178 OK**
+  (10 yeni test: `tests/web/test_platform_access.py`).
+- `python -m compileall -q backend tests`: temiz.
+
+**Kapananlar**
+
+- **Herkese açık ücretsiz erişim:** `admin.access_mode` iki değer alır.
+  `open` → oturum açan herkes ücretsiz planla girer (resmî/halka açık site);
+  `pilot` → yalnızca onaylı kullanıcılar girer (varsayılan, fail-closed).
+  Panelden `PUT /api/web/admin/access` ile değiştirilir, **yeniden başlatma
+  gerekmez**; ortam geri dönüşü `HAREZMI_ACCESS_MODE=open|pilot`.
+- **Ücretsiz plan tabanı:** `free` planı her zaman vardır, fiyatı 0 TL'dir ve
+  panelden silinemez; varsayılan hak sekme başına ayda 3 rapordur. Yönetici
+  `PUT /api/web/admin/plans` ile ücretsiz hakkı artırabilir (ör. 10) veya
+  ücretli planları (varsayılan 99/199/399 TL) ucuzlatabilir. Katalog her
+  istekte SQLite'tan okunur; fiyat/limit değişikliği anında hesap durumuna,
+  rapor kotasına, ödeme doğrulamasına ve `GET /api/web/plans` vitrinine yansır.
+- **Plan vitrini onay istemez:** `GET /api/web/plans` pilot onayı ve askı
+  durumundan muaftır; fiyat listesi site ziyaretçisine gösterilebilir
+  (gateway oturumu yine gereklidir).
+- **Mutlak yönetici girişi:** `MEK_ADMIN_USERS` listesindeki kimlikler
+  (a) pilot onayı, (b) modül listesi (tam katalog), (c) rapor hakkı,
+  (d) AI/OCR kotası, (e) hız sınırı ve (f) kullanıcı kısıtlarından muaftır.
+  Mühendislik güvenlik kilidi (`SAFETY_HOLDS`, havuz kimyasal motoru) yönetici
+  için de geçerlidir; bu bir yetki değil doğrulama kısıdıdır.
+- **Kullanıcı kısıtlama:** `PUT /api/web/admin/users/{id}/restriction`.
+  `limited` → yeni rapor (402 `account_limited`) ve AI/OCR (429) kapalı,
+  mevcut projeler görüntülenebilir; `suspended` → `/api/web/account` ve
+  `/api/web/plans` dışındaki tüm API 403 `account_suspended`. İsteğe bağlı
+  `until` tarihiyle otomatik biter; boşsa yönetici kaldırana kadar sürer.
+  Kendi hesabı ve diğer yönetici kimlikleri kısıtlanamaz (422). Kaldırma:
+  `DELETE .../restriction`. Her işlem `admin_audit` tablosuna yazılır.
+- **Panel:** `/admin` içinde yeni "Erişim ve planlar" kartı (mod seçimi, plan
+  adı/fiyat/limit editörü), kullanıcı satırında kısıt durumu ve "Kısıtla /
+  Kısıtı kaldır" düğmesi. Plan atama modalı fiyatları artık katalogdan okur.
+- **Hesap şeridi:** üst çubukta plan adı, dönem ve "her sekmede ayda N rapor"
+  yazar; kısıt varsa kırmızı etiket görünür (`limit_per_tab=null` → sınırsız).
+
+**Yeni/Değişen uçlar**
+
+| Uç | Yetki | İşlev |
+|---|---|---|
+| `GET /api/web/plans` | oturum | Plan adı, fiyat, limit, erişim modu |
+| `PUT /api/web/admin/access` | yönetici | `open` / `pilot` |
+| `PUT /api/web/admin/plans` | yönetici | Ücretsiz + ücretli plan kataloğu |
+| `PUT/DELETE /api/web/admin/users/{id}/restriction` | yönetici | Kısıtla / kaldır |
+
+**Hâlâ açık**
+
+- Yönetici girişinin mutlaklığı uygulama katmanındadır; üretimde
+  `HAREZMI_GATEWAY_SECRET` ve `MEK_ADMIN_USERS` doğru tanımlanmazsa istek
+  kimlik doğrulanmadan reddedilir (401/403). Bu bir yapılandırma adımıdır.
+- Ücretsiz planın varsayılan 3 rapor hakkı bir ürün kararıdır; ekonomik erişim
+  için panelden yükseltilmesi önerilir (kod değişikliği gerekmez).
+- Ödeme sağlayıcısı adaptörü, TLS/alan adı, uzak CI ve geri yükleme tatbikatı
+  §8.2'deki gibi açıktır.
