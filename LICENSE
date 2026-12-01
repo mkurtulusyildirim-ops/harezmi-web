@@ -1,0 +1,64 @@
+HAREZMI MEK — TESCİLLİ YAZILIM LİSANS SÖZLEŞMESİ
+=================================================
+
+Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
+
+1. KAPSAM
+   Bu depodaki kaynak kod, şablonlar, statik dosyalar, veri şemaları, dokümanlar
+   ve derlenmiş çıktılar ("Yazılım") Harezmi MEK'e aittir. Bu dosya, Yazılım'ı
+   kullanma izninin koşullarını belirler.
+
+2. İZİN VERİLEN KULLANIM
+   Yazılım yalnızca Harezmi MEK tarafından yetkilendirilmiş kişi ve kuruluşlarca,
+   Harezmi MEK tarafından sağlanan hizmet kapsamında kullanılabilir. Yetkili
+   kullanıcılar Yazılım'ı kendi iş süreçleri için çalıştırabilir.
+
+3. YASAKLANAN KULLANIM
+   Yazılım'ın tamamı veya bir bölümü; kopyalanamaz, çoğaltılamaz, değiştirilemez,
+   dağıtılamaz, satılamaz, alt lisansla devredilemez, tersine mühendislikle
+   çözümlenemez veya rekabet eden bir ürün/hizmet geliştirmek için kullanılamaz.
+   Bu kısıtlamalar yürürlükteki hukukun izin verdiği azami ölçüde geçerlidir.
+
+4. ÜÇÜNCÜ TARAF BİLEŞENLER
+   Yazılım; kendi lisansları altında dağıtılan üçüncü taraf bileşenler içerir
+   (örneğin FastAPI, Uvicorn, python-docx, openpyxl, three.js). Bu bileşenlerin
+   lisans metinleri ilgili paketlerde ve `proje_agaci.txt` içindeki bağımlılık
+   listesinde yer alır. Çelişki halinde üçüncü taraf lisansı o bileşen için
+   önceliklidir.
+
+5. GARANTİ REDDİ
+   Yazılım "olduğu gibi" sunulur. Harezmi MEK; ticari elverişlilik, belirli bir
+   amaca uygunluk veya hak ihlali bulunmadığına dair açık ya da örtük hiçbir
+   garanti vermez. Yazılım'ın kullanımından doğan sonuçların (hesaplama, rapor,
+   metraj ve benzeri çıktılar) mesleki denetimi kullanıcıya aittir.
+
+6. SORUMLULUĞUN SINIRLANDIRILMASI
+   Harezmi MEK; sözleşme, haksız fiil veya başka bir hukuki sebebe dayalı olsun,
+   Yazılım'ın kullanımından kaynaklanan dolaylı, arızi, özel veya cezai
+   zararlardan sorumlu tutulamaz.
+
+7. FESİH
+   Bu lisans, koşulların ihlali halinde bildirim yapılmaksızın kendiliğinden
+   sona erer. Sona erme halinde Yazılım'ın tüm kopyaları silinmelidir.
+
+8. UYGULANACAK HUKUK
+   Bu sözleşme Türkiye Cumhuriyeti hukukuna tabidir; uyuşmazlıklarda Türkiye
+   mahkemeleri yetkilidir.
+
+Ticari lisanslama ve kurumsal kullanım izinleri için: kvkk@harezmi.com.tr
+(adres yayına alınmadan önce gerçek bir kutuya bağlanmalıdır).
+
+--------------------------------------------------------------------------
+HAREZMI MEK — PROPRIETARY SOFTWARE LICENSE (SUMMARY)
+Copyright (c) 2026 Harezmi MEK. All rights reserved.
+
+The Software in this repository is proprietary. Use is permitted only by
+parties authorized by Harezmi MEK, within the service it provides. Copying,
+redistribution, modification, sublicensing, sale, reverse engineering, or use
+to build a competing product is prohibited. Third-party components remain
+under their own licenses (FastAPI, Uvicorn, python-docx, openpyxl, three.js,
+and others listed in the dependency manifests). The Software is provided
+"AS IS", without warranty of any kind, and Harezmi MEK is not liable for any
+indirect, incidental, special, or consequential damages. This license
+terminates automatically upon breach; all copies must then be destroyed.
+Governing law: Republic of Türkiye. Commercial licensing: kvkk@harezmi.com.tr

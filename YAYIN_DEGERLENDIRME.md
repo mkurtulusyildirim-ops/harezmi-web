@@ -303,7 +303,8 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
 
 **Hâlâ açık (bu turda kapatılmadı)**
 
-- LICENSE dosyası: lisans seçimi hukuki/ticari bir karar olduğu için sahibine bırakıldı.
+- LICENSE dosyası: lisans seçimi hukuki/ticari bir karar olduğu için sahibine
+  bırakıldı — **§8.5'te tescilli lisans taslağı eklendi** (hukuki inceleme önerilir).
 - Gerçek TLS sertifikası, alan adı ve ters proxy yapılandırması; Docker imajının hedef
   sunucuda derlenmesi ve CI'ın uzak koşusu.
 - Yedekten fiilen geri yükleme tatbikatı — **§8.4'te kapatıldı**; offsite depo
@@ -394,3 +395,32 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   çıkış kodları. Toplam paket **188/188 OK**.
 - **Kalan dış iş:** offsite yedek deposunun (NAS/rclone) kurulumu ve periyodik
   tatbikat takvimi; araç ve otomatik test hazır.
+
+---
+
+### 8.5 Yayın operasyon kılavuzu, ön denetim ve lisans — 1.12.2026
+
+- **Ön denetim aracı:** `python -m backend.app.preflight` (`--strict`, `--json`).
+  Ortam değişkenleri (mod, gateway sırrı, yönetici/pilot listeleri, ödeme ve KVKK
+  alanları, log/hız sınırı), veritabanı bütünlüğü ve yedek dizinlerinin
+  yazılabilirliği denetlenir. Offsite dizini yerel yedek diziniyle aynıysa,
+  gateway sırrı örnek/kısa ise veya yönetici listesi boşsa çıkış kodu `1` olur.
+  Araç kalıcı veri yazmaz; veritabanını salt-okunur açar.
+- **Operasyon kılavuzu:** `YAYIN_OPERASYON.md` — ortam/sır üretimi, preflight
+  kapısı, DNS/TLS/gateway adımları ve fail-closed tatbikatı, cron yedekleme +
+  offsite bind mount, aylık geri yükleme tatbikatı kayıt tablosu, ödeme webhook
+  sözleşmesi (`X-Harezmi-Payment-*`), KVKK işletimi, izleme alarmları, rollback
+  ve işaretlenebilir yayın kontrol listesi.
+- **Lisans:** `LICENSE` — tescilli/ticari, "tüm hakları saklıdır"; kopyalama,
+  dağıtım ve rekabet amaçlı kullanım yasak, üçüncü taraf bileşenler kendi
+  lisanslarında. Hukuki inceleme önerilir; sahibi farklı bir lisans (ör. MIT veya
+  ticari çift lisans) isterse dosya tek başına değiştirilebilir.
+- **Testler:** `tests/web/test_preflight.py` — 10 test (geçerli üretim ortamı,
+  eksik gateway/yönetici, örnek sır, düşük çeşitlilik uyarısı, offsite = yerel
+  hatası, offsite eksik uyarısı, bozuk/eksik veritabanı ayrımı, varsayılan KVKK
+  adresi, CLI çıkış kodları + `--json`, `--strict`). Toplam paket **209/209 OK**;
+  `compileall`, Playwright 2/2 ve tasarım DOM 12/12 değişmedi.
+- **Kalan dış iş:** `origin` uzak deposu (CI ilk koşusu), DNS/TLS/gateway
+  dağıtımı, offsite yedek deposu, ödeme sağlayıcı adaptörü ve `kvkk@` kutusu —
+  hepsi `YAYIN_OPERASYON.md` §0 ve §13'te listelidir.
+

@@ -23,6 +23,26 @@
 - **Doğrulama:** `unittest` **188/188 OK**; Playwright **2/2**; tasarım DOM
   **12/12**; yük dumanı 80 istek/0 hata. Uzak CI hâlâ `origin` tanımlanmasını bekler.
 
+## 1 Aralık 2026 — yayın operasyon kılavuzu, lisans ve ön denetim
+
+- **Yayın ön denetimi:** `python -m backend.app.preflight` ortam değişkenlerini
+  (mod, gateway sırrı, yönetici/pilot listeleri, ödeme ve KVKK alanları, log ve
+  hız sınırı), veritabanı bütünlüğünü ve yedek dizinlerinin yazılabilirliğini
+  denetler. `--strict` uyarıları da hata sayar (yayın kapısı), `--json` makine
+  tarafından okunur çıktı verir; kalıcı veri yazmaz. 10 yeni test:
+  `tests/web/test_preflight.py` (offsite dizini yerelle aynı olamaz, bozuk/eksik
+  veritabanı ayrımı, örnek sır reddi, CLI çıkış kodları).
+- **Lisans:** `LICENSE` eklendi — tescilli/ticari ("tüm hakları saklıdır").
+  Kopyalama, dağıtım, değiştirme ve rekabet amaçlı kullanım yasak; üçüncü taraf
+  bileşenler kendi lisanslarında kalır. Hukuki inceleme önerilir.
+- **Operasyon kılavuzu:** `YAYIN_OPERASYON.md` — ortam ve sır üretimi, preflight
+  kapısı, DNS/TLS/gateway tatbikatı, cron yedekleme + offsite bağlama, aylık
+  geri yükleme tatbikatı kaydı, ödeme webhook sözleşmesi, KVKK işletimi, izleme
+  alarmları, geri alma ve işaretlenebilir yayın kontrol listesi.
+- **Doğrulama:** `unittest` **209/209 OK**; `preflight` yerel ortamda beklenen
+  hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
+
+
 ## 30 Kasım 2026 — marka, alan adı ve ücretsiz erişim
 
 - **Marka:** Eski çalışma adı arayüzden, raporlardan ve belgelerden tamamen kaldırıldı.
@@ -122,7 +142,8 @@
   yedekler, kopyayı yeniden bütünlük kontrolünden geçirir, atomik olarak yerleştirir
   ve eski WAL/SHM artıklarını siler. Bozuk/eksik yedek canlı veriye dokunmadan
   reddedilir. Uygulama durdurulmuşken çalıştırın; tatbikat
-  `tests/web/test_backup_restore.py` ile otomatikleştirildi.
+  `tests/web/test_backup_restore.py` ile otomatikleştirildi. Cron, offsite bağlama
+  ve aylık tatbikat kaydı `YAYIN_OPERASYON.md` §5–§6'dadır.
 - **İmzalı ödeme webhook'u:** `POST /api/web/payments/webhook`;
   `X-Harezmi-Payment-Timestamp` + `X-Harezmi-Payment-Signature: sha256=HMAC(secret, timestamp + "." + raw_body)`.
   Zaman aşımı varsayılan 300 sn, TRY dışı ve bilinmeyen olay reddedilir. Tutar/plan
@@ -195,6 +216,10 @@ verin ve `proxy_set_header X-Forwarded-Proto $scheme;` ile şema bilgisini koruy
 `harezmi.com` için DNS'te A/AAAA kaydı tanımlayın; sertifika iki adı da kapsamalıdır.
 
 ### Docker (pilot)
+
+Yayın öncesi kapı: `python -m backend.app.preflight --strict` çıkış kodu `0`
+olmalıdır; adım adım operasyon (ortam, DNS/TLS/gateway, cron yedekleme, tatbikat,
+izleme, rollback) `YAYIN_OPERASYON.md` içindedir.
 
 `compose.pilot.yml` imajı derler, `mek` adlı root olmayan kullanıcıyla çalıştırır
 ve portu yalnızca `127.0.0.1:8000` üzerinde açar. Önce üretim ortam dosyasını

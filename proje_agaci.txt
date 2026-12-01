@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 14:47:55
+📅 Tarih: 2026-12-01 15:11:01
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -27,6 +27,7 @@
 │   │   │   ├── 🐍 soguk_hava_deposu_hesabi.py  (7.3 KB)
 │   │   │   ├── 🐍 sogutma_kulesi_hesabi.py  (7.2 KB)
 │   │   │   ├── 🐍 substation.py  (7.0 KB)
+│   │   │   ├── 🐍 verified_pool_dosing.py  (4.8 KB)
 │   │   │   ├── 🐍 vrf_design.py  (5.1 KB)
 │   │   │   ├── 🐍 vrf_sistemleri_hesabi.py  (4.8 KB)
 │   │   │   └── 🐍 yerden_isitma_hesabi.py  (4.8 KB)
@@ -54,17 +55,19 @@
 │   │   ├── 🐍 ifc_shell.py  (4.3 KB)
 │   │   ├── 🐍 inspection.py  (33.5 KB)
 │   │   ├── 🐍 limiter.py  (5.7 KB)
-│   │   ├── 🐍 main.py  (2.9 KB)
+│   │   ├── 🐍 main.py  (3.0 KB)
 │   │   ├── 🐍 mek_pilot.py  (1.5 KB)
 │   │   ├── 🐍 module_docs.py  (12.3 KB)
 │   │   ├── 🐍 module_docs_data.py  (126.7 KB)
 │   │   ├── 🐍 observability.py  (7.0 KB)
 │   │   ├── 🐍 ocr.py  (4.7 KB)
 │   │   ├── 🐍 payments.py  (4.9 KB)
+│   │   ├── 🐍 preflight.py  (12.9 KB)
 │   │   ├── 🐍 project_report.py  (26.8 KB)
 │   │   ├── 🐍 project_tools.py  (15.7 KB)
+│   │   ├── 🐍 quantity_takeoff.py  (9.6 KB)
 │   │   ├── 🐍 quota.py  (4.2 KB)
-│   │   ├── 🐍 registry.py  (18.8 KB)
+│   │   ├── 🐍 registry.py  (21.9 KB)
 │   │   ├── 🐍 reporting_bridge.py  (13.7 KB)
 │   │   ├── 🐍 scene3d.py  (14.0 KB)
 │   │   ├── 🐍 security.py  (2.3 KB)
@@ -95,7 +98,7 @@
 │   │   │   ├── 🐍 isitma_pdf_rapor.py  (20.2 KB)
 │   │   │   ├── 🐍 katalog_import.py  (10.8 KB)
 │   │   │   ├── 🐍 katalog_kalicilik.py  (3.4 KB)
-│   │   │   ├── 🐍 klima_santrali_motoru.py  (15.6 KB)
+│   │   │   ├── 🐍 klima_santrali_motoru.py  (15.7 KB)
 │   │   │   ├── 🐍 peyzaj_dogrulama.py  (6.5 KB)
 │   │   │   ├── 🐍 peyzaj_hidrofor_motoru.py  (17.7 KB)
 │   │   │   ├── 🐍 peyzaj_pdf_rapor.py  (36.0 KB)
@@ -265,8 +268,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (3.0 MB)
-│   │   └── 📄 app.log  (11.8 KB)
+│   │   ├── 📄 access.log  (3.3 MB)
+│   │   └── 📄 app.log  (15.2 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -296,7 +299,7 @@
 │       ├── 🎨 tailwind.min.js  (255.5 KB)
 │       ├── ⚙️ vendor-manifest.json  (619.0 B)
 │       ├── 🎨 visuals.js  (12.1 KB)
-│       └── 🎨 workspace.js  (83.6 KB)
+│       └── 🎨 workspace.js  (86.6 KB)
 ├── 📁 templates/
 │   ├── 🌐 admin.html  (23.5 KB)
 │   ├── 🌐 base.html  (6.1 KB)
@@ -312,11 +315,14 @@
 │   │   ├── 📄 README.md  (590.0 B)
 │   │   └── 🐍 smoke_load.py  (2.4 KB)
 │   └── 📁 web/
+│       ├── 🖼️ ahu_preview.png  (12.4 KB)
 │       ├── 🐍 bim_fixture.py  (2.4 KB)
 │       ├── ⚙️ editor_fixtures.json  (31.1 KB)
 │       ├── 🐍 envelope_fixture.py  (3.6 KB)
 │       ├── ⚙️ package-lock.json  (7.3 KB)
 │       ├── ⚙️ package.json  (171.0 B)
+│       ├── 🖼️ psychro_preview.png  (134.0 KB)
+│       ├── ⚙️ revision_test_results.json  (88.0 B)
 │       ├── 🐍 shell_fixture.py  (1.6 KB)
 │       ├── 🐍 test_accessibility.py  (1.6 KB)
 │       ├── 🐍 test_admin_access.py  (5.6 KB)
@@ -329,39 +335,45 @@
 │       ├── 📄 test_design_state.cjs  (3.4 KB)
 │       ├── 🐍 test_envelope.py  (6.4 KB)
 │       ├── 🐍 test_expert_reports.py  (3.7 KB)
+│       ├── 🐍 test_full_workflows.py  (8.0 KB)
 │       ├── 🐍 test_hakedis.py  (4.7 KB)
 │       ├── 🐍 test_mek.py  (2.6 KB)
 │       ├── 🐍 test_module_docs.py  (9.1 KB)
 │       ├── 🐍 test_parity_fixes.py  (11.1 KB)
 │       ├── 🐍 test_platform_access.py  (14.1 KB)
+│       ├── 🐍 test_preflight.py  (7.0 KB)
 │       ├── 🐍 test_readable_report.py  (3.3 KB)
 │       ├── 🐍 test_release_hardening.py  (16.0 KB)
 │       ├── 🐍 test_release_safety.py  (6.4 KB)
-│       ├── 🐍 test_revision.py  (10.8 KB)
+│       ├── 🐍 test_revision.py  (10.9 KB)
 │       ├── 🐍 test_scene3d.py  (6.5 KB)
 │       ├── 🐍 test_shell.py  (2.8 KB)
 │       ├── 🐍 test_subscription_admin.py  (4.0 KB)
 │       ├── 🐍 test_ventilation_parity.py  (11.3 KB)
-│       ├── 🐍 test_web_regression.py  (10.9 KB)
-│       └── 🐍 test_workflow_features.py  (12.6 KB)
+│       ├── 🐍 test_web_regression.py  (11.0 KB)
+│       ├── 🐍 test_workflow_features.py  (12.6 KB)
+│       ├── 🖼️ vrf-pipe_preview.png  (38.6 KB)
+│       └── 🖼️ vrf-wire_preview.png  (45.9 KB)
 ├── 🐍 agac_olustur.py  (4.1 KB)
 ├── ⚙️ compose.pilot.yml  (917.0 B)
 ├── 📄 Dockerfile  (1.2 KB)
+├── 📄 LICENSE  (3.4 KB)
 ├── ⚙️ package.json  (36.0 B)
 ├── 📄 proje_agaci.txt  (19.6 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (32.1 KB)
+├── 📄 README_WEB.md  (33.8 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
-└── 📄 YAYIN_DEGERLENDIRME.md  (26.1 KB)
+├── 📄 YAYIN_DEGERLENDIRME.md  (28.1 KB)
+└── 📄 YAYIN_OPERASYON.md  (13.9 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
-   Toplam Dosya  : 311
-   Python Dosya  : 223
-   Toplam Python Satırı : 61,789
+   Toplam Dosya  : 323
+   Python Dosya  : 228
+   Toplam Python Satırı : 62,593
 ======================================================================
