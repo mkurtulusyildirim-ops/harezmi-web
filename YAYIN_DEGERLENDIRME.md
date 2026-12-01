@@ -264,7 +264,8 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
 **Hâlâ açık / dış bağımlı**
 
 - Gerçek TLS sertifikası, alan adı, ters proxy yapılandırması ve sızma testi.
-- Yedekten **fiilen geri yükleme tatbikatı** (checksum doğrulaması var; restore tatbikatı yok).
+- Yedekten fiilen geri yükleme tatbikatı — **§8.4'te kapatıldı** (restore aracı +
+  otomatik test); offsite depo kurulumu açık.
 - Dağıtık hız sınırı (çok işçi/Redis), merkezî log toplama ve alarm/on-call.
 - Ödeme sağlayıcısı adaptörü ve canlı sağlayıcı sözleşmesi; webhook sözleşmesi hazır,
   sağlayıcıya özgü dönüştürücü yok.
@@ -302,7 +303,8 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
 - LICENSE dosyası: lisans seçimi hukuki/ticari bir karar olduğu için sahibine bırakıldı.
 - Gerçek TLS sertifikası, alan adı ve ters proxy yapılandırması; Docker imajının hedef
   sunucuda derlenmesi ve CI'ın uzak koşusu.
-- Yedekten fiilen geri yükleme tatbikatı.
+- Yedekten fiilen geri yükleme tatbikatı — **§8.4'te kapatıldı**; offsite depo
+  kurulumu açık.
 - Ödeme sağlayıcısı adaptörü (webhook sözleşmesi hazır, sağlayıcı dönüştürücüsü yok).
 - Görsel kimlik/animasyon paketi, resmî BEP-TR çıktısı, birim fiyat kataloğu ve
   masaüstü parite kalemleri (önceki bölümlerdeki listeler geçerli).
@@ -369,5 +371,23 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   kimlik doğrulanmadan reddedilir (401/403). Bu bir yapılandırma adımıdır.
 - Ücretsiz planın varsayılan 3 rapor hakkı bir ürün kararıdır; ekonomik erişim
   için panelden yükseltilmesi önerilir (kod değişikliği gerekmez).
-- Ödeme sağlayıcısı adaptörü, TLS/alan adı, uzak CI ve geri yükleme tatbikatı
-  §8.2'deki gibi açıktır.
+- Ödeme sağlayıcısı adaptörü, TLS/alan adı ve uzak CI §8.2'deki gibi açıktır;
+  geri yükleme tatbikatı §8.4'te kapatıldı.
+
+---
+
+### 8.4 Yedekten geri yükleme tatbikatı — 1.12.2026
+
+- **Araç:** `storage.restore_backup(path)` ve
+  `python -m backend.app.backup --restore <dosya>`.
+- **Güvenlik sırası:** (1) yedeğin SHA-256 sidecar'ı ve `PRAGMA integrity_check`
+  doğrulanır; (2) mevcut veritabanı `web_projects-pre-restore-*.sqlite3` olarak
+  yedeklenir (WAL checkpoint sonrası, checksum sidecar'lı); (3) yedek geçici
+  dosyaya kopyalanıp yeniden `integrity_check`'ten geçirilir; (4) `os.replace`
+  ile atomik yerleştirilir; (5) eski `-wal`/`-shm` artıkları silinir. Kilitli
+  dosyada anlaşılır hata verilir ve canlı veri değişmez.
+- **Testler:** `tests/web/test_backup_restore.py` — tur tamamlama + güvenlik
+  kopyası, bozulmuş yedek reddi (canlı veri korunur), eksik dosya reddi, CLI
+  çıkış kodları. Toplam paket **188/188 OK**.
+- **Kalan dış iş:** offsite yedek deposunun (NAS/rclone) kurulumu ve periyodik
+  tatbikat takvimi; araç ve otomatik test hazır.

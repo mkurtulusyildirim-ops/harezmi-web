@@ -14,7 +14,13 @@
   `test_accessibility.py` artık şablonlarda tek `id="workspace"` olduğunu doğrular.
 - **E2E seçicileri daraltıldı:** `/sekme15` hem DXF hem karşılaştırma PDF'i
   sunduğu için `input[type=file][accept=".dxf,.dwg"]` kullanılır.
-- **Doğrulama:** `unittest` **184/184 OK**; Playwright **2/2**; tasarım DOM
+- **Yedekten geri yükleme tatbikatı:** `storage.restore_backup` ve
+  `python -m backend.app.backup --restore <dosya>` eklendi. Yedek önce
+  checksum + SQLite bütünlüğüyle doğrulanır, mevcut veritabanı
+  `web_projects-pre-restore-*` olarak saklanır, kopya yeniden denetlenip atomik
+  yerleştirilir; bozuk/eksik yedek canlı veriye dokunmaz. 4 yeni test:
+  tur tamamlama + güvenlik kopyası, bozuk yedek reddi, eksik dosya, CLI çıkış kodları.
+- **Doğrulama:** `unittest` **188/188 OK**; Playwright **2/2**; tasarım DOM
   **12/12**; yük dumanı 80 istek/0 hata. Uzak CI hâlâ `origin` tanımlanmasını bekler.
 
 ## 30 Kasım 2026 — marka, alan adı ve ücretsiz erişim
@@ -42,8 +48,9 @@
   `account_suspended`; hesap ve fiyat vitrini açık kalır). İsteğe bağlı bitiş
   tarihi, kendi hesabını/yöneticiyi koruma (422) ve `admin_audit` kaydı vardır.
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
-  **184/184 OK** (10 test `test_platform_access.py`, 5 test `test_branding.py`,
-  `test_accessibility.py` tek `id="workspace"` denetimi dahil); `compileall` temiz.
+  **188/188 OK** (10 test `test_platform_access.py`, 5 test `test_branding.py`,
+  4 test `test_backup_restore.py`, `test_accessibility.py` tek `id="workspace"`
+  denetimi dahil); `compileall` temiz.
   Playwright 2/2, yük dumanı 80 istek/0 hata (83 rps), tasarım DOM testleri
   12/12 geçti. Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
   alan adı satın alma/DNS, TLS + oturum gateway kurulumu, uzak CI ve ödeme adaptörü
@@ -68,8 +75,8 @@
   `agac_olustur.py` artık çıktıyı önce dosyaya yazıyor ve stdout'u UTF-8'e sabitliyor;
   cp1254 konsolunda emoji yüzünden düşmüyor.
 - **Açık kalan yayın kalemleri:** LICENSE seçimi, `harezmi.com.tr` için TLS
-  sertifikası ve ters proxy kurulumu, yedekten geri yükleme tatbikatı, ödeme
-  sağlayıcı adaptörü. Ayrıntılı liste `YAYIN_DEGERLENDIRME.md` §8.2'de.
+  sertifikası ve ters proxy kurulumu, offsite yedek deposu (NAS/rclone) kurulumu,
+  ödeme sağlayıcı adaptörü. Ayrıntılı liste `YAYIN_DEGERLENDIRME.md` §8.2'de.
 
 
 ## 27 Kasım 2026 — yayın güvenilirliği
@@ -109,6 +116,13 @@
   `status=degraded` döner (DB yoksa 503). İçerik bütünlüğü için yönetici
   `GET /api/web/admin/backups?verify=true` kullanılır.
   Yönetici uçları: `GET/POST /api/web/admin/backups`.
+- **Yedekten geri yükleme:** `python -m backend.app.backup --verify <dosya>` ile
+  checksum + SQLite bütünlüğü doğrulanır; `--restore <dosya>` canlı veritabanını
+  değiştirir. Araç önce mevcut veritabanını `web_projects-pre-restore-*` olarak
+  yedekler, kopyayı yeniden bütünlük kontrolünden geçirir, atomik olarak yerleştirir
+  ve eski WAL/SHM artıklarını siler. Bozuk/eksik yedek canlı veriye dokunmadan
+  reddedilir. Uygulama durdurulmuşken çalıştırın; tatbikat
+  `tests/web/test_backup_restore.py` ile otomatikleştirildi.
 - **İmzalı ödeme webhook'u:** `POST /api/web/payments/webhook`;
   `X-Harezmi-Payment-Timestamp` + `X-Harezmi-Payment-Signature: sha256=HMAC(secret, timestamp + "." + raw_body)`.
   Zaman aşımı varsayılan 300 sn, TRY dışı ve bilinmeyen olay reddedilir. Tutar/plan

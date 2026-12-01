@@ -313,6 +313,59 @@ def verify_backups(limit=10):
             'count':len(rows),'backups':rows}
 
 
+def restore_backup(path):
+    """Doğrulanmış yedeği canlı veritabanına atomik olarak geri yükler.
+
+    Uygulama durdurulmuşken çalıştırılmalıdır. Yine de mevcut veritabanı önce
+    ``web_projects-pre-restore-*`` adıyla yedeklenir; böylece yanlış yedek
+    seçilirse geri dönüş vardır. Checksum/bütünlük doğrulamasını geçemeyen
+    dosya canlı veriye dokunmadan reddedilir.
+    """
+    report=verify_backup(path)
+    if report.get('status')!='ok':
+        raise ValueError(f"Yedek doğrulanamadı: {report.get('error') or report.get('integrity') or 'checksum uyuşmuyor'}")
+    source=Path(path);target=Path(DB)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    safety=None
+    if target.exists():
+        directory=_backup_dir();directory.mkdir(parents=True,exist_ok=True)
+        stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H%M%S')
+        safety=directory/f'web_projects-pre-restore-{stamp}.sqlite3'
+        if safety.exists():safety=directory/f'web_projects-pre-restore-{stamp}-{uuid.uuid4().hex[:6]}.sqlite3'
+        with connect() as conn:
+            # WAL'daki işlenmiş yazımlar güvenlik kopyasına dahil olsun.
+            try:conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+            except sqlite3.Error:pass
+            _write_backup(conn,safety)
+    temporary=target.with_suffix(target.suffix+f'.{uuid.uuid4().hex[:8]}.restore.tmp')
+    try:
+        try:shutil.copy2(source,temporary)
+        except OSError as exc:
+            raise RuntimeError(f'Yedek kopyalanamadı: {exc}') from exc
+        copied=sqlite3.connect(f'file:{temporary.as_posix()}?mode=ro',uri=True)
+        try:
+            if copied.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                raise ValueError('Geri yükleme kopyası bütünlük kontrolünü geçemedi.')
+        finally:copied.close()
+        try:os.replace(temporary,target)
+        except OSError as exc:
+            raise RuntimeError('Veritabanı dosyası kilitli; uygulamayı durdurup tekrar deneyin.') from exc
+    finally:
+        try:temporary.unlink()
+        except OSError:pass
+    # Eski dosyaya ait WAL/SHM artıkları yeni veritabanına uygulanmamalı.
+    for suffix in ('-wal','-shm'):
+        try:Path(str(target)+suffix).unlink()
+        except OSError:pass
+    with connect() as conn:
+        integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
+        projects=conn.execute('SELECT count(*) FROM projects').fetchone()[0]
+    return {'status':'ok' if integrity=='ok' else 'error','restored':str(target),
+            'source':str(source),'bytes':target.stat().st_size,'projects':projects,
+            'integrity':integrity,'safety_backup':str(safety) if safety else None}
+
+
+
 def backup_status(limit=20):
     directory=_backup_dir();offsite=_offsite_dir()
     same_dir=bool(offsite and offsite.resolve()==directory.resolve())

@@ -6,10 +6,15 @@
     python -m backend.app.backup --status
     python -m backend.app.backup --verify
     python -m backend.app.backup --verify data/backups/web_projects-....sqlite3
+    python -m backend.app.backup --restore data/backups/web_projects-....sqlite3
 
 Zamanlanmış görev/cron için ``--create`` kullanın. Offsite hedefi
 ``HAREZMI_BACKUP_OFFSITE_DIR`` ile verilir (takılı disk, NAS veya rclone
 tarafından senkronize edilen bir dizin).
+
+``--restore`` canlı veritabanını değiştirir: önce yedeğin checksum/bütünlüğünü
+doğrular, mevcut veritabanını ``web_projects-pre-restore-*`` olarak yedekler ve
+ancak ondan sonra atomik olarak değiştirir. Uygulama durdurulmuşken çalıştırın.
 """
 from __future__ import annotations
 
@@ -26,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--create", action="store_true", help="Yeni yedek oluştur")
     group.add_argument("--status", action="store_true", help="Yedek durumunu göster")
     group.add_argument("--verify", nargs="?", const="", metavar="DOSYA", help="Yedek bütünlüğünü doğrula")
+    group.add_argument("--restore", metavar="DOSYA", help="Doğrulanmış yedeği canlı veritabanına geri yükle")
     args = parser.parse_args(argv)
     storage.init()
     if args.create:
@@ -34,6 +40,12 @@ def main(argv: list[str] | None = None) -> int:
         result = storage.backup_status()
     elif args.verify:
         result = storage.verify_backup(args.verify) if args.verify else storage.verify_backups()
+    elif args.restore:
+        try:
+            result = storage.restore_backup(args.restore)
+        except (ValueError, RuntimeError) as exc:
+            print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False, indent=2))
+            return 1
     else:  # pragma: no cover - argparse required=True bunu engeller
         parser.error("Bir işlem seçin.")
     print(json.dumps(result, ensure_ascii=False, indent=2))
