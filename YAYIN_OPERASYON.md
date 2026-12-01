@@ -141,6 +141,9 @@ yolu verin:
 HAREZMI_BACKUP_OFFSITE_DIR=/mnt/offsite/harezmi-backups
 ```
 
+Bağlama noktası **önceden var olmalıdır**: preflight takılı olmayan bir yolu hata
+sayar ve dizini kendisi oluşturmaz (aksi halde yedek sessizce yerel diske yazılır).
+
 rclone kullanıyorsanız hedefi yerel bir dizine bağlayıp (`rclone mount`) yolu aynı
 şekilde verin; yedek yazıldıktan sonra ayrı bir cron ile uzak depoya senkronlayın.
 `HAREZMI_BACKUP_OFFSITE_DIR` yerel yedek diziniyle **aynı olamaz**; preflight bunu
@@ -277,7 +280,7 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 ```bash
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
-cd tests/web && python -m unittest          # 209 test
+cd tests/web && python -m unittest          # 210 test
 cd .. && npx playwright test --config tests/e2e/playwright.config.js
 ```
 

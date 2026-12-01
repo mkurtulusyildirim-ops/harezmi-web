@@ -43,6 +43,8 @@ def production_env(tmp, **overrides):
         "HAREZMI_VOICE_CONSENT_REQUIRED": "true",
     }
     env.update(overrides)
+    # Varsayılan offsite bağlama noktası hazır; preflight dizini kendisi oluşturmaz.
+    Path(tmp, "offsite").mkdir(parents=True, exist_ok=True)
     return env
 
 
@@ -121,6 +123,14 @@ class Preflight(unittest.TestCase):
         report = P.run(environ=env, db_path=self.db)
         self.assertEqual(self.check(report, "backup_offsite")["status"], "warning")
         self.assertEqual(report["status"], "warning")
+
+    def test_missing_offsite_mount_is_error(self):
+        missing = str(Path(self.tmp.name) / "takili-degil" / "yedek")
+        env = production_env(self.tmp.name, HAREZMI_BACKUP_OFFSITE_DIR=missing)
+        self.assertFalse(Path(missing).exists())
+        report = P.run(environ=env, db_path=self.db)
+        self.assertEqual(self.check(report, "backup_offsite")["status"], "error")
+        self.assertFalse(Path(missing).exists(), "preflight bağlama noktasını oluşturmamalı")
 
     def test_database_missing_and_corrupt_are_reported(self):
         missing = P.run(environ=production_env(self.tmp.name), db_path=Path(self.tmp.name) / "yok.sqlite3")

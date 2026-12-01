@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 15:11:01
+📅 Tarih: 2026-12-01 15:14:00
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -62,7 +62,7 @@
 │   │   ├── 🐍 observability.py  (7.0 KB)
 │   │   ├── 🐍 ocr.py  (4.7 KB)
 │   │   ├── 🐍 payments.py  (4.9 KB)
-│   │   ├── 🐍 preflight.py  (12.9 KB)
+│   │   ├── 🐍 preflight.py  (13.3 KB)
 │   │   ├── 🐍 project_report.py  (26.8 KB)
 │   │   ├── 🐍 project_tools.py  (15.7 KB)
 │   │   ├── 🐍 quantity_takeoff.py  (9.6 KB)
@@ -268,8 +268,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (3.3 MB)
-│   │   └── 📄 app.log  (15.2 KB)
+│   │   ├── 📄 access.log  (3.6 MB)
+│   │   └── 📄 app.log  (17.5 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -341,7 +341,7 @@
 │       ├── 🐍 test_module_docs.py  (9.1 KB)
 │       ├── 🐍 test_parity_fixes.py  (11.1 KB)
 │       ├── 🐍 test_platform_access.py  (14.1 KB)
-│       ├── 🐍 test_preflight.py  (7.0 KB)
+│       ├── 🐍 test_preflight.py  (7.7 KB)
 │       ├── 🐍 test_readable_report.py  (3.3 KB)
 │       ├── 🐍 test_release_hardening.py  (16.0 KB)
 │       ├── 🐍 test_release_safety.py  (6.4 KB)
@@ -359,7 +359,7 @@
 ├── 📄 Dockerfile  (1.2 KB)
 ├── 📄 LICENSE  (3.4 KB)
 ├── ⚙️ package.json  (36.0 B)
-├── 📄 proje_agaci.txt  (19.6 KB)
+├── 📄 proje_agaci.txt  (20.3 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
@@ -369,11 +369,11 @@
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
 ├── 📄 YAYIN_DEGERLENDIRME.md  (28.1 KB)
-└── 📄 YAYIN_OPERASYON.md  (13.9 KB)
+└── 📄 YAYIN_OPERASYON.md  (14.1 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
    Toplam Dosya  : 323
    Python Dosya  : 228
-   Toplam Python Satırı : 62,593
+   Toplam Python Satırı : 62,609
 ======================================================================

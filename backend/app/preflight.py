@@ -42,10 +42,11 @@ def _check(results, ident, status, message, hint=''):
     results.append({'id': ident, 'status': status, 'message': message, 'hint': hint})
 
 
-def _writable(directory):
-    """Dizini oluşturup geçici bir dosya yazarak yazma iznini sınar."""
+def _writable(directory, create=True):
+    """Dizini (istenirse oluşturup) geçici bir dosya yazarak yazma iznini sınar."""
     directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
+    if create:
+        directory.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=directory, prefix='.preflight-', delete=True) as handle:
         handle.write(b'ok')
         handle.flush()
@@ -160,8 +161,13 @@ def _check_backups(results, env):
         _check(results, 'backup_offsite', 'error', 'Offsite dizini yerel yedek diziniyle aynı.',
                'HAREZMI_BACKUP_OFFSITE_DIR ayrı bir disk veya ağ hedefi olmalı.')
         return
+    if not offsite.is_dir():
+        # Takılı olmayan diski sessizce yerel diske yazmak felaket senaryosunu bozar.
+        _check(results, 'backup_offsite', 'error', f'Offsite dizini yok: {offsite}',
+               'Bağlama noktasını (mount) hazırlayın; preflight dizini kendisi oluşturmaz.')
+        return
     try:
-        _writable(offsite)
+        _writable(offsite, create=False)
         _check(results, 'backup_offsite', 'ok', f'Offsite yedek dizini yazılabilir: {offsite}')
     except OSError as exc:
         _check(results, 'backup_offsite', 'error', f'Offsite yedek dizini yazılamıyor: {offsite} ({exc})',

@@ -29,9 +29,10 @@
   (mod, gateway sırrı, yönetici/pilot listeleri, ödeme ve KVKK alanları, log ve
   hız sınırı), veritabanı bütünlüğünü ve yedek dizinlerinin yazılabilirliğini
   denetler. `--strict` uyarıları da hata sayar (yayın kapısı), `--json` makine
-  tarafından okunur çıktı verir; kalıcı veri yazmaz. 10 yeni test:
-  `tests/web/test_preflight.py` (offsite dizini yerelle aynı olamaz, bozuk/eksik
-  veritabanı ayrımı, örnek sır reddi, CLI çıkış kodları).
+  tarafından okunur çıktı verir; kalıcı veri yazmaz. 11 yeni test:
+  `tests/web/test_preflight.py` (offsite dizini yerelle aynı olamaz, takılı
+  olmayan bağlama noktası hata sayılır, bozuk/eksik veritabanı ayrımı, örnek sır
+  reddi, CLI çıkış kodları).
 - **Lisans:** `LICENSE` eklendi — tescilli/ticari ("tüm hakları saklıdır").
   Kopyalama, dağıtım, değiştirme ve rekabet amaçlı kullanım yasak; üçüncü taraf
   bileşenler kendi lisanslarında kalır. Hukuki inceleme önerilir.
@@ -39,7 +40,7 @@
   kapısı, DNS/TLS/gateway tatbikatı, cron yedekleme + offsite bağlama, aylık
   geri yükleme tatbikatı kaydı, ödeme webhook sözleşmesi, KVKK işletimi, izleme
   alarmları, geri alma ve işaretlenebilir yayın kontrol listesi.
-- **Doğrulama:** `unittest` **209/209 OK**; `preflight` yerel ortamda beklenen
+- **Doğrulama:** `unittest` **210/210 OK**; `preflight` yerel ortamda beklenen
   hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
 
 

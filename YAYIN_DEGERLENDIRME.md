@@ -415,10 +415,11 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   dağıtım ve rekabet amaçlı kullanım yasak, üçüncü taraf bileşenler kendi
   lisanslarında. Hukuki inceleme önerilir; sahibi farklı bir lisans (ör. MIT veya
   ticari çift lisans) isterse dosya tek başına değiştirilebilir.
-- **Testler:** `tests/web/test_preflight.py` — 10 test (geçerli üretim ortamı,
+- **Testler:** `tests/web/test_preflight.py` — 11 test (geçerli üretim ortamı,
   eksik gateway/yönetici, örnek sır, düşük çeşitlilik uyarısı, offsite = yerel
-  hatası, offsite eksik uyarısı, bozuk/eksik veritabanı ayrımı, varsayılan KVKK
-  adresi, CLI çıkış kodları + `--json`, `--strict`). Toplam paket **209/209 OK**;
+  hatası, takılı olmayan bağlama noktası hatası, offsite eksik uyarısı,
+  bozuk/eksik veritabanı ayrımı, varsayılan KVKK adresi, CLI çıkış kodları +
+  `--json`, `--strict`). Toplam paket **210/210 OK**;
   `compileall`, Playwright 2/2 ve tasarım DOM 12/12 değişmedi.
 - **Kalan dış iş:** `origin` uzak deposu (CI ilk koşusu), DNS/TLS/gateway
   dağıtımı, offsite yedek deposu, ödeme sağlayıcı adaptörü ve `kvkk@` kutusu —
