@@ -15,6 +15,7 @@ from backend.app import storage,registry,commercial,observability,limiter,securi
 from backend.app.routers import sekme1
 from backend.app.web_router import router
 from backend.app import bim,admin
+from backend.app.quantity_takeoff import router as takeoff_router
 
 @asynccontextmanager
 async def lifespan(app):
@@ -42,6 +43,7 @@ app.include_router(sekme1.router)
 app.include_router(router)
 app.include_router(bim.router)
 app.include_router(admin.router)
+app.include_router(takeoff_router)
 
 @app.get('/api/health')
 def health(request:Request):

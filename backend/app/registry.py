@@ -143,6 +143,8 @@ def load():
     from .calculations.extras import kesif,enerji
     from .calculations.hourly import enerji_saatlik
     add('kesif',16,'Metraj, keşif ve dönem hakedişi',kesif)
+    from .quantity_takeoff import summarize
+    add('metraj',16,'DXF / IFC kaynaklı miktar özeti',summarize)
     add('enerji',13,'Yıllık enerji ve maliyet karşılaştırması',enerji)
     add('enerji-saatlik',13,'8760 saatlik enerji profili ve pik yükler',enerji_saatlik)
     from .calculations import exact_heating
@@ -154,6 +156,9 @@ def load():
         add(m['key'],6,old['label'],getattr(exact_heating,m['cls'])().hesapla,description='Masaüstü hesap bloğundan aktarıldı; ara işlemler ve teknik rapor dahildir.')
     from .calculations.vrf_design import vrf_tasarim
     add('vrf-tasarim',7,'VRF kat / blok tasarımı · tüm hesap aşamaları',vrf_tasarim)
+    from .calculations.verified_pool_dosing import calculate as verified_dose,project as verified_pool_project
+    add('havuz-dogrulanmis-doz',8,'Analiz / etiket doğrulanmış ürün miktarı ve pompa hesabı',verified_dose)
+    add('havuz_motoru-havuz_projesi_hesapla',8,'Havuz proje akışı · doğrulanmış kimyasal doz seçeneği',verified_pool_project)
 
 def schema(key):
     item=ITEMS[key]; s=item['model'].model_json_schema()
@@ -211,6 +216,9 @@ def schema(key):
         ks=KlimaSantrali(tag='KS-01',q_isitma_w=25000,q_duyulur_w=15000)
         for tip in [HucreTipi.FILTRE,HucreTipi.ON_ISITICI,HucreTipi.FAN]:ks.hucre_ekle(tip)
         example={'ks':clean(ks)}
+    if key=='metraj':
+        example={'kalemler':[{'kaynak_id':'elle-1','grup':'Doğrulanacak örnek',
+            'aciklama':'Elle girilen uzunluk','birim':'m','miktar':1}], 'dosya':'','sha256':''}
     if key=='vrf-tasarim':
         from core.models.vrv import VrvSistemi,ZonGrubu,Zona,DugumTipi
         root=ZonGrubu(ad='A Blok',tip=DugumTipi.BLOK)
@@ -219,6 +227,25 @@ def schema(key):
             for room_no in [1,2]:floor.zonalar.append(Zona(ad=f'Kat {floor_no} · Oda {room_no}',alan_m2=25,hacim_m3=75,sogutma_yuku_kw=5,isitma_yuku_kw=6))
             root.alt_gruplar.append(floor)
         example['sistem']=VrvSistemi(proje_adi='VRF Kat Projesi',kok_grup=root).to_dict()
+    if key=='havuz_motoru-havuz_projesi_hesapla':
+        from core.models.havuz import (HavuzProjesi,HavuzHacmiGirdi,HavuzSuDengesiGirdi,
+            HavuzSirkulasyonGirdi,HavuzFiltrasyonGirdi,HavuzIsiKaybiGirdi,HavuzIsitmaGirdi,
+            HavuzPompaGirdi,HavuzBoruGirdi,HavuzNemAlmaGirdi)
+        # A project form must contain actual stages. Chemical recipes are not
+        # inferred from pH readings or enabled through a project example.
+        example={'proje':clean(HavuzProjesi(havuz_hacmi=HavuzHacmiGirdi(),
+            su_dengesi=HavuzSuDengesiGirdi(),sirkulasyon=HavuzSirkulasyonGirdi(),
+            filtrasyon=HavuzFiltrasyonGirdi(),isi_kaybi=HavuzIsiKaybiGirdi(),
+            isitma=HavuzIsitmaGirdi(),pompa=HavuzPompaGirdi(),boru=HavuzBoruGirdi(),
+            nem_alma=HavuzNemAlmaGirdi()))}
+        from .calculations.verified_pool_dosing import VerifiedDose
+        example['dogrulanmis_doz']=VerifiedDose().model_dump()
+    if key=='yangin_motoru-yangin_projesi_hesapla':
+        from core.models.yangin import (YanginProjesi,HidrantGirdi,SprinklerGirdi,
+            AlgilamaGirdi,DamperGirdi,DolapGirdi,HidrolikGirdi,PompaGirdi,DepoGirdi,BoruCapiGirdi)
+        example={'proje':clean(YanginProjesi(hidrant=HidrantGirdi(),sprinkler=SprinklerGirdi(),
+            algilama=AlgilamaGirdi(),damper=DamperGirdi(),dolap=DolapGirdi(),
+            hidrolik=HidrolikGirdi(),pompa=PompaGirdi(),depo=DepoGirdi(),boru_capi=BoruCapiGirdi()))}
     if 'sistem' in s.get('properties',{}) and 'KanalSistemi' in str(s['properties']['sistem']):
         from core.models.havalandirma import KanalSistemi,KanalSegmenti,KesitTipi
         system=KanalSistemi()
@@ -245,6 +272,22 @@ def calculate(key,payload):
     item=ITEMS[key]; req=item['model'].model_validate(payload)
     # Keep typed nested dataclasses and enums for the original engineering engines.
     kwargs={name:getattr(req,name) for name in item['model'].model_fields}
+    project_stages={
+        'havuz_motoru-havuz_projesi_hesapla':('havuz_hacmi','su_dengesi','sirkulasyon','filtrasyon',
+            'isi_kaybi','isitma','kimyasal','pompa','boru','nem_alma','sus_fiskiye','buhar_entegrasyon'),
+        'yangin_motoru-yangin_projesi_hesapla':('hidrant','sprinkler','algilama','damper','dolap',
+            'hidrolik','pompa','gazli','depo','boru_capi'),
+    }
+    if key in project_stages:
+        project=kwargs['proje']
+        if not any(getattr(project,name,None) is not None for name in project_stages[key]):
+            raise ValueError('En az bir proje alt modülü seçilmeli ve girdileri doldurulmalıdır.')
+        if key=='havuz_motoru-havuz_projesi_hesapla' and project.kimyasal is not None:
+            require_module('havuz_motoru-havuz_kimyasal_hesapla')
+        # Imported projects can contain historical outputs. Recalculate only
+        # selected stages; never return a deactivated stage's old result.
+        for field in dataclasses.fields(project):
+            if field.name.endswith('_sonuc'):setattr(project,field.name,None)
     if 'sistem' in kwargs and type(kwargs['sistem']).__name__=='KanalSistemi':
         segments=kwargs['sistem'].segmentler
         numbers=[s.no for s in segments]

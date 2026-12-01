@@ -67,10 +67,10 @@ async function loadBridge(){
   invalidate();drawCalculation();toast(n?'Kayıtlı mahal toplamları forma aktarıldı.':'Bu hesapta otomatik aktarılacak alan yok; mahal sonuçlarını raporlamadan görebilirsiniz.');
 }
 async function calculationView(host){
-  const preferred={5:'ahu-hucre',7:'vrf-tasarim'}[tab];const modules=catalog.modules.filter(m=>m.tab===tab).sort((a,b)=>(a.key===preferred?-1:0)-(b.key===preferred?-1:0));if(!modules.length){host.append(el('div','message error','Bu sekme için hesap yüklenemedi.'));return;}
+  const preferred={5:'ahu-hucre',7:'vrf-tasarim',8:'havuz_motoru-havuz_projesi_hesapla',10:'yangin_motoru-yangin_projesi_hesapla'}[tab];const modules=catalog.modules.filter(m=>m.tab===tab).sort((a,b)=>(a.key===preferred?-1:0)-(b.key===preferred?-1:0));if(!modules.length){host.append(el('div','message error','Bu sekme için hesap yüklenemedi.'));return;}
   if(tab===4)host.append(menfezCatalogPanel());
   if(tab===13)host.append(ekbPanel());
-  if(tab===16)host.append(hakedisPanel());
+  if(tab===16)host.append(quantityTakeoffPanel(),hakedisPanel());
 
   const selection=el('div','module-selector');selection.dataset.tour='selector';const select=el('select');select.id='module-select';select.setAttribute('aria-label','Alt modül');
   const search=el('input');search.type='search';search.placeholder='Modül ara (örn. kazan, VRF, EKB)';search.setAttribute('aria-label','Modül ara');search.style.maxWidth='250px';
@@ -487,3 +487,27 @@ document.addEventListener('DOMContentLoaded',async()=>{
 });
 
 
+
+function quantityTakeoffPanel(){
+ const p=panel('DXF / IFC otomatik miktar çıkarımı','Çizim/model miktarlarını birimleri ve kaynaklarıyla çıkarın. Taslak oluşturmak rapor hakkı tüketmez.');
+ p.append(el('p','section-note','DXF: modelspace çizgi, yay, çember, polyline ve dönüştürülebilen bloklar. IFC: seçtiğiniz türlerin açık miktarları; eksik miktar geometriden tahmin edilmez. Çizgi uzunluğu otomatik olarak fiziksel boru veya kanal sayılmaz.'));
+ const file=el('input');file.type='file';file.accept='.dxf,.ifc';file.setAttribute('aria-label','Metraj kaynak dosyası');p.append(file);
+ const unit=el('select');unit.setAttribute('aria-label','DXF çizim birimi');for(const [value,label]of [['','DXF dosyasındaki birim'],['mm','Milimetre'],['cm','Santimetre'],['m','Metre'],['in','İnç'],['ft','Feet']])unit.append(new Option(label,value));p.append(unit);
+ const names=el('input');names.value='Length,NetArea,NetVolume';names.setAttribute('aria-label','IFC miktar adları');p.append(el('label','','IFC miktar adları (virgülle)'),names);
+ const types=el('input');types.value='IfcFlowSegment,IfcFlowTerminal,IfcFlowFitting';types.setAttribute('aria-label','IFC eleman türleri');p.append(el('label','','IFC eleman türleri (virgülle)'),types);
+ const output=el('div'),actions=el('div','actions');let draft=null;
+ const report=button('Metraj raporu oluştur',()=>{if(draft)download('/api/web/report/'+encodeURIComponent(draft.id));});report.disabled=true;
+ const csv=button('Keşif için CSV indir',()=>{
+  if(!draft)return;const safe=x=>{let v=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"';};
+  const rows=[['poz','aciklama','birim','miktar','birim_fiyat_tl'],...draft.result.ozet.map((r,i)=>['M'+(i+1),r.grup+' · '+r.aciklama,r.birim,r.miktar,0])];
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='mek-metraj-kesif.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });csv.disabled=true;
+ const run=button('Kaynak dosyadan miktarları çıkar',async()=>{
+  if(!file.files.length){toast('Önce DXF veya IFC dosyası seçin.');return;}run.disabled=true;draft=null;report.disabled=true;csv.disabled=true;output.replaceChildren();
+  try{const source=file.files[0],fd=new FormData();fd.append('file',source);
+   if(source.name.toLowerCase().endsWith('.ifc')){const model=await api('/api/web/bim/models',{method:'POST',body:fd});draft=await post('/api/web/takeoff/ifc',{model_id:model.id,quantities:names.value.split(',').map(v=>v.trim()).filter(Boolean),types:types.value.split(',').map(v=>v.trim()).filter(Boolean)});}
+   else draft=await api('/api/web/takeoff/dxf'+(unit.value?'?unit='+encodeURIComponent(unit.value):''),{method:'POST',body:fd});
+   output.append(renderResult(draft.result));report.disabled=false;csv.disabled=false;toast('Kaynaklı metraj taslağı hazır. Miktar ve birimleri doğrulayın.');
+  }catch(e){message(output,e.message,true);}finally{run.disabled=false;}
+ });actions.append(run,report,csv);p.append(actions,el('p','muted','CSV birim fiyatları sıfırdır; fiyat, poz ve birimi doğruladıktan sonra Hakediş Excel/CSV içe aktarımıyla kullanın. Metre, alan ve hacim toplamları birbirine eklenmez.'),output);return p;
+}
