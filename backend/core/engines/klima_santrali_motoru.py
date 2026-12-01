@@ -264,7 +264,9 @@ class KlimaSantraliMotoru:
                 verim = igk_data.get("verim_sensible", 0.60)
                 m_kg_h = yaz["v_debi_m3h"] * rho
                 dt = ks.mahal_kis_kt - ks.dis_kis_kt
-                q_geri_w = m_kg_h * 0.24 * verim * dt * KCALH_TO_W / 3600.0
+                # kg/h × kcal/(kg K) × K gives kcal/h; KCALH_TO_W
+                # already converts kcal/h to W. A second /3600 is wrong.
+                q_geri_w = m_kg_h * 0.24 * verim * dt * KCALH_TO_W
                 s["kapasite_w"] = q_geri_w
                 s["verim"] = verim
                 s["tip_igk"] = igk_tipi

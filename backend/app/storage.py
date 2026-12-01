@@ -291,7 +291,7 @@ def verify_backup(path):
         except (OSError,IndexError,UnicodeError):expected=None
     actual=hashlib.sha256(file.read_bytes()).hexdigest()
     try:
-        conn=sqlite3.connect(f'file:{file.as_posix()}?mode=ro',uri=True)
+        conn=sqlite3.connect(file.resolve().as_uri()+'?mode=ro',uri=True)
         try:
             integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
             tables={row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -342,7 +342,7 @@ def restore_backup(path):
         try:shutil.copy2(source,temporary)
         except OSError as exc:
             raise RuntimeError(f'Yedek kopyalanamadı: {exc}') from exc
-        copied=sqlite3.connect(f'file:{temporary.as_posix()}?mode=ro',uri=True)
+        copied=sqlite3.connect(temporary.resolve().as_uri()+'?mode=ro',uri=True)
         try:
             if copied.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
                 raise ValueError('Geri yükleme kopyası bütünlük kontrolünü geçemedi.')
