@@ -112,7 +112,18 @@ curl -s -o /dev/null -w '%{http_code}\n' \
   https://harezmi.com.tr/api/web/catalog
 ```
 
-Bu iki komutun çıktısını yayın kaydına ekleyin.
+Bu iki komutun çıktısını yayın kaydına ekleyin. Tam tatbikat tek komutla
+çalışır ve yukarıdaki adımların hepsini (ayrıca pilot/yönetici sınırlarını,
+statik dosyaları ve ödeme imzasını) kapsar:
+
+```bash
+# Uygulamanın içinden, üretim ortam değişkenleriyle (fikstür kimlikler üretir):
+python -m backend.app.drill --json > drill.json
+# Çalışan kuruluma karşı (süreç başlatmaz, hiçbir şey yazmaz):
+python -m backend.app.drill --base-url https://harezmi.com.tr --json > drill.json
+```
+
+Çıkış kodu `0` değilse `drill.json` içindeki `HATA` satırları yayına engeldir.
 
 ## 5. Yedekleme
 
@@ -268,9 +279,10 @@ sağlayıcı panelinde aynı yapın, `preflight` çıktısında `payment_secret`
 ## 11. Sürekli entegrasyon
 
 `.github/workflows/ci.yml` dört iş çalıştırır: Python testleri (`unittest`),
-**yayın ön denetimi** (fixture üretim ortamıyla `preflight --strict`, ayrıca boş
-gateway sırrının ve takılı olmayan offsite dizinin hata verdiğini doğrular),
-tasarım/DOM denetimi ve Playwright tarayıcı testleri. Uzak depo tanımlanınca:
+**yayın ön denetimi** (fixture üretim ortamıyla `preflight --strict`, ardından
+`drill --json` ile fail-closed erişim tatbikatı; boş gateway sırrının ve takılı
+olmayan offsite dizinin hata verdiğini doğrular), tasarım/DOM denetimi ve
+Playwright tarayıcı testleri. Uzak depo tanımlanınca:
 
 ```bash
 git remote add origin git@github.com:<kullanici>/<depo>.git
@@ -282,7 +294,8 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 ```bash
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
-cd tests/web && python -m unittest          # 210 test
+python -m backend.app.drill                # fail-closed erişim tatbikatı
+cd tests/web && python -m unittest          # 218 test
 cd .. && npx playwright test --config tests/e2e/playwright.config.js
 ```
 
@@ -296,7 +309,8 @@ Yayından önce sırayla işaretleyin:
 - [ ] DNS `harezmi.com.tr` + `www` + `harezmi.com` yönlendirmesi çözülüyor.
 - [ ] TLS sertifikası geçerli; HTTP → HTTPS yönlendirmesi ve HSTS açık.
 - [ ] Port 8000 internete kapalı; yalnızca loopback ve gateway erişiyor.
-- [ ] Başlıksız istek `401`, gateway başlıklı istek `200` (tatbikat çıktısı kayıtlı).
+- [ ] Başlıksız istek `401`, gateway başlıklı istek `200`; `python -m backend.app.drill
+  --base-url https://harezmi.com.tr` çıkış kodu `0` (tatbikat çıktısı kayıtlı).
 - [ ] `/healthz` ve `/readyz` `ok`; dış izleme alarmları kurulu.
 - [ ] Günlük yedek cron'u kurulu; `--verify` haftalık; offsite kopya doğrulandı.
 - [ ] Aylık geri yükleme tatbikatı takvime eklendi ve bir kez çalıştırıldı.

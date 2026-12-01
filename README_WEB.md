@@ -3,7 +3,25 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
-## 1 Aralık 2026 — kaynaklı metraj ve doğrulanmış havuz dozu
+## 1 Aralık 2026 — üretim erişim tatbikatı (fail-closed)
+
+- **Yeni komut:** `python -m backend.app.drill` uygulamayı üretim modunda gerçek
+  bir `uvicorn` süreci olarak başlatır ve kimlik kapısını yerinde sınar: gateway
+  sırrı yok/yanlışsa **401**, oturum başlığı yoksa **401**, onaysız kullanıcı
+  **403** `pilot_access_required`, pilot kullanıcı yönetici ucunda **403**,
+  yönetici **200**, statik dosyalar da **401**, imzasız/sahte imzalı ödeme
+  webhook'u **401**, geçerli imza bilinmeyen planda **422** (hak vermez);
+  güvenlik başlıkları ve hız sınırı sayaçları yanıtta. 17 kontrol, ~4 saniye;
+  `--json` makine tarafından okunur çıktı verir, çıkış kodu 0/1.
+- **Çalışan kurulumu denetleme:** `--base-url https://harezmi.com.tr` verildiğinde
+  süreç başlatmaz ve hiçbir şey yazmaz (sırlar ortamdan okunur). Bu mod yayın
+  sonrası duman testi ve olay müdahalesi içindir.
+- **CI:** `Yayın ön denetimi` işi `preflight --strict` sonrasında tatbikatı da
+  çalıştırır ve `drill.json` içinde gerekli kontrol kimliklerini doğrular.
+- **Testler:** `tests/web/test_drill.py` — 8 test (tek sunucu örneği üzerinde kapı
+  sınırları, dış modda sır eksikliği, erişilemeyen sunucu, CLI JSON/çıkış kodu);
+  toplam paket **218/218 OK**.
+
 
 - **Metraj (DXF/IFC):** `POST /api/web/takeoff/dxf` ve
   `POST /api/web/takeoff/ifc` kaynak dosyadan miktar özeti çıkarır
@@ -34,7 +52,7 @@
   yedek doğrulama ve geri yükleme SQLite URI'si `Path.as_uri()` ile kuruldu, böylece
   boşluk/`#`/`%`/Türkçe karakter içeren yedek yolları da açılıyor.
 - **Testler:** `tests/web/test_full_workflows.py` — 11 test; toplam paket
-  **210/210 OK**.
+  **218/218 OK**.
 
 ## 1 Aralık 2026 — tarayıcı E2E doğrulaması
 
@@ -77,7 +95,7 @@
   --strict` çalıştırır (fixture üretim ortamı); boş gateway sırrının ve takılı
   olmayan offsite dizinin hata verdiğini, preflight'ın bağlama noktasını
   oluşturmadığını da doğrular.
-- **Doğrulama:** `unittest` **210/210 OK**; `preflight` yerel ortamda beklenen
+- **Doğrulama:** `unittest` **218/218 OK**; `preflight` yerel ortamda beklenen
   hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
 
 
@@ -256,8 +274,9 @@ verin ve `proxy_set_header X-Forwarded-Proto $scheme;` ile şema bilgisini koruy
 ### Docker (pilot)
 
 Yayın öncesi kapı: `python -m backend.app.preflight --strict` çıkış kodu `0`
-olmalıdır; adım adım operasyon (ortam, DNS/TLS/gateway, cron yedekleme, tatbikat,
-izleme, rollback) `YAYIN_OPERASYON.md` içindedir.
+olmalı, ardından `python -m backend.app.drill` fail-closed erişim tatbikatını
+geçmelidir (17 kontrol); adım adım operasyon (ortam, DNS/TLS/gateway, cron
+yedekleme, tatbikat, izleme, rollback) `YAYIN_OPERASYON.md` içindedir.
 
 `compose.pilot.yml` imajı derler, `mek` adlı root olmayan kullanıcıyla çalıştırır
 ve portu yalnızca `127.0.0.1:8000` üzerinde açar. Önce üretim ortam dosyasını
@@ -430,7 +449,9 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 .\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
 ```
 
-Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket **210 testtir** (1.12.2026 doğrulaması: 210/210 OK).
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
+erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
+**218 testtir** (1.12.2026 doğrulaması: 218/218 OK).
 
 Görsel editör durum testleri (Node.js):
 

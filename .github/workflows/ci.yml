@@ -97,6 +97,12 @@ jobs:
             echo 'Takılı olmayan offsite dizini hata vermedi'; exit 1
           fi
           test ! -e "$RUNNER_TEMP/takili-degil" || { echo 'Preflight bağlama noktasını oluşturmamalı'; exit 1; }
+      - name: Üretim erişim tatbikatı fail-closed olmalı
+        run: |
+          # Tatbikat gerçek bir uvicorn süreci başlatır; gateway/oturum/pilot/
+          # yönetici kapıları ve imza doğrulaması yerinde sınanır.
+          python -m backend.app.drill --json > drill.json
+          python -c "import json;d=json.load(open('drill.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['counts']['error']==0,d;assert {'liveness','readiness','gateway_required','session_required','static_fail_closed','pilot_blocked','pilot_allowed','admin_blocked','admin_allowed','security_headers','webhook_unsigned','webhook_bad_signature','webhook_signature_verified'}<=ids,d"
 
   design:
     name: Tasarım DOM

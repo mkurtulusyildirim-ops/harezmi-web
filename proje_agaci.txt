@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 15:27:39
+📅 Tarih: 2026-12-01 15:42:05
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -46,6 +46,7 @@
 │   │   ├── 🐍 catalog_manager.py  (3.9 KB)
 │   │   ├── 🐍 commercial.py  (16.3 KB)
 │   │   ├── 🐍 desktop_import.py  (7.2 KB)
+│   │   ├── 🐍 drill.py  (17.9 KB)
 │   │   ├── 🐍 ekb.py  (6.1 KB)
 │   │   ├── 🐍 hakedis_export.py  (5.7 KB)
 │   │   ├── 🐍 hakedis_io.py  (13.9 KB)
@@ -268,8 +269,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (4.2 MB)
-│   │   └── 📄 app.log  (21.1 KB)
+│   │   ├── 📄 access.log  (4.6 MB)
+│   │   └── 📄 app.log  (23.5 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -333,6 +334,7 @@
 │       ├── 🐍 test_commercial.py  (5.3 KB)
 │       ├── 📄 test_design_dom.cjs  (5.4 KB)
 │       ├── 📄 test_design_state.cjs  (3.4 KB)
+│       ├── 🐍 test_drill.py  (4.6 KB)
 │       ├── 🐍 test_envelope.py  (6.4 KB)
 │       ├── 🐍 test_expert_reports.py  (3.7 KB)
 │       ├── 🐍 test_full_workflows.py  (8.0 KB)
@@ -364,16 +366,16 @@
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (36.5 KB)
+├── 📄 README_WEB.md  (37.9 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
 ├── 📄 YAYIN_DEGERLENDIRME.md  (29.4 KB)
-└── 📄 YAYIN_OPERASYON.md  (14.3 KB)
+└── 📄 YAYIN_OPERASYON.md  (15.0 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
-   Toplam Dosya  : 323
-   Python Dosya  : 228
-   Toplam Python Satırı : 62,609
+   Toplam Dosya  : 325
+   Python Dosya  : 230
+   Toplam Python Satırı : 63,096
 ======================================================================
