@@ -208,6 +208,9 @@ Bu bölüm, yukarıdaki değerlendirme tarihinden sonra yapılan doğrulamayı k
 
 **Hâlâ açık olan yayın engelleri**
 
+> Bu liste 29.11.2026 anlık görüntüsüdür; sonraki turlar (§8.1–§8.4) maddeleri
+> tek tek kapatır. Güncel durum için §8.4 sonrası özetlere bakın.
+
 - Git deposu ve `.github` CI hattı yok. `.gitignore` bu turda eklendi; CI hâlâ yok.
 - TLS/reverse proxy, HSTS ve güvenlik başlıkları; Docker konteyneri root kullanıcıyla çalışıyor.
 - Ödeme sağlayıcı webhook'u yok (`payments_enabled=False`; `activate_verified_payment` çağıranı yok).

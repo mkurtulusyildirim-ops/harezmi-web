@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 14:47:36
+📅 Tarih: 2026-12-01 14:47:55
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -357,7 +357,7 @@
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
-└── 📄 YAYIN_DEGERLENDIRME.md  (25.9 KB)
+└── 📄 YAYIN_DEGERLENDIRME.md  (26.1 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
