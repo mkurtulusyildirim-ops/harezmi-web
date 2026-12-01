@@ -394,10 +394,18 @@ def verify_backup(path):
 
 
 def verify_backups(limit=10):
+    """Son yedekleri topluca doğrular; herhangi biri bozuksa ``error`` döner.
+
+    Yedek yoksa ``warning`` (henüz üretilmemiş), hepsi sağlamsa ``ok``. Tek bir
+    yedeğin bile açılamaması/checksum uyuşmaması ``error`` sayılır; böylece
+    ``--verify`` çıkış kodu 1 olur ve haftalık cron sessizce yeşil kalmaz.
+    """
     files=_backup_files(_backup_dir())[:max(1,limit)]
     rows=[verify_backup(file) for file in files]
-    return {'status':'ok' if rows and all(row['status']=='ok' for row in rows) else 'warning',
-            'count':len(rows),'backups':rows}
+    if not rows:status='warning'
+    elif all(row['status']=='ok' for row in rows):status='ok'
+    else:status='error'
+    return {'status':status,'count':len(rows),'backups':rows}
 
 
 def restore_backup(path):

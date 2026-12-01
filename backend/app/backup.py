@@ -21,6 +21,10 @@ kurtarma için düz metin kopya üretir, bu kopyayı iş bitince silin.
 ``--restore`` canlı veritabanını değiştirir: önce yedeğin checksum/bütünlüğünü
 doğrular, mevcut veritabanını ``web_projects-pre-restore-*`` olarak yedekler ve
 ancak ondan sonra atomik olarak değiştirir. Uygulama durdurulmuşken çalıştırın.
+
+``--verify`` (argümansız) son yedekleri topluca denetler; herhangi bir yedek
+bozuk/açılamazsa çıktı ``status=error`` ve çıkış kodu ``1`` olur. Haftalık cron
+bu çıkış kodunu izlemeli, ``0`` dışındaki değeri alarm saymalıdır.
 """
 from __future__ import annotations
 
@@ -51,7 +55,9 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     elif args.status:
         result = storage.backup_status()
-    elif args.verify:
+    elif args.verify is not None:
+        # ``nargs='?'`` yüzünden argümansız kullanımda değer '' olur; ``elif
+        # args.verify`` bunu yanlışlıkla "işlem seçilmedi" sayıyordu.
         result = storage.verify_backup(args.verify) if args.verify else storage.verify_backups()
     elif args.decrypt:
         from . import backup_crypto

@@ -7,6 +7,7 @@
 - Şifreli yedek parola olmadan doğrulanamaz/geri yüklenemez.
 """
 import io
+import json
 import os
 import sqlite3
 import sys
@@ -208,6 +209,40 @@ class EncryptedBackups(unittest.TestCase):
             code = B.main(["--decrypt", saved["path"], "--out", str(Path(self.tmp.name) / "y.sqlite3")])
         self.assertEqual(code, 1)
         self.assertIn('"status": "error"', output.getvalue())
+
+    def test_bare_cli_verify_reports_success_then_failure(self):
+        # Haftalık cron argümansız ``--verify`` çağırır; argüman yokluğu
+        # "işlem seçilmedi" hatasına dönüşmemeli.
+        self.require_encryption()
+        saved = S.create_backup("drill")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = B.main(["--verify"])
+        self.assertEqual(code, 0, output.getvalue())
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["count"], 1)
+
+        # Tek bayt bozulması sessizce geçmemeli: status=error ve çıkış kodu 1.
+        tampered = bytearray(Path(saved["path"]).read_bytes())
+        tampered[-1] ^= 0xFF
+        Path(saved["path"]).write_bytes(tampered)
+        self.assertEqual(S.verify_backups()["status"], "error")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = B.main(["--verify"])
+        self.assertEqual(code, 1, output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())["status"], "error")
+
+    def test_bare_cli_verify_fails_closed_without_passphrase(self):
+        self.require_encryption()
+        S.create_backup("drill")
+        os.environ.pop(X.PASSPHRASE_ENV)
+        self.assertEqual(S.verify_backups()["status"], "error")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = B.main(["--verify"])
+        self.assertEqual(code, 1, output.getvalue())
 
 
 if __name__ == "__main__":

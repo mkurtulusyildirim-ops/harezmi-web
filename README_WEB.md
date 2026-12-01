@@ -45,7 +45,7 @@
   çalıştırır ve `drill.json` içinde gerekli kontrol kimliklerini doğrular.
 - **Testler:** `tests/web/test_drill.py` — 8 test (tek sunucu örneği üzerinde kapı
   sınırları, dış modda sır eksikliği, erişilemeyen sunucu, CLI JSON/çıkış kodu);
-  toplam paket **233/233 OK**.
+  toplam paket **235/235 OK**.
 
 
 - **Metraj (DXF/IFC):** `POST /api/web/takeoff/dxf` ve
@@ -77,7 +77,7 @@
   yedek doğrulama ve geri yükleme SQLite URI'si `Path.as_uri()` ile kuruldu, böylece
   boşluk/`#`/`%`/Türkçe karakter içeren yedek yolları da açılıyor.
 - **Testler:** `tests/web/test_full_workflows.py` — 11 test; toplam paket
-  **233/233 OK**.
+  **235/235 OK**.
 
 ## 1 Aralık 2026 — tarayıcı E2E doğrulaması
 
@@ -120,7 +120,7 @@
   --strict` çalıştırır (fixture üretim ortamı); boş gateway sırrının ve takılı
   olmayan offsite dizinin hata verdiğini, preflight'ın bağlama noktasını
   oluşturmadığını da doğrular.
-- **Doğrulama:** `unittest` **233/233 OK**; `preflight` yerel ortamda beklenen
+- **Doğrulama:** `unittest` **235/235 OK**; `preflight` yerel ortamda beklenen
   hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
 
 
@@ -225,7 +225,9 @@
   politikasında düz metin kalır ve durum `skipped` olarak raporlanır. Ayrıntı ve
   parola saklama kuralları `YAYIN_OPERASYON.md` §5.1'dedir.
 - **Yedekten geri yükleme:** `python -m backend.app.backup --verify <dosya>` ile
-  checksum + SQLite bütünlüğü doğrulanır; `--restore <dosya>` canlı veritabanını
+  checksum + SQLite bütünlüğü doğrulanır; argümansız `--verify` son yedekleri
+  topluca denetler ve **bozuk/açılamayan yedek varsa çıkış kodu 1** döner (cron
+  bu kodu alarm saymalıdır). `--restore <dosya>` canlı veritabanını
   değiştirir. Araç önce mevcut veritabanını `web_projects-pre-restore-*` olarak
   yedekler, kopyayı yeniden bütünlük kontrolünden geçirir, atomik olarak yerleştirir
   ve eski WAL/SHM artıklarını siler. Bozuk/eksik yedek canlı veriye dokunmadan
@@ -483,7 +485,7 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 
 Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**233 testtir** (1.12.2026 doğrulaması: 233/233 OK).
+**235 testtir** (1.12.2026 doğrulaması: 235/235 OK).
 
 Görsel editör durum testleri (Node.js):
 

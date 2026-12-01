@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 16:18:03
+📅 Tarih: 2026-12-01 16:26:31
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -38,7 +38,7 @@
 │   │   ├── 🐍 admin.py  (27.1 KB)
 │   │   ├── 🐍 ai_agent.py  (16.7 KB)
 │   │   ├── 🐍 ai_rag.py  (9.0 KB)
-│   │   ├── 🐍 backup.py  (3.8 KB)
+│   │   ├── 🐍 backup.py  (4.2 KB)
 │   │   ├── 🐍 backup_crypto.py  (7.7 KB)
 │   │   ├── 🐍 bim.py  (13.9 KB)
 │   │   ├── 🐍 bim_envelope.py  (3.8 KB)
@@ -74,7 +74,7 @@
 │   │   ├── 🐍 scene3d.py  (14.0 KB)
 │   │   ├── 🐍 security.py  (2.3 KB)
 │   │   ├── 🐍 sekme1.py  (4.0 KB)
-│   │   ├── 🐍 storage.py  (32.0 KB)
+│   │   ├── 🐍 storage.py  (32.4 KB)
 │   │   ├── 🐍 upload_guard.py  (3.8 KB)
 │   │   ├── 🐍 visuals.py  (14.7 KB)
 │   │   ├── 🐍 voice_auth.py  (5.9 KB)
@@ -270,8 +270,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (5.6 MB)
-│   │   └── 📄 app.log  (30.5 KB)
+│   │   ├── 📄 access.log  (5.9 MB)
+│   │   └── 📄 app.log  (32.8 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -329,7 +329,7 @@
 │       ├── 🐍 test_accessibility.py  (1.6 KB)
 │       ├── 🐍 test_admin_access.py  (5.6 KB)
 │       ├── 🐍 test_advanced_features.py  (10.2 KB)
-│       ├── 🐍 test_backup_crypto.py  (8.5 KB)
+│       ├── 🐍 test_backup_crypto.py  (10.1 KB)
 │       ├── 🐍 test_backup_restore.py  (3.8 KB)
 │       ├── 🐍 test_bim.py  (7.8 KB)
 │       ├── 🐍 test_branding.py  (3.5 KB)
@@ -363,21 +363,21 @@
 ├── 📄 Dockerfile  (1.2 KB)
 ├── 📄 LICENSE  (3.5 KB)
 ├── ⚙️ package.json  (36.0 B)
-├── 📄 proje_agaci.txt  (20.7 KB)
+├── 📄 proje_agaci.txt  (20.5 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (40.2 KB)
+├── 📄 README_WEB.md  (40.3 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (337.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
 ├── 📄 YAYIN_DEGERLENDIRME.md  (29.4 KB)
-└── 📄 YAYIN_OPERASYON.md  (17.0 KB)
+└── 📄 YAYIN_OPERASYON.md  (17.2 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
    Toplam Dosya  : 327
    Python Dosya  : 232
-   Toplam Python Satırı : 63,700
+   Toplam Python Satırı : 63,749
 ======================================================================

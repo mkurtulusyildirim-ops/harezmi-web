@@ -138,6 +138,10 @@ Uygulama her açılışta günde en fazla bir otomatik yedek alır (`web_project
   python -m backend.app.backup --verify >> /var/log/harezmi-backup.log 2>&1
 ```
 
+`--verify` çıkış kodu `0` değilse alarm üretin: şifreli yedek parolasız
+açılamıyorsa, checksum uyuşmuyorsa veya SQLite bütünlüğü bozuksa araç
+`status=error` ile `1` döner. Argümansız kullanım son yedekleri topluca denetler.
+
 Offsite kopya: `compose.pilot.yml` yalnızca `mek_data` volume'ünü tanımlar. Ayrı
 bir disk/NAS hedefi için servise bind mount ekleyin ve `.env.production` içinde
 yolu verin:
@@ -330,7 +334,7 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
 python -m backend.app.drill                # fail-closed erişim tatbikatı
-cd tests/web && python -m unittest          # 233 test
+cd tests/web && python -m unittest          # 235 test
 cd .. && npx playwright test --config tests/e2e/playwright.config.js
 ```
 
