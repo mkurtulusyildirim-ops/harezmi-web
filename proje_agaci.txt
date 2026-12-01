@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 15:21:46
+📅 Tarih: 2026-12-01 15:27:39
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -268,8 +268,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (3.9 MB)
-│   │   └── 📄 app.log  (18.8 KB)
+│   │   ├── 📄 access.log  (4.2 MB)
+│   │   └── 📄 app.log  (21.1 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -364,12 +364,12 @@
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (36.2 KB)
+├── 📄 README_WEB.md  (36.5 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
 ├── 📄 YAYIN_DEGERLENDIRME.md  (29.4 KB)
-└── 📄 YAYIN_OPERASYON.md  (14.1 KB)
+└── 📄 YAYIN_OPERASYON.md  (14.3 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45

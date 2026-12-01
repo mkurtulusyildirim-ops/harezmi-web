@@ -267,7 +267,9 @@ sağlayıcı panelinde aynı yapın, `preflight` çıktısında `payment_secret`
 
 ## 11. Sürekli entegrasyon
 
-`.github/workflows/ci.yml` üç iş çalıştırır: Python testleri (`unittest`),
+`.github/workflows/ci.yml` dört iş çalıştırır: Python testleri (`unittest`),
+**yayın ön denetimi** (fixture üretim ortamıyla `preflight --strict`, ayrıca boş
+gateway sırrının ve takılı olmayan offsite dizinin hata verdiğini doğrular),
 tasarım/DOM denetimi ve Playwright tarayıcı testleri. Uzak depo tanımlanınca:
 
 ```bash

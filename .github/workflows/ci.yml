@@ -46,6 +46,58 @@ jobs:
       - name: Yük duman testi
         run: python tests/load/smoke_load.py
 
+  release-gate:
+    name: Yayın ön denetimi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      HAREZMI_MODE: production
+      HAREZMI_GATEWAY_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      MEK_ADMIN_USERS: ci-admin
+      MEK_PILOT_USERS: ci-user
+      HAREZMI_ACCESS_MODE: open
+      HAREZMI_PAYMENT_SECRET: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+      HAREZMI_PRIVACY_CONTACT: kvkk@example.com
+      HAREZMI_PRIVACY_CONTROLLER: CI fixture
+      HAREZMI_PRIVACY_VERSION: "2099-01-01"
+      HAREZMI_BACKUP_KEEP_DAYS: "30"
+      HAREZMI_LOG_LEVEL: INFO
+      HAREZMI_RATE_LIMIT: "1"
+      HAREZMI_VOICE_CONSENT_REQUIRED: "1"
+      HAREZMI_ODA_CONVERTER: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-test-web.txt
+      - name: Bağımlılıklar
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test-web.txt
+      - name: Geçerli üretim yapılandırması kapıyı geçmeli
+        run: |
+          # Yedek yolları çalışma anında verilir; job env'inde runner bağlamına gerek yok.
+          export HAREZMI_BACKUP_DIR="$RUNNER_TEMP/backups"
+          export HAREZMI_BACKUP_OFFSITE_DIR="$RUNNER_TEMP/offsite"
+          mkdir -p "$HAREZMI_BACKUP_OFFSITE_DIR"
+          python -c "from backend.app import storage; storage.init()"
+          python -m backend.app.preflight --strict --json > preflight.json
+          python -c "import json;d=json.load(open('preflight.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['status']=='ok',d;assert {'mode','gateway_secret','admin_users','pilot_users','backup_dir','backup_offsite','database'}<=ids,d"
+      - name: Eksik sır ve takılı olmayan yedek diski hata vermeli
+        run: |
+          export HAREZMI_BACKUP_DIR="$RUNNER_TEMP/backups"
+          if HAREZMI_GATEWAY_SECRET= python -m backend.app.preflight > /dev/null; then
+            echo 'Boş gateway sırrı hata vermedi'; exit 1
+          fi
+          if HAREZMI_BACKUP_OFFSITE_DIR="$RUNNER_TEMP/takili-degil/yedek" python -m backend.app.preflight > /dev/null; then
+            echo 'Takılı olmayan offsite dizini hata vermedi'; exit 1
+          fi
+          test ! -e "$RUNNER_TEMP/takili-degil" || { echo 'Preflight bağlama noktasını oluşturmamalı'; exit 1; }
+
   design:
     name: Tasarım DOM
     runs-on: ubuntu-24.04

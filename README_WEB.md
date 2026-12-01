@@ -73,6 +73,10 @@
   kapısı, DNS/TLS/gateway tatbikatı, cron yedekleme + offsite bağlama, aylık
   geri yükleme tatbikatı kaydı, ödeme webhook sözleşmesi, KVKK işletimi, izleme
   alarmları, geri alma ve işaretlenebilir yayın kontrol listesi.
+- **CI kapısı:** `.github/workflows/ci.yml` dördüncü iş olarak `preflight
+  --strict` çalıştırır (fixture üretim ortamı); boş gateway sırrının ve takılı
+  olmayan offsite dizinin hata verdiğini, preflight'ın bağlama noktasını
+  oluşturmadığını da doğrular.
 - **Doğrulama:** `unittest` **210/210 OK**; `preflight` yerel ortamda beklenen
   hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
 
