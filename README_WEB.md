@@ -3,6 +3,39 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 1 Aralık 2026 — kaynaklı metraj ve doğrulanmış havuz dozu
+
+- **Metraj (DXF/IFC):** `POST /api/web/takeoff/dxf` ve
+  `POST /api/web/takeoff/ifc` kaynak dosyadan miktar özeti çıkarır
+  (`/sekme16` paneli, CSV dışa aktarma ve rapor). DXF birimi `$INSUNITS`'ten
+  okunur; tanımsızsa birim uydurulmaz, kullanıcı açıkça seçer. LINE/ARC/CIRCLE/
+  LWPOLYLINE ve dönüştürülebilen iç içe INSERT ölçülür; ölçülemeyen nesneler
+  (`BLOCK_TRANSFORM`, `BULGED_AREA`, diğer türler) sessizce atlanmaz —
+  `uyarilar`/`eksik_nesneler` altında raporlanır ve `tam_geometri=false` olur.
+  IFC'te yalnızca açıkça seçilen ve SI birimine dönüştürülmüş miktarlar alınır;
+  aynı elemanda net/brüt gibi iki aynı boyut toplanamaz. Sonuç taslaktır
+  (`consume_quota=False`); rapor hakkı yalnızca mevcut rapor ucundan tüketilir ve
+  çıktı "gerçek imalat, fiyat veya uygunluk onayı değildir" kapsam notunu taşır.
+- **Doğrulanmış havuz dozu:** `havuz-dogrulanmis-doz` modülü ürün adı, analiz ve
+  etiket referansı ile `doz_dogrulandi` onayı olmadan pozitif doz kabul etmez;
+  pH farkından asit dozu türetmez. Kütle → ürün → hacim → pompa/stok zinciri
+  adım adım döner. Cihaz modu (`calisma_modu='cihaz'`) bağlantı bekleyen yer
+  tutucudur: sensör okumaz, komut göndermez (`etkin=false`,
+  `gonderilen_komut=0`).
+- **Kalıcı güvenlik kilidi:** eski pH reçetesi motoru
+  (`havuz_motoru-havuz_kimyasal_hesapla`) artık moddan ve pilot listesinden
+  bağımsız olarak herkese 403 `engineering_validation_pending` döner; havuz proje
+  akışında `kimyasal` aşaması seçilirse aynı kilit uygulanır.
+- **Proje aşamaları:** havuz/yangın proje uçları boş projeyi 422 ile reddeder ve
+  içe aktarılan eski `*_sonuc` alanları temizlenir; devre dışı bırakılan aşamanın
+  eski sonucu döndürülmez.
+- **Birim/URI düzeltmeleri:** AHU ısı geri kazanım kapasitesinde ikinci kez
+  uygulanan `/3600` kaldırıldı (kcal/h → W dönüşümü `KCALH_TO_W` içindedir);
+  yedek doğrulama ve geri yükleme SQLite URI'si `Path.as_uri()` ile kuruldu, böylece
+  boşluk/`#`/`%`/Türkçe karakter içeren yedek yolları da açılıyor.
+- **Testler:** `tests/web/test_full_workflows.py` — 11 test; toplam paket
+  **210/210 OK**.
+
 ## 1 Aralık 2026 — tarayıcı E2E doğrulaması
 
 - **Playwright ilk kez yerelde çalıştırıldı:** `tests/e2e` Chromium 1.55 ile
@@ -393,7 +426,7 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 .\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
 ```
 
-Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket 168 testtir (29.11.2026 doğrulaması: 168/168 OK).
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket **210 testtir** (1.12.2026 doğrulaması: 210/210 OK).
 
 Görsel editör durum testleri (Node.js):
 

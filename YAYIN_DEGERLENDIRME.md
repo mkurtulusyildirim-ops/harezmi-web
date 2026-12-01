@@ -70,8 +70,10 @@ Masaüstü paritesi kısmi (B−): 4 hesap/iş akışı web'de yok, görsel kiml
 Eşleşen (web'de var): U hesabı/yoğuşma, ısı kaybı/kazancı, havalandırma (sığınak/otopark/basınçlandırma/
 duman/psikrometri), klima santrali + AHU hücre, ısıtma (kazan, radyatör, genleşme, ısı pompası, boru,
 doğalgaz, akümülasyon, boyler, eşanjör, denge, baca, yerden ısıtma, sirkülasyon pompası, borulama, serpantin),
-soğutma (chiller, kule, soğuk hava deposu, hidronik dengeleme, BMS, VRF alt motorları), havuz (13 hesap),
-sıhhi (8+2), yangın (11+1), buhar (5), hakediş, raporlama, PDF/DXF denetimi, enerji, AI asistanı.
+soğutma (chiller, kule, soğuk hava deposu, hidronik dengeleme, BMS, VRF alt motorları), havuz (13 hesap +
+doğrulanmış ürün dozu; pH reçetesi motoru kalıcı güvenlik kilidinde),
+sıhhi (8+2), yangın (11+1), buhar (5), hakediş, **DXF/IFC kaynaklı metraj özeti**, raporlama,
+PDF/DXF denetimi, enerji, AI asistanı.
 
 Web'de olmayan / farklı olan:
 
@@ -421,6 +423,21 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   bozuk/eksik veritabanı ayrımı, varsayılan KVKK adresi, CLI çıkış kodları +
   `--json`, `--strict`). Toplam paket **210/210 OK**;
   `compileall`, Playwright 2/2 ve tasarım DOM 12/12 değişmedi.
+- **Kaynaklı metraj (DXF/IFC):** `POST /api/web/takeoff/dxf|ifc` miktar özetini
+  taslak olarak kaydeder (`consume_quota=False`); birim okunamazsa tahmin
+  edilmez, ölçülemeyen geometri `uyarilar`/`eksik_nesneler` ile raporlanır
+  (`tam_geometri=false`). IFC'te yalnızca seçilmiş, SI birimli miktarlar alınır.
+  Bu çıktı imalat/fiyat/uygunluk onayı değildir; kapsam notu yanıtta taşınır.
+- **Doğrulanmış havuz dozu:** `havuz-dogrulanmis-doz` ürün/analiz/etiket
+  referansı ve `doz_dogrulandi` olmadan pozitif doz kabul etmez, pH farkından asit
+  dozu türetmez; cihaz modu sensör okumaz ve komut göndermez. Eski pH reçetesi
+  motoru (`havuz_motoru-havuz_kimyasal_hesapla`) moddan bağımsız **kalıcı** 403
+  `engineering_validation_pending` döndürür; proje akışındaki `kimyasal` aşaması
+  da aynı kilide tabidir.
+- **Testler (iş akışı):** `tests/web/test_full_workflows.py` — 11 test (proje
+  aşamaları ve boş proje reddi, kimyasal kilit, AHU/VRF aşamaları, IGK birimi,
+  doğrulanmış doz kütle/yoğunluk zinciri, DXF uzunluk/alan/blok/birim, IFC açık
+  birim ve yinelenen boyut, taslak + rapor, boşluk/Unicode yedek yolu).
 - **Kalan dış iş:** `origin` uzak deposu (CI ilk koşusu), DNS/TLS/gateway
   dağıtımı, offsite yedek deposu, ödeme sağlayıcı adaptörü ve `kvkk@` kutusu —
   hepsi `YAYIN_OPERASYON.md` §0 ve §13'te listelidir.

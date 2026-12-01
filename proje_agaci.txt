@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 15:14:00
+📅 Tarih: 2026-12-01 15:21:46
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -268,8 +268,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (3.6 MB)
-│   │   └── 📄 app.log  (17.5 KB)
+│   │   ├── 📄 access.log  (3.9 MB)
+│   │   └── 📄 app.log  (18.8 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -357,18 +357,18 @@
 ├── 🐍 agac_olustur.py  (4.1 KB)
 ├── ⚙️ compose.pilot.yml  (917.0 B)
 ├── 📄 Dockerfile  (1.2 KB)
-├── 📄 LICENSE  (3.4 KB)
+├── 📄 LICENSE  (3.5 KB)
 ├── ⚙️ package.json  (36.0 B)
 ├── 📄 proje_agaci.txt  (20.3 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (33.8 KB)
+├── 📄 README_WEB.md  (36.2 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
 ├── 📄 requirements-web.txt  (315.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
-├── 📄 YAYIN_DEGERLENDIRME.md  (28.1 KB)
+├── 📄 YAYIN_DEGERLENDIRME.md  (29.4 KB)
 └── 📄 YAYIN_OPERASYON.md  (14.1 KB)
 ======================================================================
 📊 ÖZET

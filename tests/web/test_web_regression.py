@@ -35,6 +35,9 @@ class Integration(unittest.TestCase):
                 schema=self.client.get('/api/web/schema/'+key)
                 self.assertEqual(schema.status_code,200)
                 res=self.client.post('/api/web/calculate/'+key,json=schema.json()['example'])
+                if key=='havuz_motoru-havuz_kimyasal_hesapla':
+                    self.assertEqual(res.status_code,403)
+                    continue
                 self.assertEqual(res.status_code,200,res.text[:500])
                 self.results[key]=res.json();self.stats['modules']+=1
 
