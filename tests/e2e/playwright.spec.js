@@ -23,9 +23,10 @@ test('pano yüklenir, modül araması ve ana gezinme çalışır', async ({ page
 
 test('PDF/DXF denetim ekranı ve erişilebilirlik bağlantısı', async ({ page }) => {
   await page.goto(baseURL + '/sekme14');
-  await expect(page.locator('input[type=file]')).toHaveAttribute('accept', '.pdf');
+  await expect(page.locator('input[type=file][accept=".pdf"]')).toHaveAttribute('accept', '.pdf');
   await page.goto(baseURL + '/sekme15');
-  await expect(page.locator('input[type=file]')).toHaveAttribute('accept', '.dxf,.dwg');
+  // Sekme 15 aynı anda DXF ve karşılaştırma PDF'i sunduğu için seçiciler accept ile daraltılır.
+  await expect(page.locator('input[type=file][accept=".dxf,.dwg"]')).toHaveAttribute('accept', '.dxf,.dwg');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
 });

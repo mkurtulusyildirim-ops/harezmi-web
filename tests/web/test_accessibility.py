@@ -23,6 +23,13 @@ class AccessibilityContract(unittest.TestCase):
         self.assertIn(".skip-link:focus", css)
         self.assertIn("outline:3px solid", css)
 
+    def test_workspace_id_is_unique(self):
+        # Skip-link hedefi <main id="workspace"> tek olmalı; iç yerleşim kabı aynı kimliği kullanamaz.
+        templates = ROOT / "templates"
+        count = sum(path.read_text(encoding="utf-8").count('id="workspace"')
+                    for path in templates.rglob("*.html"))
+        self.assertEqual(count, 1)
+
     def test_workspace_sets_aria_current(self):
         js = (ROOT / "static" / "js" / "workspace.js").read_text(encoding="utf-8")
         self.assertIn("aria-current", js)

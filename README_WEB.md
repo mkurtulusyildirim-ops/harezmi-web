@@ -3,6 +3,20 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 1 Aralık 2026 — tarayıcı E2E doğrulaması
+
+- **Playwright ilk kez yerelde çalıştırıldı:** `tests/e2e` Chromium 1.55 ile
+  **2/2 geçti** (pano, modül arama, `/sekme17` asistan panosu, PDF/DXF dosya
+  seçicileri, skip-link odağı). Sunucu `uvicorn` + `HAREZMI_MODE=local`.
+- **Gerçek hata düzeltildi:** `/sekme7` gibi sayfalarda iki `id="workspace"`
+  vardı (`<main>` ve iç yerleşim kabı); skip-link hedefi ve JS yerleşimi
+  belirsizleşiyordu. İç kap `workspace-placeholder` sınıfına çevrildi;
+  `test_accessibility.py` artık şablonlarda tek `id="workspace"` olduğunu doğrular.
+- **E2E seçicileri daraltıldı:** `/sekme15` hem DXF hem karşılaştırma PDF'i
+  sunduğu için `input[type=file][accept=".dxf,.dwg"]` kullanılır.
+- **Doğrulama:** `unittest` **184/184 OK**; Playwright **2/2**; tasarım DOM
+  **12/12**; yük dumanı 80 istek/0 hata. Uzak CI hâlâ `origin` tanımlanmasını bekler.
+
 ## 30 Kasım 2026 — marka, alan adı ve ücretsiz erişim
 
 - **Marka:** Eski çalışma adı arayüzden, raporlardan ve belgelerden tamamen kaldırıldı.
@@ -28,8 +42,9 @@
   `account_suspended`; hesap ve fiyat vitrini açık kalır). İsteğe bağlı bitiş
   tarihi, kendi hesabını/yöneticiyi koruma (422) ve `admin_audit` kaydı vardır.
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
-  **183/183 OK** (10 test `test_platform_access.py`, 5 test `test_branding.py`);
-  `compileall` temiz. Yük dumanı 80 istek/0 hata (83 rps), tasarım DOM testleri
+  **184/184 OK** (10 test `test_platform_access.py`, 5 test `test_branding.py`,
+  `test_accessibility.py` tek `id="workspace"` denetimi dahil); `compileall` temiz.
+  Playwright 2/2, yük dumanı 80 istek/0 hata (83 rps), tasarım DOM testleri
   12/12 geçti. Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
   alan adı satın alma/DNS, TLS + oturum gateway kurulumu, uzak CI ve ödeme adaptörü
   hâlâ sahibinin kararını bekliyor (alan adı `harezmi.com.tr` olarak belirlendi).
