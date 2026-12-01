@@ -63,6 +63,8 @@ jobs:
       HAREZMI_PRIVACY_CONTROLLER: CI fixture
       HAREZMI_PRIVACY_VERSION: "2099-01-01"
       HAREZMI_BACKUP_KEEP_DAYS: "30"
+      HAREZMI_BACKUP_ENCRYPTION: required
+      HAREZMI_BACKUP_PASSPHRASE: ci-drill-parola-1234567890
       HAREZMI_LOG_LEVEL: INFO
       HAREZMI_RATE_LIMIT: "1"
       HAREZMI_VOICE_CONSENT_REQUIRED: "1"
@@ -86,7 +88,7 @@ jobs:
           mkdir -p "$HAREZMI_BACKUP_OFFSITE_DIR"
           python -c "from backend.app import storage; storage.init()"
           python -m backend.app.preflight --strict --json > preflight.json
-          python -c "import json;d=json.load(open('preflight.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['status']=='ok',d;assert {'mode','gateway_secret','admin_users','pilot_users','backup_dir','backup_offsite','database'}<=ids,d"
+          python -c "import json;d=json.load(open('preflight.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['status']=='ok',d;assert {'mode','gateway_secret','admin_users','pilot_users','backup_dir','backup_offsite','backup_encryption','database'}<=ids,d"
       - name: Eksik sır ve takılı olmayan yedek diski hata vermeli
         run: |
           export HAREZMI_BACKUP_DIR="$RUNNER_TEMP/backups"
@@ -96,13 +98,16 @@ jobs:
           if HAREZMI_BACKUP_OFFSITE_DIR="$RUNNER_TEMP/takili-degil/yedek" python -m backend.app.preflight > /dev/null; then
             echo 'Takılı olmayan offsite dizini hata vermedi'; exit 1
           fi
+          if HAREZMI_BACKUP_ENCRYPTION=required HAREZMI_BACKUP_PASSPHRASE= python -m backend.app.preflight > /dev/null; then
+            echo 'Şifreleme zorunluyken parolasız yedekleme hata vermedi'; exit 1
+          fi
           test ! -e "$RUNNER_TEMP/takili-degil" || { echo 'Preflight bağlama noktasını oluşturmamalı'; exit 1; }
       - name: Üretim erişim tatbikatı fail-closed olmalı
         run: |
           # Tatbikat gerçek bir uvicorn süreci başlatır; gateway/oturum/pilot/
           # yönetici kapıları ve imza doğrulaması yerinde sınanır.
           python -m backend.app.drill --json > drill.json
-          python -c "import json;d=json.load(open('drill.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['counts']['error']==0,d;assert {'liveness','readiness','gateway_required','session_required','static_fail_closed','pilot_blocked','pilot_allowed','admin_blocked','admin_allowed','security_headers','webhook_unsigned','webhook_bad_signature','webhook_signature_verified'}<=ids,d"
+          python -c "import json;d=json.load(open('drill.json',encoding='utf-8'));ids={r['id'] for r in d['checks']};assert d['counts']['error']==0,d;assert {'liveness','readiness','backup_encryption','gateway_required','session_required','static_fail_closed','pilot_blocked','pilot_allowed','admin_blocked','admin_allowed','security_headers','webhook_unsigned','webhook_bad_signature','webhook_signature_verified'}<=ids,d"
 
   design:
     name: Tasarım DOM

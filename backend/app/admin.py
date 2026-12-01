@@ -641,8 +641,13 @@ def backups(verify: bool = False):
 
 @router.post("/backups", status_code=201)
 def create_backup():
-    result = storage.create_backup("admin")
-    audit("backup_created", {"file": result.get("file"), "bytes": result.get("bytes")})
+    """Elle yedek alır; şifreleme zorunlu ve hazır değilse 503 döner (fail-closed)."""
+    try:
+        result = storage.create_backup("admin")
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    audit("backup_created", {"file": result.get("file"), "bytes": result.get("bytes"),
+                             "encrypted": (result.get("encryption") or {}).get("status")})
     return result
 
 

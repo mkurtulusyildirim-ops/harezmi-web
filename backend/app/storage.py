@@ -1,9 +1,10 @@
 """SQLite üzerinde atomik proje ve hesap kaydı."""
 from pathlib import Path
-import sqlite3,json,uuid,datetime,os,hashlib,shutil,re
+import sqlite3,json,uuid,datetime,os,hashlib,shutil,re,tempfile
 from contextlib import contextmanager
 from fastapi import HTTPException
 from . import commercial as C
+from . import backup_crypto
 ROOT=Path(__file__).resolve().parents[2]
 DB=ROOT/'data'/'web_projects.sqlite3'
 
@@ -177,6 +178,81 @@ def _checksum_path(target):
     return target.with_suffix(target.suffix+'.sha256')
 
 
+def _backup_files(directory):
+    """Yedek dizinindeki düz metin ve şifreli yedekleri (sidecar'lar hariç) döndürür."""
+    try:candidates=list(directory.glob('web_projects-*'))
+    except OSError:return []
+    files=[path for path in candidates if path.is_file() and
+           (path.name.endswith('.sqlite3') or path.name.endswith('.sqlite3.enc'))]
+    return sorted(files,key=lambda path:path.stat().st_mtime,reverse=True)
+
+
+def _stored_backup(target):
+    """Şifreleme uygulandıysa diskte kalan ``.enc`` dosyasını verir."""
+    sealed=target.with_suffix(target.suffix+'.enc')
+    return sealed if sealed.is_file() else target
+
+
+def _seal_backup(target):
+    """Politika gerektiriyorsa yedeği yerinde şifreler ve düz metni siler.
+
+    ``required`` politikasında şifreleme yapılamıyorsa düz metin yedek bırakmak
+    yerine yedek tamamen kaldırılır ve hata yükseltilir (fail-closed).
+    """
+    state=backup_crypto.status()
+    if not state['active']:
+        if state['policy'] in ('preferred','required','invalid'):
+            reason=state['reason'] or 'şifreleme hazır değil'
+            if state['policy']!='preferred':
+                for path in (target,_checksum_path(target)):
+                    try:path.unlink()
+                    except OSError:pass
+                raise RuntimeError(f'Yedek şifreleme zorunlu ancak hazır değil: {reason}')
+            return {'status':'skipped','policy':state['policy'],'reason':reason}
+        return {'status':'off','policy':state['policy'],'reason':None}
+    sealed=target.with_suffix(target.suffix+'.enc')
+    result=backup_crypto.encrypt_file(target,sealed,backup_crypto.passphrase())
+    result['sha256']=_write_checksum(sealed)
+    result['status']='encrypted'
+    result['policy']=state['policy']
+    for path in (target,_checksum_path(target)):
+        try:path.unlink()
+        except OSError:pass
+    return result
+
+
+def _inspect_sqlite(path):
+    """Salt okunur bağlantıyla bütünlük, tablo kümesi ve proje sayısını okur."""
+    conn=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True)
+    try:
+        integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
+        tables={row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        projects=conn.execute('SELECT count(*) FROM projects').fetchone()[0] if 'projects' in tables else None
+    finally:conn.close()
+    return integrity,tables,projects
+
+
+def _plaintext_copy(file):
+    """Şifreli yedeği geçici düz metne çözer; düz metin yedekteyse aynı yolu verir.
+
+    Dönen ikinci değer, çağıranın silmesi gereken geçici dosyadır (yoksa ``None``).
+    """
+    if not backup_crypto.is_encrypted(file):return Path(file),None
+    secret=backup_crypto.passphrase()
+    if not backup_crypto.available() or len(secret)<backup_crypto.MIN_PASSPHRASE:
+        raise backup_crypto.BackupCryptoError(
+            'Şifreli yedek açılamadı: HAREZMI_BACKUP_PASSPHRASE tanımlı değil veya cryptography kurulu değil.')
+    handle=tempfile.NamedTemporaryFile(delete=False,suffix='.sqlite3')
+    handle.close()
+    temporary=Path(handle.name)
+    try:backup_crypto.decrypt_file(file,temporary,secret)
+    except Exception:
+        try:temporary.unlink()
+        except OSError:pass
+        raise
+    return temporary,temporary
+
+
 def _write_checksum(target):
     digest=hashlib.sha256(target.read_bytes()).hexdigest()
     _checksum_path(target).write_text(f'{digest}  {target.name}\n',encoding='utf-8')
@@ -235,9 +311,7 @@ def _prune_backups(directory=None):
     directory=directory or _backup_dir()
     cutoff=datetime.date.today()-datetime.timedelta(days=_keep_days())
     removed=[]
-    try:files=list(directory.glob('web_projects-*.sqlite3'))
-    except OSError:return removed
-    for file in files:
+    for file in _backup_files(directory):
         match=re.search(r'(\d{4}-\d{2}-\d{2})',file.name)
         if not match:continue
         try:stamp=datetime.date.fromisoformat(match.group(1))
@@ -256,58 +330,71 @@ def _daily_backup(conn):
         if DB.resolve()!=default_db:return
         backup_dir=_backup_dir();backup_dir.mkdir(parents=True,exist_ok=True)
         target=backup_dir/f'web_projects-{datetime.date.today().isoformat()}.sqlite3'
-        if not target.exists():_write_backup(conn,target)
-        offsite=_copy_offsite(target)
+        sealed=target.with_suffix(target.suffix+'.enc')
+        if not target.exists() and not sealed.exists():_write_backup(conn,target)
+        # Politika açıldığında gün içinde kalan düz metin yedek de şifrelenir.
+        if target.exists() and not sealed.exists():_seal_backup(target)
+        offsite=_copy_offsite(_stored_backup(target))
         _prune_backups(backup_dir)
         if offsite.get('ok'):_prune_backups(_offsite_dir())
-    except (OSError,sqlite3.Error):
+    except (OSError,sqlite3.Error,RuntimeError):
         pass
 
 
 def create_backup(prefix='manual'):
-    """Tutarlı bir SQLite yedeği oluşturur, checksum yazar ve offsite kopyalar."""
+    """Tutarlı bir SQLite yedeği oluşturur, şifreler, checksum yazar ve offsite kopyalar."""
     safe=re.sub(r'[^a-zA-Z0-9_-]+','-',(prefix or 'manual'))[:40] or 'manual'
     directory=_backup_dir();directory.mkdir(parents=True,exist_ok=True)
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H%M%S')
     target=directory/f'web_projects-{safe}-{stamp}.sqlite3'
-    if target.exists():target=directory/f'web_projects-{safe}-{stamp}-{uuid.uuid4().hex[:6]}.sqlite3'
+    if target.exists() or target.with_suffix(target.suffix+'.enc').exists():
+        target=directory/f'web_projects-{safe}-{stamp}-{uuid.uuid4().hex[:6]}.sqlite3'
     with connect() as source:
-        digest=_write_backup(source,target)
-    offsite=_copy_offsite(target)
+        _write_backup(source,target)
+    sealed=_seal_backup(target)
+    stored=_stored_backup(target)
+    digest=sealed.get('sha256')
+    if not digest:
+        try:digest=_checksum_path(stored).read_text(encoding='utf-8').split()[0]
+        except (OSError,IndexError,UnicodeError):digest=None
+    offsite=_copy_offsite(stored)
     removed=_prune_backups(directory)
     removed_offsite=_prune_backups(_offsite_dir()) if offsite.get('ok') else []
-    return {'status':'ok','file':target.name,'path':str(target),'bytes':target.stat().st_size,
-            'sha256':digest,'offsite':offsite,'removed_old':removed,
+    return {'status':'ok','file':stored.name,'path':str(stored),'bytes':stored.stat().st_size,
+            'sha256':digest,'encryption':sealed,'offsite':offsite,'removed_old':removed,
             'removed_old_offsite':removed_offsite,'keep_days':_keep_days()}
 
 def verify_backup(path):
-    """Yedekte SQLite bütünlük kontrolü, tablo ve checksum doğrulaması yapar."""
+    """Yedekte checksum, (gerekiyorsa) çözme ve SQLite bütünlük doğrulaması yapar."""
     file=Path(path)
     if not file.is_file():return {'status':'error','file':str(file),'error':'Yedek dosyası bulunamadı.'}
+    encrypted=backup_crypto.is_encrypted(file)
     expected=None
     sidecar=_checksum_path(file)
     if sidecar.is_file():
         try:expected=sidecar.read_text(encoding='utf-8').split()[0]
         except (OSError,IndexError,UnicodeError):expected=None
     actual=hashlib.sha256(file.read_bytes()).hexdigest()
+    checksum_match=(expected==actual) if expected else None
+    plaintext=None
     try:
-        conn=sqlite3.connect(file.resolve().as_uri()+'?mode=ro',uri=True)
-        try:
-            integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
-            tables={row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            projects=conn.execute('SELECT count(*) FROM projects').fetchone()[0] if 'projects' in tables else None
-        finally:conn.close()
-    except sqlite3.Error as exc:
-        return {'status':'error','file':str(file),'error':str(exc)[:300],
-                'checksum_match':(expected==actual) if expected else None}
-    ok=integrity=='ok' and 'projects' in tables and (expected is None or expected==actual)
+        source,plaintext=_plaintext_copy(file)
+        integrity,tables,projects=_inspect_sqlite(source)
+    except (sqlite3.Error,backup_crypto.BackupCryptoError) as exc:
+        return {'status':'error','file':str(file),'encrypted':encrypted,
+                'checksum_match':checksum_match,'error':str(exc)[:300]}
+    finally:
+        if plaintext is not None:
+            try:plaintext.unlink()
+            except OSError:pass
+    ok=integrity=='ok' and 'projects' in tables and checksum_match in (None,True)
     return {'status':'ok' if ok else 'error','file':str(file),'bytes':file.stat().st_size,
-            'sha256':actual,'checksum_match':(expected==actual) if expected else None,
+            'encrypted':encrypted,'sha256':actual,'checksum_match':checksum_match,
             'integrity':integrity,'projects':projects,'tables':len(tables)}
 
 
 def verify_backups(limit=10):
-    files=sorted(_backup_dir().glob('web_projects-*.sqlite3'),key=lambda p:p.stat().st_mtime,reverse=True)[:max(1,limit)]
+    files=_backup_files(_backup_dir())[:max(1,limit)]
     rows=[verify_backup(file) for file in files]
     return {'status':'ok' if rows and all(row['status']=='ok' for row in rows) else 'warning',
             'count':len(rows),'backups':rows}
@@ -319,47 +406,60 @@ def restore_backup(path):
     Uygulama durdurulmuşken çalıştırılmalıdır. Yine de mevcut veritabanı önce
     ``web_projects-pre-restore-*`` adıyla yedeklenir; böylece yanlış yedek
     seçilirse geri dönüş vardır. Checksum/bütünlük doğrulamasını geçemeyen
-    dosya canlı veriye dokunmadan reddedilir.
+    dosya canlı veriye dokunmadan reddedilir. Şifreli yedek önce geçici bir
+    dosyaya çözülür ve iş bitince silinir.
     """
     report=verify_backup(path)
     if report.get('status')!='ok':
         raise ValueError(f"Yedek doğrulanamadı: {report.get('error') or report.get('integrity') or 'checksum uyuşmuyor'}")
     source=Path(path);target=Path(DB)
+    try:plaintext,cleanup=_plaintext_copy(source)
+    except backup_crypto.BackupCryptoError as exc:
+        raise ValueError(str(exc)) from exc
     target.parent.mkdir(parents=True,exist_ok=True)
     safety=None
-    if target.exists():
-        directory=_backup_dir();directory.mkdir(parents=True,exist_ok=True)
-        stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H%M%S')
-        safety=directory/f'web_projects-pre-restore-{stamp}.sqlite3'
-        if safety.exists():safety=directory/f'web_projects-pre-restore-{stamp}-{uuid.uuid4().hex[:6]}.sqlite3'
-        with connect() as conn:
-            # WAL'daki işlenmiş yazımlar güvenlik kopyasına dahil olsun.
-            try:conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
-            except sqlite3.Error:pass
-            _write_backup(conn,safety)
-    temporary=target.with_suffix(target.suffix+f'.{uuid.uuid4().hex[:8]}.restore.tmp')
     try:
-        try:shutil.copy2(source,temporary)
-        except OSError as exc:
-            raise RuntimeError(f'Yedek kopyalanamadı: {exc}') from exc
-        copied=sqlite3.connect(temporary.resolve().as_uri()+'?mode=ro',uri=True)
+        if target.exists():
+            directory=_backup_dir();directory.mkdir(parents=True,exist_ok=True)
+            stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H%M%S')
+            safety=directory/f'web_projects-pre-restore-{stamp}.sqlite3'
+            if safety.exists() or safety.with_suffix(safety.suffix+'.enc').exists():
+                safety=directory/f'web_projects-pre-restore-{stamp}-{uuid.uuid4().hex[:6]}.sqlite3'
+            with connect() as conn:
+                # WAL'daki işlenmiş yazımlar güvenlik kopyasına dahil olsun.
+                try:conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+                except sqlite3.Error:pass
+                _write_backup(conn,safety)
+            _seal_backup(safety)
+            safety=_stored_backup(safety)
+        temporary=target.with_suffix(target.suffix+f'.{uuid.uuid4().hex[:8]}.restore.tmp')
         try:
-            if copied.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
-                raise ValueError('Geri yükleme kopyası bütünlük kontrolünü geçemedi.')
-        finally:copied.close()
-        try:os.replace(temporary,target)
-        except OSError as exc:
-            raise RuntimeError('Veritabanı dosyası kilitli; uygulamayı durdurup tekrar deneyin.') from exc
+            try:shutil.copy2(plaintext,temporary)
+            except OSError as exc:
+                raise RuntimeError(f'Yedek kopyalanamadı: {exc}') from exc
+            copied=sqlite3.connect(temporary.resolve().as_uri()+'?mode=ro',uri=True)
+            try:
+                if copied.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                    raise ValueError('Geri yükleme kopyası bütünlük kontrolünü geçemedi.')
+            finally:copied.close()
+            try:os.replace(temporary,target)
+            except OSError as exc:
+                raise RuntimeError('Veritabanı dosyası kilitli; uygulamayı durdurup tekrar deneyin.') from exc
+        finally:
+            try:temporary.unlink()
+            except OSError:pass
+        # Eski dosyaya ait WAL/SHM artıkları yeni veritabanına uygulanmamalı.
+        for suffix in ('-wal','-shm'):
+            try:Path(str(target)+suffix).unlink()
+            except OSError:pass
+        with connect() as conn:
+            integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
+            projects=conn.execute('SELECT count(*) FROM projects').fetchone()[0]
     finally:
-        try:temporary.unlink()
-        except OSError:pass
-    # Eski dosyaya ait WAL/SHM artıkları yeni veritabanına uygulanmamalı.
-    for suffix in ('-wal','-shm'):
-        try:Path(str(target)+suffix).unlink()
-        except OSError:pass
-    with connect() as conn:
-        integrity=conn.execute('PRAGMA integrity_check').fetchone()[0]
-        projects=conn.execute('SELECT count(*) FROM projects').fetchone()[0]
+        # Çözülen geçici düz metin, başarı ya da hata fark etmeksizin silinir.
+        if cleanup is not None:
+            try:cleanup.unlink()
+            except OSError:pass
     return {'status':'ok' if integrity=='ok' else 'error','restored':str(target),
             'source':str(source),'bytes':target.stat().st_size,'projects':projects,
             'integrity':integrity,'safety_backup':str(safety) if safety else None}
@@ -369,8 +469,7 @@ def restore_backup(path):
 def backup_status(limit=20):
     directory=_backup_dir();offsite=_offsite_dir()
     same_dir=bool(offsite and offsite.resolve()==directory.resolve())
-    try:files=sorted(directory.glob('web_projects-*.sqlite3'),key=lambda p:p.stat().st_mtime,reverse=True)
-    except OSError:files=[]
+    files=_backup_files(directory)
     rows=[]
     for file in files[:max(1,limit)]:
         sidecar=_checksum_path(file)
@@ -392,12 +491,13 @@ def backup_status(limit=20):
             except (OSError,IndexError,UnicodeError):pass
         offsite_ready=bool(not same_dir and recorded and offsite_digest==recorded and offsite_size>0)
         rows.append({'file':file.name,'bytes':size,'valid':bool(recorded and size>0),
+                     'encrypted':backup_crypto.is_encrypted(file),
                      'created':datetime.datetime.fromtimestamp(file.stat().st_mtime,datetime.timezone.utc).isoformat(),
                      'sha256':recorded,'offsite':offsite_ready})
     return {'status':'ok' if rows else 'warning','dir':str(directory),
             'offsite_dir':str(offsite) if offsite else None,
             'offsite_error':('Offsite dizini yerel yedek diziniyle aynı olamaz.' if same_dir else None),
-            'keep_days':_keep_days(),
+            'keep_days':_keep_days(),'encryption':backup_crypto.status(),
             'count':len(files),'latest':rows[0] if rows else None,'backups':rows,
             'message':None if rows else 'Henüz yedek dosyası yok.'}
 
@@ -519,8 +619,9 @@ def stats():
 
 
 def backup_health():
-    """Hazırlık (readiness) için son yedeğin yaşını ve offsite durumunu özetler."""
+    """Hazırlık (readiness) için son yedeğin yaşını, offsite ve şifreleme durumunu özetler."""
     info=backup_status(limit=1)
+    encryption=info.get('encryption') or backup_crypto.status()
     latest=info.get('latest')
     age_hours=None
     if latest:
@@ -534,7 +635,12 @@ def backup_health():
     # Offsite hedefi tanımlıysa son yedeğin orada da bulunması zorunludur.
     # Aksi halde takılı olmayan disk sessizce "sağlıklı" görünür.
     offsite_ok=(not offsite_configured) or bool(latest and latest['offsite'])
-    return {'status':'warning' if (info['status']!='ok' or stale or not valid or not offsite_ok) else 'ok',
-            'latest':latest,'age_hours':age_hours,'stale':stale,'valid':valid,
-            'offsite_configured':offsite_configured,'offsite_ok':offsite_ok}
+    # Zorunlu şifreleme yapılandırılamamışsa bu bir hatadır: düz metin yedek
+    # üretilmediği için "son yedek yok" durumu da kaçınılmazdır.
+    misconfigured=encryption.get('policy') in ('required','invalid') and not encryption.get('active')
+    if misconfigured:status='error'
+    elif info['status']!='ok' or stale or not valid or not offsite_ok:status='warning'
+    else:status='ok'
+    return {'status':status,'encryption':encryption,'latest':latest,'age_hours':age_hours,
+            'stale':stale,'valid':valid,'offsite_configured':offsite_configured,'offsite_ok':offsite_ok}
 

@@ -160,6 +160,41 @@ rclone kullanıyorsanız hedefi yerel bir dizine bağlayıp (`rclone mount`) yol
 `HAREZMI_BACKUP_OFFSITE_DIR` yerel yedek diziniyle **aynı olamaz**; preflight bunu
 hata olarak raporlar.
 
+### 5.1 Yedek şifreleme (önerilen: `required`)
+
+Yedekler müşteri IFC/glTF modellerini (`bim_models.original`), ses profillerini ve
+serbest metni taşır. Offsite hedefi bağlamadan önce şifrelemeyi açın:
+
+```dotenv
+HAREZMI_BACKUP_ENCRYPTION=required
+HAREZMI_BACKUP_PASSPHRASE=<en az 16 karakter, rastgele>
+```
+
+- Parolayı `.env.production` dışında bir parola yöneticisinde de saklayın; kaybı
+  yedeklerin açılamaması demektir, geri alma yolu yoktur.
+- `required` iken parola veya `cryptography` eksikse yedek **üretilmez**: preflight
+  `error` verir (`--strict` kapıyı kapatır), `/readyz` `degraded` döner, yönetici
+  elle yedek isteği `503` alır. Düz metin yedek sessizce offsite'e çıkmaz.
+- Şifreli yedek adı `web_projects-*.sqlite3.enc` olur; `.sha256` sidecar'ı şifreli
+  metni doğrular. `--verify` ve `--restore` parolayı ortamdan okur, dosyayı kendisi
+  çözer ve geçici düz metni iş bitince siler.
+- Yalnızca inceleme için düz metin kopya gerekirse:
+
+  ```bash
+  docker compose -f compose.pilot.yml exec -T mek \
+    python -m backend.app.backup --decrypt /app/data/backups/web_projects-....sqlite3.enc --out /tmp/yedek.sqlite3
+  ```
+
+  Bu dosyayı iş bitince silin; offsite'e kopyalamayın.
+- Parola değişirse eski yedekler eski parolayla açılır. Rotasyondan önce yeni
+  parolayla tam bir yedek alıp `--verify` ile doğrulayın; eski dosyalar
+  `HAREZMI_BACKUP_KEEP_DAYS` dolunca budanır.
+- `cryptography` paketi `requirements-web.txt` içindedir; konteyner imajını
+  güncellemeden şifrelemeyi açmayın.
+- Şifreleme yedeği belleğe alır (mevcut checksum adımı da öyle). Yüzlerce MB'lık
+  IFC veritabanlarında yedek anında bellek kullanımı artar; cron saatini buna
+  göre seçin ve konteyner bellek sınırını izleyin.
+
 Durum ve doğrulama:
 
 ```bash
@@ -295,7 +330,7 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
 python -m backend.app.drill                # fail-closed erişim tatbikatı
-cd tests/web && python -m unittest          # 218 test
+cd tests/web && python -m unittest          # 233 test
 cd .. && npx playwright test --config tests/e2e/playwright.config.js
 ```
 
@@ -313,6 +348,8 @@ Yayından önce sırayla işaretleyin:
   --base-url https://harezmi.com.tr` çıkış kodu `0` (tatbikat çıktısı kayıtlı).
 - [ ] `/healthz` ve `/readyz` `ok`; dış izleme alarmları kurulu.
 - [ ] Günlük yedek cron'u kurulu; `--verify` haftalık; offsite kopya doğrulandı.
+- [ ] `HAREZMI_BACKUP_ENCRYPTION=required` + `HAREZMI_BACKUP_PASSPHRASE` (≥16
+  karakter) ayarlandı; üretilen yedek `*.sqlite3.enc` ve `--verify` temiz (§5.1).
 - [ ] Aylık geri yükleme tatbikatı takvime eklendi ve bir kez çalıştırıldı.
 - [ ] `/admin` yalnızca `MEK_ADMIN_USERS` kimlikleriyle açılıyor; yönetici
   olmayan kullanıcı `403` alıyor.

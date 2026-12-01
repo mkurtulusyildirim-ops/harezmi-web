@@ -125,6 +125,26 @@ def _check_readiness(results, base_url):
                f'Yedek sağlığı: {backups.get("status") or "bilinmiyor"}',
                'Ayrıntı için --json çıktısındaki /readyz yanıtına ve HAREZMI_BACKUP_* değişkenlerine bakın.',
                warning=True)
+    if healthy:
+        _check_backup_encryption(results, backups.get('encryption') or {})
+
+
+def _check_backup_encryption(results, state):
+    """Yedek şifreleme politikasını tatbikatta görünür kılar."""
+    if not state:
+        return
+    if state.get('policy') == 'required' and not state.get('active'):
+        _check(results, 'backup_encryption', False,
+               f"Şifreleme zorunlu ama hazır değil: {state.get('reason') or 'bilinmiyor'}",
+               'cryptography kurun ve HAREZMI_BACKUP_PASSPHRASE (en az 16 karakter) tanımlayın.')
+    elif state.get('policy') == 'off':
+        _check(results, 'backup_encryption', True,
+               'Yedek şifreleme politikası: off (yedekler düz metin).',
+               'Offsite hedef bağlanmadan önce HAREZMI_BACKUP_ENCRYPTION=required yapın; '
+               'katı preflight kapısı bu durumu uyarı olarak işaretler.')
+    else:
+        _check(results, 'backup_encryption', True,
+               f"Yedek şifreleme etkin (politika={state.get('policy')}, AES-256-GCM).")
 
 
 def _check_gateway(results, base_url, gateway, stranger):

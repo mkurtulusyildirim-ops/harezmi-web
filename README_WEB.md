@@ -3,6 +3,31 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 1 Aralık 2026 — şifreli yedekler (AES-256-GCM, fail-closed)
+
+- **Neden:** Yedekler `bim_models.original` içindeki tam IFC/glTF dosyalarını,
+  `projects.data` içindeki ses profillerini ve serbest metni taşır. Offsite
+  disk/NAS'a düz metin çıkmasın diye yedekler tek dosyalık bir zarfla şifrelenir:
+  `HZBAK1` başlığı + scrypt ile türetilmiş AES-256-GCM anahtarı; başlık AAD
+  olduğu için yanlış parola ve kurcalanmış dosya sessizce geçmez.
+- **Politika:** `HAREZMI_BACKUP_ENCRYPTION=off|preferred|required` (varsayılan
+  `off`). `required` iken parola/kütüphane yoksa düz metin yedek **bırakılmaz**:
+  yarım yedek silinir, `POST /api/web/admin/backups` **503** döner, `/readyz`
+  `degraded`, preflight `error` verir. `preferred` düz metin bırakır ama durumu
+  `skipped` olarak raporlar.
+- **Parola:** `HAREZMI_BACKUP_PASSPHRASE` (en az 16 karakter; `REPLACE`,
+  `CHANGE_ME` gibi örnek değerler reddedilir). Yedek dosyalarının yanında
+  saklanmaz; kaybı yedeklerin açılamaması demektir.
+- **Şifreleme sonrası:** diskte yalnızca `web_projects-*.sqlite3.enc` + `.sha256`
+  kalır, offsite kopya da şifreli metindir. `--verify` ve `--restore` şifreli
+  yedeği kendisi çözer (geçici düz metin iş bitince silinir);
+  `--decrypt <dosya> --out <dosya>` yalnızca inceleme/kurtarma içindir.
+- **Kapılar:** preflight `backup_encryption` kontrolü (`--strict` uyarıları hata
+  sayar), `/readyz` ve `python -m backend.app.drill` aynı durumu raporlar; CI hem
+  `required` senaryosunu hem "zorunlu ama parolasız" negatif senaryosunu çalıştırır.
+- **Testler:** `tests/web/test_backup_crypto.py` — 15 test (zarf turu, yanlış
+  parola, kurcalama, politika matrisi, düz metin sızıntısı, offsite, CLI).
+
 ## 1 Aralık 2026 — üretim erişim tatbikatı (fail-closed)
 
 - **Yeni komut:** `python -m backend.app.drill` uygulamayı üretim modunda gerçek
@@ -11,7 +36,7 @@
   **403** `pilot_access_required`, pilot kullanıcı yönetici ucunda **403**,
   yönetici **200**, statik dosyalar da **401**, imzasız/sahte imzalı ödeme
   webhook'u **401**, geçerli imza bilinmeyen planda **422** (hak vermez);
-  güvenlik başlıkları ve hız sınırı sayaçları yanıtta. 17 kontrol, ~4 saniye;
+  güvenlik başlıkları ve hız sınırı sayaçları yanıtta. 18 kontrol, ~4 saniye;
   `--json` makine tarafından okunur çıktı verir, çıkış kodu 0/1.
 - **Çalışan kurulumu denetleme:** `--base-url https://harezmi.com.tr` verildiğinde
   süreç başlatmaz ve hiçbir şey yazmaz (sırlar ortamdan okunur). Bu mod yayın
@@ -20,7 +45,7 @@
   çalıştırır ve `drill.json` içinde gerekli kontrol kimliklerini doğrular.
 - **Testler:** `tests/web/test_drill.py` — 8 test (tek sunucu örneği üzerinde kapı
   sınırları, dış modda sır eksikliği, erişilemeyen sunucu, CLI JSON/çıkış kodu);
-  toplam paket **218/218 OK**.
+  toplam paket **233/233 OK**.
 
 
 - **Metraj (DXF/IFC):** `POST /api/web/takeoff/dxf` ve
@@ -52,7 +77,7 @@
   yedek doğrulama ve geri yükleme SQLite URI'si `Path.as_uri()` ile kuruldu, böylece
   boşluk/`#`/`%`/Türkçe karakter içeren yedek yolları da açılıyor.
 - **Testler:** `tests/web/test_full_workflows.py` — 11 test; toplam paket
-  **218/218 OK**.
+  **233/233 OK**.
 
 ## 1 Aralık 2026 — tarayıcı E2E doğrulaması
 
@@ -95,7 +120,7 @@
   --strict` çalıştırır (fixture üretim ortamı); boş gateway sırrının ve takılı
   olmayan offsite dizinin hata verdiğini, preflight'ın bağlama noktasını
   oluşturmadığını da doğrular.
-- **Doğrulama:** `unittest` **218/218 OK**; `preflight` yerel ortamda beklenen
+- **Doğrulama:** `unittest` **233/233 OK**; `preflight` yerel ortamda beklenen
   hataları (gateway sırrı ve KVKK adresi boş) raporluyor; Playwright 2/2.
 
 
@@ -192,6 +217,13 @@
   `status=degraded` döner (DB yoksa 503). İçerik bütünlüğü için yönetici
   `GET /api/web/admin/backups?verify=true` kullanılır.
   Yönetici uçları: `GET/POST /api/web/admin/backups`.
+- **Yedek şifreleme:** `HAREZMI_BACKUP_ENCRYPTION=required` iken yedek dosyası
+  yazıldıktan hemen sonra AES-256-GCM ile şifrelenir (`*.sqlite3.enc`), düz metin
+  ve sidecar'ı silinir; offsite'e de şifreli metin gider. Parola
+  `HAREZMI_BACKUP_PASSPHRASE` (≥16 karakter) ortamdan okunur, dosyaya yazılmaz.
+  Parola/kütüphane eksikse yedek **oluşturulmaz** (fail-closed); `preferred`
+  politikasında düz metin kalır ve durum `skipped` olarak raporlanır. Ayrıntı ve
+  parola saklama kuralları `YAYIN_OPERASYON.md` §5.1'dedir.
 - **Yedekten geri yükleme:** `python -m backend.app.backup --verify <dosya>` ile
   checksum + SQLite bütünlüğü doğrulanır; `--restore <dosya>` canlı veritabanını
   değiştirir. Araç önce mevcut veritabanını `web_projects-pre-restore-*` olarak
@@ -275,7 +307,7 @@ verin ve `proxy_set_header X-Forwarded-Proto $scheme;` ile şema bilgisini koruy
 
 Yayın öncesi kapı: `python -m backend.app.preflight --strict` çıkış kodu `0`
 olmalı, ardından `python -m backend.app.drill` fail-closed erişim tatbikatını
-geçmelidir (17 kontrol); adım adım operasyon (ortam, DNS/TLS/gateway, cron
+geçmelidir (18 kontrol); adım adım operasyon (ortam, DNS/TLS/gateway, cron
 yedekleme, tatbikat, izleme, rollback) `YAYIN_OPERASYON.md` içindedir.
 
 `compose.pilot.yml` imajı derler, `mek` adlı root olmayan kullanıcıyla çalıştırır
@@ -451,7 +483,7 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 
 Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**218 testtir** (1.12.2026 doğrulaması: 218/218 OK).
+**233 testtir** (1.12.2026 doğrulaması: 233/233 OK).
 
 Görsel editör durum testleri (Node.js):
 

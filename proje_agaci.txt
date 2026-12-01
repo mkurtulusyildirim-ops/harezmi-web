@@ -1,5 +1,5 @@
 🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
-📅 Tarih: 2026-12-01 15:42:05
+📅 Tarih: 2026-12-01 16:18:03
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================
 ├── 📁 backend/
@@ -35,10 +35,11 @@
 │   │   │   ├── 🐍 __init__.py  (0.0 B)
 │   │   │   └── 🐍 sekme1.py  (13.8 KB)
 │   │   ├── 🐍 __init__.py  (0.0 B)
-│   │   ├── 🐍 admin.py  (26.8 KB)
+│   │   ├── 🐍 admin.py  (27.1 KB)
 │   │   ├── 🐍 ai_agent.py  (16.7 KB)
 │   │   ├── 🐍 ai_rag.py  (9.0 KB)
-│   │   ├── 🐍 backup.py  (2.4 KB)
+│   │   ├── 🐍 backup.py  (3.8 KB)
+│   │   ├── 🐍 backup_crypto.py  (7.7 KB)
 │   │   ├── 🐍 bim.py  (13.9 KB)
 │   │   ├── 🐍 bim_envelope.py  (3.8 KB)
 │   │   ├── 🐍 bim_worker.py  (3.6 KB)
@@ -46,7 +47,7 @@
 │   │   ├── 🐍 catalog_manager.py  (3.9 KB)
 │   │   ├── 🐍 commercial.py  (16.3 KB)
 │   │   ├── 🐍 desktop_import.py  (7.2 KB)
-│   │   ├── 🐍 drill.py  (17.9 KB)
+│   │   ├── 🐍 drill.py  (19.5 KB)
 │   │   ├── 🐍 ekb.py  (6.1 KB)
 │   │   ├── 🐍 hakedis_export.py  (5.7 KB)
 │   │   ├── 🐍 hakedis_io.py  (13.9 KB)
@@ -63,7 +64,7 @@
 │   │   ├── 🐍 observability.py  (7.0 KB)
 │   │   ├── 🐍 ocr.py  (4.7 KB)
 │   │   ├── 🐍 payments.py  (4.9 KB)
-│   │   ├── 🐍 preflight.py  (13.3 KB)
+│   │   ├── 🐍 preflight.py  (14.8 KB)
 │   │   ├── 🐍 project_report.py  (26.8 KB)
 │   │   ├── 🐍 project_tools.py  (15.7 KB)
 │   │   ├── 🐍 quantity_takeoff.py  (9.6 KB)
@@ -73,7 +74,7 @@
 │   │   ├── 🐍 scene3d.py  (14.0 KB)
 │   │   ├── 🐍 security.py  (2.3 KB)
 │   │   ├── 🐍 sekme1.py  (4.0 KB)
-│   │   ├── 🐍 storage.py  (27.1 KB)
+│   │   ├── 🐍 storage.py  (32.0 KB)
 │   │   ├── 🐍 upload_guard.py  (3.8 KB)
 │   │   ├── 🐍 visuals.py  (14.7 KB)
 │   │   ├── 🐍 voice_auth.py  (5.9 KB)
@@ -269,8 +270,8 @@
 │   └── 📄 requirements_masaustu.txt  (1.1 KB)
 ├── 📁 data/
 │   ├── 📁 logs/
-│   │   ├── 📄 access.log  (4.6 MB)
-│   │   └── 📄 app.log  (23.5 KB)
+│   │   ├── 📄 access.log  (5.6 MB)
+│   │   └── 📄 app.log  (30.5 KB)
 │   ├── 📁 raporlar/
 │   ├── 📁 reports/
 │   ├── 📁 uploads/
@@ -328,6 +329,7 @@
 │       ├── 🐍 test_accessibility.py  (1.6 KB)
 │       ├── 🐍 test_admin_access.py  (5.6 KB)
 │       ├── 🐍 test_advanced_features.py  (10.2 KB)
+│       ├── 🐍 test_backup_crypto.py  (8.5 KB)
 │       ├── 🐍 test_backup_restore.py  (3.8 KB)
 │       ├── 🐍 test_bim.py  (7.8 KB)
 │       ├── 🐍 test_branding.py  (3.5 KB)
@@ -343,7 +345,7 @@
 │       ├── 🐍 test_module_docs.py  (9.1 KB)
 │       ├── 🐍 test_parity_fixes.py  (11.1 KB)
 │       ├── 🐍 test_platform_access.py  (14.1 KB)
-│       ├── 🐍 test_preflight.py  (7.7 KB)
+│       ├── 🐍 test_preflight.py  (7.9 KB)
 │       ├── 🐍 test_readable_report.py  (3.3 KB)
 │       ├── 🐍 test_release_hardening.py  (16.0 KB)
 │       ├── 🐍 test_release_safety.py  (6.4 KB)
@@ -361,21 +363,21 @@
 ├── 📄 Dockerfile  (1.2 KB)
 ├── 📄 LICENSE  (3.5 KB)
 ├── ⚙️ package.json  (36.0 B)
-├── 📄 proje_agaci.txt  (20.3 KB)
+├── 📄 proje_agaci.txt  (20.7 KB)
 ├── 📄 README_BIM.md  (5.4 KB)
 ├── 📄 README_BIM_KABUK.md  (3.3 KB)
 ├── 📄 README_BIM_YUZEY.md  (4.1 KB)
 ├── 📄 README_RAPOR.md  (2.9 KB)
-├── 📄 README_WEB.md  (37.9 KB)
+├── 📄 README_WEB.md  (40.2 KB)
 ├── 📄 requirements-test-web.txt  (56.0 B)
-├── 📄 requirements-web.txt  (315.0 B)
+├── 📄 requirements-web.txt  (337.0 B)
 ├── 🐍 run_app.py  (1.6 KB)
 ├── 📄 YAYIN_DEGERLENDIRME.md  (29.4 KB)
-└── 📄 YAYIN_OPERASYON.md  (15.0 KB)
+└── 📄 YAYIN_OPERASYON.md  (17.0 KB)
 ======================================================================
 📊 ÖZET
    Toplam Klasör : 45
-   Toplam Dosya  : 325
-   Python Dosya  : 230
-   Toplam Python Satırı : 63,096
+   Toplam Dosya  : 327
+   Python Dosya  : 232
+   Toplam Python Satırı : 63,700
 ======================================================================

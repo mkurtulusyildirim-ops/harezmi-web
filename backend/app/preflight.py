@@ -19,6 +19,8 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
+from . import backup_crypto
+
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDERS = ('REPLACE', 'CHANGE_ME', 'CHANGEME', 'TODO')
 DEFAULT_PRIVACY_CONTACT = 'kvkk@harezmi.com.tr'
@@ -139,6 +141,34 @@ def _check_privacy(results, env):
                'Politika metni değiştiğinde sürümü güncelleyin (örn. 2026-11-29).')
 
 
+def _check_backup_encryption(results, env):
+    """Yedek şifreleme politikasını denetler.
+
+    ``required`` seçildiğinde parola/kütüphane eksikliği yayını durdurur;
+    şifreleme kapalıyken offsite hedefi bağlanmadan önce uyarı verilir.
+    """
+    state = backup_crypto.status(env)
+    if state['policy'] == 'invalid':
+        _check(results, 'backup_encryption', 'error',
+               f"HAREZMI_BACKUP_ENCRYPTION geçersiz: {env.get('HAREZMI_BACKUP_ENCRYPTION')!r}",
+               'Yalnızca off, preferred veya required değerlerini kullanın.')
+        return
+    if state['policy'] == 'off':
+        _check(results, 'backup_encryption', 'warning', 'Yedekler düz metin (şifreleme kapalı).',
+               'Offsite disk/NAS bağlanmadan önce HAREZMI_BACKUP_ENCRYPTION=required yapın; '
+               'yedekler müşteri IFC modelleri ve ses profilleri taşır.')
+        return
+    if not state['active']:
+        _check(results, 'backup_encryption',
+               'error' if state['policy'] == 'required' else 'warning',
+               f"Yedek şifreleme hazır değil: {state['reason']}",
+               'cryptography kütüphanesini kurun ve HAREZMI_BACKUP_PASSPHRASE (en az 16 karakter) tanımlayın.')
+        return
+    _check(results, 'backup_encryption', 'ok',
+           f"Yedek şifreleme etkin (politika={state['policy']}, AES-256-GCM).",
+           'Parolayı yedeklerden ayrı bir parola yöneticisinde saklayın; kaybı yedeklerin açılamaması demektir.')
+
+
 def _check_backups(results, env):
     local = Path((env.get('HAREZMI_BACKUP_DIR') or '').strip() or str(ROOT / 'data' / 'backups'))
     try:
@@ -147,6 +177,7 @@ def _check_backups(results, env):
     except OSError as exc:
         _check(results, 'backup_dir', 'error', f'Yerel yedek dizini yazılamıyor: {local} ({exc})',
                'Dizin izinlerini ve disk alanını denetleyin.')
+    _check_backup_encryption(results, env)
     offsite_raw = (env.get('HAREZMI_BACKUP_OFFSITE_DIR') or '').strip()
     if not offsite_raw:
         _check(results, 'backup_offsite', 'warning', 'Offsite yedek dizini tanımlı değil.',

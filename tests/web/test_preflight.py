@@ -38,6 +38,9 @@ def production_env(tmp, **overrides):
         "HAREZMI_BACKUP_DIR": str(Path(tmp) / "backups"),
         "HAREZMI_BACKUP_OFFSITE_DIR": str(Path(tmp) / "offsite"),
         "HAREZMI_BACKUP_KEEP_DAYS": "30",
+        # Pilot verisi (IFC modelleri, ses profilleri) offsite'e düz metin çıkmasın.
+        "HAREZMI_BACKUP_ENCRYPTION": "required",
+        "HAREZMI_BACKUP_PASSPHRASE": "ci-drill-parola-1234567890",
         "HAREZMI_LOG_LEVEL": "INFO",
         "HAREZMI_RATE_LIMIT": "true",
         "HAREZMI_VOICE_CONSENT_REQUIRED": "true",

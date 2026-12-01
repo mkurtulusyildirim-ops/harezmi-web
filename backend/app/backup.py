@@ -7,10 +7,16 @@
     python -m backend.app.backup --verify
     python -m backend.app.backup --verify data/backups/web_projects-....sqlite3
     python -m backend.app.backup --restore data/backups/web_projects-....sqlite3
+    python -m backend.app.backup --decrypt data/backups/web_projects-....sqlite3.enc --out /tmp/yedek.sqlite3
 
 Zamanlanmış görev/cron için ``--create`` kullanın. Offsite hedefi
 ``HAREZMI_BACKUP_OFFSITE_DIR`` ile verilir (takılı disk, NAS veya rclone
 tarafından senkronize edilen bir dizin).
+
+``HAREZMI_BACKUP_ENCRYPTION=required`` iken yedekler AES-256-GCM ile şifrelenir
+(``.sqlite3.enc``) ve parola ``HAREZMI_BACKUP_PASSPHRASE`` ile verilir.
+``--restore`` şifreli yedeği kendisi çözer; ``--decrypt`` yalnızca inceleme/
+kurtarma için düz metin kopya üretir, bu kopyayı iş bitince silin.
 
 ``--restore`` canlı veritabanını değiştirir: önce yedeğin checksum/bütünlüğünü
 doğrular, mevcut veritabanını ``web_projects-pre-restore-*`` olarak yedekler ve
@@ -21,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from . import storage
 
@@ -32,14 +39,31 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--status", action="store_true", help="Yedek durumunu göster")
     group.add_argument("--verify", nargs="?", const="", metavar="DOSYA", help="Yedek bütünlüğünü doğrula")
     group.add_argument("--restore", metavar="DOSYA", help="Doğrulanmış yedeği canlı veritabanına geri yükle")
+    group.add_argument("--decrypt", metavar="DOSYA", help="Şifreli yedeği düz metne çöz (--out ile)")
+    parser.add_argument("--out", metavar="DOSYA", help="--decrypt için hedef dosya")
     args = parser.parse_args(argv)
     storage.init()
     if args.create:
-        result = storage.create_backup("scheduled")
+        try:
+            result = storage.create_backup("scheduled")
+        except RuntimeError as exc:
+            print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False, indent=2))
+            return 1
     elif args.status:
         result = storage.backup_status()
     elif args.verify:
         result = storage.verify_backup(args.verify) if args.verify else storage.verify_backups()
+    elif args.decrypt:
+        from . import backup_crypto
+        source = Path(args.decrypt)
+        target = Path(args.out) if args.out else Path(str(source)[:-4] if str(source).endswith(".enc")
+                                                       else str(source) + ".decrypted.sqlite3")
+        try:
+            result = backup_crypto.decrypt_file(source, target, backup_crypto.passphrase())
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False, indent=2))
+            return 1
+        result["status"] = "ok"
     elif args.restore:
         try:
             result = storage.restore_backup(args.restore)
