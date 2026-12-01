@@ -22,9 +22,9 @@ Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
 4. ÜÇÜNCÜ TARAF BİLEŞENLER
    Yazılım; kendi lisansları altında dağıtılan üçüncü taraf bileşenler içerir
    (örneğin FastAPI, Uvicorn, python-docx, openpyxl, three.js). Bu bileşenlerin
-   lisans metinleri ilgili paketlerde ve `proje_agaci.txt` içindeki bağımlılık
-   listesinde yer alır. Çelişki halinde üçüncü taraf lisansı o bileşen için
-   önceliklidir.
+   lisans metinleri ilgili paketlerde, `requirements-web.txt` / `package.json`
+   bağımlılık listelerinde ve `static/js/three/LICENSE` dosyasında yer alır.
+   Çelişki halinde üçüncü taraf lisansı o bileşen için önceliklidir.
 
 5. GARANTİ REDDİ
    Yazılım "olduğu gibi" sunulur. Harezmi MEK; ticari elverişlilik, belirli bir
