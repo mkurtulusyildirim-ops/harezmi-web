@@ -338,8 +338,9 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
 python -m backend.app.drill                # fail-closed erişim tatbikatı
-cd tests/web && python -m unittest          # 236 test
-cd .. && npx playwright test --config tests/e2e/playwright.config.js
+python -m unittest discover -s tests/web -p 'test_*.py'   # 293 test
+python -m unittest tests.web.test_release_gate -v         # 14 test (uygunluk kapısı)
+npx playwright test --config tests/e2e/playwright.config.js
 ```
 
 ## 12. Yayın kontrol listesi
@@ -365,6 +366,9 @@ Yayından önce sırayla işaretleyin:
 - [ ] KVKK kutusu izleniyor; `privacy` uçları doğru sorumlu/iletişim döndürüyor.
 - [ ] Ödeme satılacaksa webhook test olayı işlendi; satılmıyorsa
   `payments_enabled=false` beklenen durum olarak kayda geçti.
+- [ ] `UYGUNLIK_KAYDI.md` kaynakla senkron (`python backend/core/uygunluk_kaydi.py`);
+  `python -m unittest tests.web.test_release_gate -v` **17/17 OK** — katalogda
+  `belirsiz` standart yok, her motorun doğrulama testi var.
 - [ ] CI yeşil (Python + DOM + Playwright).
 
 ## 13. Bilinen açık kalemler

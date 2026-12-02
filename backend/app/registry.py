@@ -4,7 +4,7 @@ from pathlib import Path
 from pydantic import BaseModel,create_model, ConfigDict, TypeAdapter
 from fastapi.encoders import jsonable_encoder
 
-TABS={0:'Proje Künyesi',1:'U Değeri / Isıl Performans',2:'Isı Kaybı',3:'Isı Kazancı',4:'Havalandırma',5:'Klima Santrali',6:'Isıtma',7:'Soğutma',8:'Havuz',9:'Sıhhi Tesisat',10:'Yangın',11:'Buhar',12:'Raporlama',13:'Enerji Simülasyonu',14:'PDF Denetimi',15:'DXF Denetimi',16:'Hakediş & Keşif',17:'Yapay Zeka Asistanı',18:'Proje Panosu',19:'BIM Model ve Hesap Bağlantısı'}
+TABS={0:'Proje Künyesi',1:'U Değeri / Isıl Performans',2:'Isı Kaybı',3:'Isı Kazancı',4:'Havalandırma',5:'Klima Santrali',6:'Isıtma',7:'Soğutma',8:'Havuz',9:'Sıhhi Tesisat',10:'Yangın',11:'Buhar',12:'Raporlama',13:'Enerji Simülasyonu',14:'PDF Denetimi',15:'DXF Denetimi',16:'Hakediş & Keşif',17:'Yapay Zeka Asistanı',18:'Proje Panosu',19:'BIM Model ve Hesap Bağlantısı',20:'Aydınlatma'}
 ITEMS={}
 ERRORS=[]
 
@@ -134,6 +134,17 @@ def load():
             motor=getattr(importlib.import_module('core.engines.'+module),clsname)()
             for method in methods:add(module+'-'+method,tab,title(module.replace('_motoru',''))+' · '+title(method),getattr(motor,method))
         except Exception as e:ERRORS.append({'module':module,'error':str(e)})
+    try:
+        from .calculations import konfor,aydinlatma,kanal_agi,dinamik_enerji
+        add('konfor-pmv_ppd',3,'PMV/PPD konfor (ISO 7730)',konfor.pmv_ppd_hesapla,
+            description='Hava sıcaklığı, nem, hava hızı, giysi ve aktiviteye göre PMV/PPD, DR ve kategori (A/B/C).')
+        add('aydinlatma-lumen',20,'Aydınlatma lümen yöntemi (EN 12464-1)',aydinlatma.lumen_yontemi,
+            description='Oda endeksi ve bakım faktörüyle armatür adedi, sağlanan aydınlık düzeyi ve güç yoğunluğu.')
+        add('hava-paralel_dal',4,'Paralel kanal dalı dengeleme (Hardy-Cross)',kanal_agi.paralel_dal_dengeleme,
+            description='Paralel dallarda Newton-Raphson akış dağılımı, damper ihtiyacı ve fan çalışma noktası.')
+        add('enerji-saatlik_5r1c',13,'Saatlik enerji simülasyonu (ISO 52016-1 5R1C)',dinamik_enerji.saatlik_enerji,
+            description='Saatlik 5R1C modeliyle yıllık ısıtma/soğutma enerjisi, tepe yükler ve aylık dağılım.')
+    except Exception as e:ERRORS.append({'module':'konfor/aydinlatma/kanal/enerji','error':str(e)})
     try:
         from .calculations.peyzaj import hesapla_denetimli
         mevcut=ITEMS['peyzaj_hidrofor_motoru-hesapla']

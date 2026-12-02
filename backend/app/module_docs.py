@@ -9,6 +9,9 @@ Belge üretimi saf veri birleştirmedir; hesap çalıştırmaz ve proje verisi o
 """
 from . import registry as R
 from .module_docs_data import AILELER, MODUL_EK, ARACLAR
+from backend.core.standart_katalogu import (
+    BELGE_TURU_UYARISI, DURUM_ETIKETLERI, MOTOR_SURUMU, durum_sayaci, standart_bilgi,
+)
 
 LISTE_ALANLARI = ('formuller', 'standartlar', 'kaynaklar', 'kullanim', 'ipuclari', 'notlar')
 METIN_ALANLARI = ('baslik', 'yontem')
@@ -196,6 +199,28 @@ def _birlestir(katmanlar):
     return belge
 
 
+def _standartlari_siniflandir(kalemler):
+    """Her standart satırına motorun gerçek uygulama durumunu ekler.
+
+    Belge metnindeki ``kapsam`` alanı korunur (sekme bağlamı), katalogdaki
+    kapsam ``kapsam_katalog`` olarak ayrıca verilir. Böylece "standart şurada
+    anılıyor" ile "standart kodda uygulanıyor" ayrımı arayüzde görünür olur.
+    """
+    sonuc = []
+    for kalem in kalemler or []:
+        if not isinstance(kalem, dict):
+            sonuc.append(kalem)
+            continue
+        bilgi = standart_bilgi(kalem.get('kod', ''))
+        yeni = dict(kalem)
+        yeni['durum'] = bilgi['durum']
+        yeni['durum_etiket'] = bilgi['durum_etiket']
+        yeni['baski'] = bilgi['baski']
+        yeni['kapsam_katalog'] = bilgi['kapsam']
+        sonuc.append(yeni)
+    return sonuc
+
+
 def belge(tab, module=None):
     """Sekme ve isteğe bağlı modül için birleşik belge döndürür.
 
@@ -220,6 +245,13 @@ def belge(tab, module=None):
     if module:
         katmanlar.append(('modul', MODUL_EK.get(module)))
     sonuc = _birlestir(katmanlar)
+    # Modül katmanı metin alanlarında aile metnini geçersiz kılar: bir modülün
+    # yöntemi sekmenin genel yönteminden farklı olabilir (örn. PMV/PPD konforu).
+    if module:
+        ek = MODUL_EK.get(module) or {}
+        for alan in METIN_ALANLARI:
+            if str(ek.get(alan, '') or '').strip():
+                sonuc[alan] = ek[alan]
     if not sonuc['baslik']:
         sonuc['baslik'] = R.TABS[tab]
     if not sonuc['yontem']:
@@ -235,6 +267,11 @@ def belge(tab, module=None):
                   for key, deger in R.ITEMS.items() if deger['tab'] == tab],
     )
     sonuc['girdiler'] = _girdiler(module)
+    sonuc['standartlar'] = _standartlari_siniflandir(sonuc['standartlar'])
+    sonuc['standart_ozeti'] = durum_sayaci(
+        [s.get('kod', '') for s in sonuc['standartlar'] if isinstance(s, dict)])
+    sonuc['motor'] = dict(surum=MOTOR_SURUMU, belge_turu=BELGE_TURU_UYARISI,
+                          durum_etiketleri=dict(DURUM_ETIKETLERI))
     sonuc['rehber'] = _rehber(sonuc)
     return sonuc
 
@@ -290,4 +327,17 @@ def dogrula():
             hatalar.append(f'Sekme {tab}: hem AILELER hem ARACLAR tanımlı')
         if tab not in AILELER and tab not in ARACLAR:
             hatalar.append(f'Sekme {tab}: belge katmanı yok')
+    # Standart iddiaları sınıflandırılmadan yayına çıkmamalı.
+    kontrol = set()
+    for katman in (AILELER, ARACLAR, MODUL_EK):
+        for icerik in katman.values():
+            for kalem in (icerik.get('standartlar') or []):
+                if isinstance(kalem, dict) and kalem.get('kod'):
+                    kontrol.add(str(kalem['kod']))
+    for kod in sorted(kontrol):
+        bilgi = standart_bilgi(kod)
+        if bilgi['durum'] == 'belirsiz':
+            hatalar.append(f'Standart kataloğunda sınıflandırılmamış kod: {kod!r}')
+        elif not str(bilgi['baski']).strip():
+            hatalar.append(f'Standart baskı yılı eksik: {kod!r}')
     return hatalar

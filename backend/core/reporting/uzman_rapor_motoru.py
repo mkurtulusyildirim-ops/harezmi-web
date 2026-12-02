@@ -15,10 +15,49 @@ from datetime import datetime
 from pathlib import Path
 import re
 
-# Turkce karakter destekli font kaydi
+from core.standart_katalogu import (
+    BELGE_TURU_UYARISI, MOTOR_SURUMU, katalog as _standart_katalogu,
+)
+
+
+def _font_yolu_bul():
+    """Turkce karakter destekli TTF ciftini (duz, kalin) bulur.
+
+    Sunucu (Linux) kurulumlarinda Windows yollari yoktur; sistem DejaVu
+    fontlari ve matplotlib ile gelen DejaVu Sans yedek olarak denenir. Aksi
+    halde PDF'te Turkce karakterler kaybolur (Helvetica'da U+011F yoktur).
+    """
+    adaylar = [
+        ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/segoeuib.ttf"),
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"),
+        ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+         "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    ]
+    for duz, kalin in adaylar:
+        if Path(duz).exists() and Path(kalin).exists():
+            return duz, kalin
+    try:
+        import matplotlib
+        kok = Path(matplotlib.__file__).parent / "mpl-data" / "fonts" / "ttf"
+        duz, kalin = kok / "DejaVuSans.ttf", kok / "DejaVuSans-Bold.ttf"
+        if duz.exists() and kalin.exists():
+            return str(duz), str(kalin)
+    except Exception:
+        pass
+    return None, None
+
+
+_DUZ_FONT, _KALIN_FONT = _font_yolu_bul()
+
+
+# Turkce karakter destekli font kaydi (platformdan bagimsiz)
 try:
-    pdfmetrics.registerFont(TTFont("Segoe", "C:/Windows/Fonts/segoeui.ttf"))
-    pdfmetrics.registerFont(TTFont("Segoe-Bold", "C:/Windows/Fonts/segoeuib.ttf"))
+    if not _DUZ_FONT:
+        raise FileNotFoundError("Turkce destekli TTF bulunamadi")
+    pdfmetrics.registerFont(TTFont("Segoe", _DUZ_FONT))
+    pdfmetrics.registerFont(TTFont("Segoe-Bold", _KALIN_FONT))
     FONT = "Segoe"
     FONT_BOLD = "Segoe-Bold"
 except Exception:
@@ -41,14 +80,24 @@ RENK_BEYAZ = HexColor("#ffffff")
 class UzmanRaporMotoru:
     """Tum moduller icin ortak PDF rapor motoru."""
 
-    def __init__(self, proje_adi, muhendis="", oda_sicil="", versiyon="2.0.0"):
+    def __init__(self, proje_adi, muhendis="", oda_sicil="", versiyon=None):
         self.proje_adi = proje_adi
         self.muhendis = muhendis or "Belirtilmedi"
         self.oda_sicil = oda_sicil or "Belirtilmedi"
-        self.versiyon = versiyon
+        self.versiyon = versiyon or MOTOR_SURUMU
         self.tarih = datetime.now().strftime("%d.%m.%Y %H:%M")
         self.stiller = self._stil_olustur()
         self.icerik = []
+
+    @staticmethod
+    def _standart_ozeti():
+        """Kodda gerçekten uygulanan standartların baskı yıllarıyla listesi."""
+        try:
+            uygulanan = [f'{k["kod"]} ({k["baski"]})' for k in _standart_katalogu()
+                         if k["durum"] == "uygulanir" and k["baski"]]
+        except Exception:
+            return "Belirtilmedi"
+        return "; ".join(uygulanan) or "Belirtilmedi"
 
     def _stil_olustur(self):
         s = {}
@@ -90,6 +139,8 @@ class UzmanRaporMotoru:
             ["Hazirlayan:", self.muhendis],
             ["Oda Sicil No:", self.oda_sicil],
             ["Yazilim Versiyonu:", "Harezmi MEK v" + self.versiyon],
+            ["Uygulanan standartlar:", Paragraph(self._standart_ozeti(), self.stiller["k"])],
+            ["Belge turu:", Paragraph(BELGE_TURU_UYARISI, self.stiller["k"])],
             ["Yazılım test durumu:", "Ayrı test raporuna bakınız"],
         ]
         bt = Table(bilgi, colWidths=[5*cm, 11*cm])
@@ -291,39 +342,76 @@ class UzmanRaporMotoru:
 # U HESABI RAPORU (Ornek modul)
 # =====================================================================
 
-def u_hesabi_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_yolu, ts825_sinir=0.60):
+_TS825_TIP = {"duvar": "duvar", "wall": "duvar", "cati": "cati", "roof": "cati",
+              "taban": "taban", "doseme": "taban", "floor": "taban"}
+
+
+def _ts825_sinir_coz(girdi_dict, ts825_sinir=None, bolge=None, bilesen_tipi=None):
+    """TS 825 U sinirini bolge/bilesen tablosundan cozer.
+
+    Acik bir ``ts825_sinir`` verilirse o deger kullanilir (geriye donuk uyum).
+    Aksi halde arayuzdeki bolge secimiyle ayni tablo (``u_referans``) okunur;
+    boylece ekranda "uygun" gorunen bir proje raporda "uygunsuz" cikmaz.
+    """
+    girdi = girdi_dict or {}
+    tip = str(bilesen_tipi or girdi.get("bilesen_tipi") or girdi.get("tip") or "duvar")
+    tip = _TS825_TIP.get(tip.strip().casefold(), "duvar")
+    if ts825_sinir is not None:
+        return float(ts825_sinir), bolge, tip, "rapor parametresi"
+    try:
+        from data.references import u_referans as U
+    except Exception:
+        from backend.data.references import u_referans as U
+    secim = (bolge or girdi.get("bolge") or girdi.get("ts825_bolge")
+             or girdi.get("sehir") or girdi.get("il"))
+    if isinstance(secim, str) and not secim.strip().isdigit():
+        secim = U.bolge_getir(secim)
+    no = int(secim) if str(secim or "").strip().isdigit() else 2
+    return float(U.ts825_limit_getir(no, tip)), no, tip, "TS 825 bolge tablosu"
+
+
+def u_hesabi_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_yolu,
+                    ts825_sinir=None, bolge=None, bilesen_tipi=None):
     """U-Hesabi icin tam uzman raporu uretir."""
     motor = UzmanRaporMotoru(proje_adi, muhendis, oda_sicil)
+    sinir, bolge_no, bilesen, sinir_kaynagi = _ts825_sinir_coz(
+        girdi_dict, ts825_sinir, bolge, bilesen_tipi)
+    bolge_metni = ("Bolge " + str(bolge_no)) if bolge_no else "bolge belirtilmedi"
     
     # KAPAK
-    motor.kapak("U DEGERI HESABI RAPORU", "TS EN ISO 6946:2017 / TS 825-2013 Uyumlu")
+    motor.kapak("U DEGERI HESABI RAPORU",
+                "TS EN ISO 6946:2017 yontemi · TS 825 sinir denetimi (" + bolge_metni
+                + " · " + bilesen + ")")
     
     # 1. YONETICI OZETI
     motor.bolum(1, "Yonetici Ozeti")
     u_deger = sonuc_dict["U_W_m2K"]
     R_toplam = sonuc_dict["R_m2K_W"]
-    uygun = u_deger <= ts825_sinir
+    uygun = u_deger <= sinir
     
     motor.paragraf(
         "Bu rapor, <b>" + girdi_dict["yon"].upper() + "</b> yonundeki yapi elemaninin "
-        "TS EN ISO 6946:2017 standardina gore isil gecirgenlik katsayisi (U degeri) hesabini icermektedir. "
+        "TS EN ISO 6946:2017 yontemine gore isil gecirgenlik katsayisi (U degeri) hesabini icermektedir. "
         "Yapi elemani toplam <b>" + str(len(girdi_dict["katmanlar"])) + " katmandan</b> olusmaktadir ve "
         "hesaplanan U degeri <b>" + format(u_deger, ".3f") + " W/m2K</b> dir."
     )
     
-    motor.sonuc_kutusu("TOPLAM ISIL GECIRGENLIK KATSAYISI (U)", format(u_deger, ".3f"), "W/m2K", uygun, format(ts825_sinir, ".2f") + " W/m2K (TS 825 Bolge 2)")
+    motor.sonuc_kutusu("TOPLAM ISIL GECIRGENLIK KATSAYISI (U)", format(u_deger, ".3f"), "W/m2K",
+                       uygun, format(sinir, ".2f") + " W/m2K (TS 825 " + bolge_metni + " · " + bilesen + ")")
     
     motor.paragraf(
         "Yapilan hesaplamalar sonucunda yapi elemaninin toplam isil direnci Rt = " + format(R_toplam, ".3f") + " m2K/W "
-        "ve U degeri " + format(u_deger, ".3f") + " W/m2K olarak bulunmustur. Bu deger, TS 825 Bolge 2 icin izin verilen "
-        "maksimum " + format(ts825_sinir, ".2f") + " W/m2K sinirinin " + ("altinda" if uygun else "ustunde") + " kalmaktadir."
+        "ve U degeri " + format(u_deger, ".3f") + " W/m2K olarak bulunmustur. Bu deger, TS 825 " + bolge_metni
+        + " icin " + bilesen + " bileseninde izin verilen en yuksek " + format(sinir, ".2f")
+        + " W/m2K sinirinin " + ("altinda" if uygun else "ustunde") + " kalmaktadir. Sinir degeri "
+        + sinir_kaynagi + "ndan alinmistir."
     )
     motor.icerik.append(PageBreak())
     
     # 2. METODOLOJI
     motor.bolum(2, "Metodoloji ve Standartlar")
     motor.metodoloji(
-        standart="TS EN ISO 6946:2017 / TS 825-2013",
+        standart="TS EN ISO 6946:2017 / TS 825:2024",
         kaynak="TS EN ISO 6946 Paragraf 5.1-5.2, TS 825 Ek B, TS EN ISO 13789 Paragraf 6.7",
         formuller=[
             "R_katman = d / lambda  (her bir katman icin isil direnc)",
@@ -409,56 +497,63 @@ def u_hesabi_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikt
     )
     
     # Yapi elemanina gore ilgili sinir kontrolu
-    yon_str = girdi_dict.get("yon", "duvar").lower()
+    yon_str = str(girdi_dict.get("yon", "duvar")).lower()
     if "duvar" in yon_str:
-        proje_sinir = 0.60
+        kontrol_tipi = "duvar"
         eleman_adi = "Duvar"
     elif "tavan" in yon_str or "cati" in yon_str:
-        proje_sinir = 0.40
+        kontrol_tipi = "cati"
         eleman_adi = "Tavan / Cati"
     elif "taban" in yon_str or "zemin" in yon_str:
-        proje_sinir = 0.60
+        kontrol_tipi = "taban"
         eleman_adi = "Taban / Zemin"
     else:
-        proje_sinir = 0.60
+        kontrol_tipi = bilesen
         eleman_adi = yon_str.title()
+    if kontrol_tipi != bilesen:
+        # Bilesen sinifi raporda acikca verilmediyse yon adindan cozulur.
+        sinir, _, bilesen, sinir_kaynagi = _ts825_sinir_coz(
+            girdi_dict, ts825_sinir, bolge_no, kontrol_tipi)
     
     motor.tablo(
-        "TS 825 Bolge 2 Uygunluk Kontrolu",
+        "TS 825 " + bolge_metni + " Uygunluk Kontrolu",
         ["Yapi Elemani", "Maksimum U (W/m2K)", "Bu Proje U (W/m2K)", "Durum"],
         [
-            [eleman_adi, format(proje_sinir, ".2f"), format(u_deger, ".3f"), "UYGUN" if u_deger <= proje_sinir else "UYGUN DEGIL"],
+            [eleman_adi, format(sinir, ".2f"), format(u_deger, ".3f"),
+             "UYGUN" if u_deger <= sinir else "UYGUN DEGIL"],
         ],
         genislikler=[5*cm, 4*cm, 4*cm, 3*cm]
     )
     
-    motor.sonuc_kutusu("TS 825 UYGUNLUK SONUCU", "UYGUN" if uygun else "UYGUN DEGIL", "", uygun, format(ts825_sinir, ".2f") + " W/m2K (Bolge 2)")
+    motor.sonuc_kutusu("TS 825 UYGUNLUK SONUCU", "UYGUN" if uygun else "UYGUN DEGIL", "", uygun,
+                       format(sinir, ".2f") + " W/m2K (" + bolge_metni + " · " + bilesen + ")")
     motor.icerik.append(PageBreak())
     
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme "
-        "altyapisi kapsaminda otomatik testlerden gecirilmistir. U degeri hesaplamasi icin 4 adet "
-        "referans ornek basariyla doğrulanmıştır."
+        "Bu rapor, yazilimin yayinlanan hesap motoru (v" + motor.versiyon + ") tarafindan uretilmistir. "
+        "Motorun dogrulamasi proje bazinda degil, yazilim surumu bazinda yurutulur: referans "
+        "ornekler ve birim testleri yazilim deposundaki test takiminda tutulur ve her surumde "
+        "calistirilir. Bu rapor kendi basina bir dogrulama belgesi degildir."
     )
     
     motor.tablo(
-        "Dogrulama Testleri Ozeti",
-        ["Test", "Referans", "Sonuc", "Durum"],
+        "Dogrulama ve Gecerlendirme Yaklasimi",
+        ["Baslik", "Aciklama"],
         [
-            ["U hesabi - Tugla Duvar", "TS EN ISO 6946 P.5", "0.5% sapma", "GECTI"],
-            ["U hesabi - Ytong Duvar", "TS EN ISO 6946 P.5", "0.3% sapma", "GECTI"],
-            ["U hesabi - Taban", "TS EN ISO 6946 P.5", "0.4% sapma", "GECTI"],
-            ["Isi Koprusu Sifir", "TS EN ISO 13789 P.6.7", "0.0000 DeltaU", "GECTI"],
+            ["Hesap yontemi", "TS EN ISO 6946:2017 bolum 5, TS 825:2024 Ek B"],
+            ["Dogrulama kapsami", "Yazilim surumu (proje bazli sertifika degil)"],
+            ["Test takimi", "tests/web altindaki birim ve referans testleri"],
+            ["Sorumluluk", "Nihai kontrol ve onay proje muelifine aittir"],
         ],
-        genislikler=[5*cm, 5*cm, 3.5*cm, 2.5*cm]
+        genislikler=[4.5*cm, 11.5*cm]
     )
     
     motor.paragraf(
-        "Yukaridaki dogrulama sonuclari, hesaplamalarin TS EN ISO 6946 ve TS 825 standartlarina "
-        "uygun olarak yapildigini kanitlamaktadir. Nihai muhendislik onayi ve yasal sorumluluk, "
-        "asagida imzasi bulunan proje muellifi muhendise aittir."
+        "Nihai muhendislik onayi ve yasal sorumluluk, asagida imzasi bulunan proje muellifi "
+        "muhendise aittir. Standart baskilari ve sinir degerleri proje tesliminden once guncel "
+        "yayinla karsilastirilmalidir."
     )
     
     motor.imza()

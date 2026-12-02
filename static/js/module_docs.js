@@ -37,19 +37,36 @@
     return card;
   }
 
+  function durumChip(s) {
+    const durum = s.durum || 'belirsiz';
+    const chip = node('span', 'std-durum ' + durum, s.durum_etiket || durum);
+    if (s.kapsam_katalog) chip.title = s.kapsam_katalog;
+    return chip;
+  }
+
   function standartTablosu(items) {
     const table = node('table', 'data-table');
     const head = node('tr');
-    ['Kod', 'Standart', 'Kapsam'].forEach(h => head.append(node('th', '', h)));
+    ['Kod', 'Standart', 'Kapsam', 'Durum'].forEach(h => head.append(node('th', '', h)));
     const thead = node('thead'); thead.append(head);
     const tbody = node('tbody');
     (items || []).forEach(s => {
       const tr = node('tr');
-      tr.append(node('td', '', s.kod || ''), node('td', '', s.ad || ''), node('td', '', s.kapsam || ''));
+      const kod = node('td', '', s.kod || '');
+      if (s.baski) kod.append(node('small', '', ' · ' + s.baski));
+      tr.append(kod, node('td', '', s.ad || ''), node('td', '', s.kapsam || ''), durumChip(s));
       tbody.append(tr);
     });
     table.append(thead, tbody);
     return table;
+  }
+
+  function standartOzeti(data) {
+    const ozet = data.standart_ozeti || {};
+    const etiketler = data.motor?.durum_etiketleri || {};
+    const parcalar = ['uygulanir', 'kismi', 'referans', 'kapsam_disi', 'belirsiz']
+      .filter(k => ozet[k]).map(k => ozet[k] + ' ' + (etiketler[k] || k).toLocaleLowerCase('tr'));
+    return parcalar.length ? node('p', 'docs-meta', parcalar.join(' · ')) : null;
   }
 
   function kaynakListesi(items) {
@@ -125,10 +142,17 @@
     if (data.notlar?.length) bolum('Hesap notları', maddeListesi(data.notlar));
     if (data.kullanim?.length) bolum('Çalışma adımları', maddeListesi(data.kullanim, true));
     if (data.girdiler?.length) bolum('Girdiler (* zorunlu)', girdiTablosu(data.girdiler));
-    if (data.standartlar?.length) bolum('Standartlar', standartTablosu(data.standartlar));
+    if (data.standartlar?.length) {
+      body.append(node('h3', '', 'Standartlar'));
+      const ozet = standartOzeti(data);
+      if (ozet) body.append(ozet);
+      body.append(standartTablosu(data.standartlar));
+    }
     if (data.kaynaklar?.length) bolum('Kaynaklar', kaynakListesi(data.kaynaklar));
     if (data.ipuclari?.length) bolum('İpuçları', maddeListesi(data.ipuclari));
-    body.append(node('p', 'docs-foot', 'Metinler eğitim amaçlıdır; proje tesliminde güncel standart basımı ve yetkili mühendis onayı esastır.'));
+    body.append(node('p', 'docs-foot',
+      'Metinler eğitim amaçlıdır; proje tesliminde güncel standart basımı ve yetkili mühendis onayı esastır.'
+      + (data.motor?.surum ? ' · Motor v' + data.motor.surum : '')));
   }
 
   function goster() {

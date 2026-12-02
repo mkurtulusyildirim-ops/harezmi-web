@@ -442,3 +442,41 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   dağıtımı, offsite yedek deposu, ödeme sağlayıcı adaptörü ve `kvkk@` kutusu —
   hepsi `YAYIN_OPERASYON.md` §0 ve §13'te listelidir.
 
+### 8.6 Uygunluk kaydı ve yayın kapısı — 2.12.2026
+
+- **Uygunluk kaydı:** `UYGUNLIK_KAYDI.md` (üretici: `backend/core/uygunluk_kaydi.py`).
+  Belge altı bölümden oluşur: durum tanımları, 97 kayıtlık standart kataloğu
+  (21 kodda uygulanır · 30 kısmi · 42 yalnızca referans · 4 kapsam dışı · 0
+  belirsiz), 21 sekmenin formül/standart kapsamı, beş hesap motorunun ilgili
+  standartları + doğrulama testi + doğrulama ölçütü, kapsam dışı yetenekler ve
+  kanonik doğrulama komutları. Belge elle düzenlenmez; kaynaktan üretilir.
+- **Neden otomatik:** Modül belgeleri ile standart kataloğu arasındaki uyum daha
+  önce yalnızca `module_docs.dogrula()` ile denetleniyordu; bu, "katalogda
+  olmayan standart iddiası"nı yakalıyor ama *belgelenmiş yayın kaydının*
+  eskimesini yakalamıyordu. Artık belge içeriği kodun türevi olduğu için
+  ikisi arasında sessiz kayma imkânsız.
+- **Yayın kapısı:** `tests/web/test_release_gate.py` — 17 test, dört sınıf:
+  `BelgeKaynagiTestleri` (belge = üretici çıktısı, deterministik üretim, katalog
+  tablosunun tam eşleşmesi, kapsam dışı listesi, kanonik komut, mojibake yok),
+  `MotorUygunlukTestleri` (motor kaynak dosyası + test sınıfı + modül/sekme
+  bağlantısı + standart sınıflandırması + 21 sekmenin belgede olması),
+  `StandartSiniflandirmaTestleri` (`dogrula()` boş, hiçbir yerde `belirsiz`
+  yok, katalog kodları benzersiz) ve `KapsamUcuVeRaporKunyesiTestleri`
+  (`/api/web/kapsam` ucu ile PDF rapor künyesinin aynı katalogdan beslenmesi,
+  kapsam dışı standartların künyeye yazılmaması).
+- **Kapının yakaladığı gerçek hata:** `standart_katalogu.py` içinde çift
+  kodlanmış üç kopya kayıt vardı (`BEP Yönetmeliği`, `TS EN 806-1–5`,
+  `TS EN 12056-1–5`); katalog 100 satır görünüyordu, gerçekte 97 benzersiz kod
+  vardı. Kopyalar kaldırıldı, mojibake taraması kalıcı teste bağlandı.
+- **Enerji motoru:** `dinamik_enerji.py` spin-up turu düzeltildi (20 günlük
+  ısınma turu muhasebe dışı, `ay = min(12, …) if say else 12`); `tests/web/
+  test_calculation_engines.py::DinamikEnerjiTestleri` aylık dağılımı 1..12
+  üzerinden ve yıllık ısıtma enerjisini analitik çözümle ± %2 içinde doğrular.
+- **TS 825 senkronu:** `routers/sekme1.py` U motoru bölge/bileşen sınırını rapor
+  motoruyla aynı tablodan okur; `Ts825UyumTestleri` dört sınır durumunu
+  (anahtar eşleşmesi, aynı kaynak, İstanbul çatı > duvar sıkılığı, taban
+  limiti) denetler.
+- **Testler:** tam paket `python -m unittest discover -s tests\web -p "test_*.py"`
+  → **296/296 OK**; `python -m unittest tests.web.test_release_gate -v` → 17/17
+  OK; `module_docs.dogrula()` boş liste.
+

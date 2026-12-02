@@ -78,6 +78,7 @@ AILELER = {
         'U değeri, katmanların beyan edilen ısıl iletkenliği (λ) ile hesaplanır; yaşlanma, nem ve derz düzeltmesi otomatik uygulanmaz.',
         'Yüzeysel ısı taşınım dirençleri TS EN ISO 6946 değerlerinden alınır (iç ortam 0,13–0,17 · dış ortam 0,04 m²K/W).',
         'Noktasal ve çizgisel ısı köprüleri U değerine eklenmez; TS 825 denetiminde ayrıca değerlendirilir.',
+        'Tanımlı U sınırı, şehrin TS 825 iklim bölgesine ve seçilen bileşen tipine (duvar / çatı / taban) göre aynı referans tablosundan alınır; örneğin İstanbul 2. bölgede duvar 0,60 · çatı 0,40 · taban 0,50 W/m²K.',
     ],
 },
 2: {
@@ -776,6 +777,72 @@ AILELER = {
         'Karbon salımı yakıt emisyon faktörleriyle hesaplanır; yenilenebilir üretim varsa mahsuplaştırma yapılmaz.',
     ],
 },
+20: {
+    'baslik': 'Aydınlatma tasarımı ve aydınlık düzeyi',
+    'yontem': ('İç mekân aydınlatması, hedef aydınlık düzeyini (E, lx) sağlayacak armatür sayısının '
+               'belirlenmesiyle boyutlandırılır. Lümen (akı) yöntemi, mahal yüzeylerinden yansıyan '
+               'ışığı kullanma faktörü (UF) ile temsil eder ve bakım faktörü (MF) ile kirlenme/yaşlanma '
+               'payı bırakır. Oda endeksi (k) mahal geometrisini UF tablosuna bağlar. Sonuç, TS EN '
+               '12464-1 korunmuş aydınlık düzeyi ve güç yoğunluğu (W/m²) ile karşılaştırılır; kamaşma '
+               '(UGR) ve renk sadeliği (Ra) hedef değer olarak raporlanır, ışık şiddeti dağılımı '
+               'hesaplanmaz.'),
+    'formuller': [
+        {'ad': 'Oda endeksi', 'ifade': 'k = (L · W) / (h_m · (L + W))',
+         'aciklama': 'L, W mahal boyutları (m), h_m armatür ile çalışma düzlemi arası yükseklik (m).',
+         'ornek': 'L = 6 m, W = 4 m, h_m = 2,2 m → k = 1,09'},
+        {'ad': 'Kullanma faktörü', 'ifade': 'UF = UF_tablo(k) · [1 + 0,45·(ρ_t - 0,70) + 0,25·(ρ_d - 0,50)]',
+         'aciklama': 'UF tablosu 0,70 tavan ve 0,50 duvar yansıması için verilir; diğer yansımalarda doğrusal düzeltme yapılır.',
+         'ornek': 'k = 1,09 → UF ≈ 0,47 (ρ_t = 0,70, ρ_d = 0,50)'},
+        {'ad': 'Armatür adedi', 'ifade': 'N = ⌈(E_hedef · A) / (Φ · UF · MF)⌉',
+         'aciklama': 'Φ armatür ışık akısı (lm), MF bakım faktörü (0,8 tipik). Sonuç yukarı yuvarlanır.',
+         'ornek': '500 · 24 / (3600 · 0,47 · 0,80) = 8,9 → N = 9'},
+        {'ad': 'Sağlanan aydınlık düzeyi', 'ifade': 'E_s = (N · Φ · UF · MF) / A',
+         'aciklama': 'Korunmuş değerdir; hedefin altında kalırsa armatür sayısı artırılır.',
+         'ornek': '9 · 3600 · 0,47 · 0,80 / 24 = 507 lx ≥ 500 lx'},
+        {'ad': 'Güç yoğunluğu', 'ifade': 'LPD = (N · P_a) / A   (W/m²)',
+         'aciklama': 'P_a armatür gücü (W). Enerji verimliliği göstergesi olarak raporlanır.',
+         'ornek': '9 · 36 / 24 = 13,5 W/m²'},
+        {'ad': 'Yerleşim ızgarası', 'ifade': 'n_L ≈ ⌈√(N · L / W)⌉ ,  s ≈ L / n_L',
+         'aciklama': 'Armatürler dikdörtgen ızgaraya eşit aralıkla dağıtılır; s ≈ 1,5·h_m üzerine çıkarsa düzgünlük bozulur.',
+         'ornek': 'N = 9, L/W = 1,5 → 4 × 3 yerleşim, s ≈ 1,5 m'},
+    ],
+    'standartlar': [
+        {'kod': 'TS EN 12464-1', 'ad': 'Işık ve aydınlatma - İç mekân çalışma yerleri',
+         'kapsam': 'Korunmuş aydınlık düzeyi, UGR ve Ra hedefleri'},
+        {'kod': 'TS EN 15193-1', 'ad': 'Binaların enerji performansı - Aydınlatma enerjisi (LENI)',
+         'kapsam': 'Güç yoğunluğu göstergesi'},
+        {'kod': 'TS EN 15232-1', 'ad': 'Bina otomasyonunun enerji etkisi',
+         'kapsam': 'Aydınlatma kontrol sınıfları atfı'},
+    ],
+    'kaynaklar': [
+        {'baslik': 'EN 12464-1:2021 - Light and lighting: Lighting of work places, indoor work places',
+         'yayin': 'CEN', 'yil': '2021', 'yazar': 'CEN/TC 169'},
+        {'baslik': 'CIE 097 - Maintenance of indoor electric lighting systems',
+         'yayin': 'Commission Internationale de l\'Eclairage', 'yil': '2005', 'yazar': 'CIE'},
+        {'baslik': 'The IESNA Lighting Handbook (10th edition) - lumen method and utilization factors',
+         'yayin': 'IES', 'yil': '2011', 'yazar': 'IESNA'},
+    ],
+    'kullanim': [
+        'Mahal boyutlarını, armatür gücünü ve ışık akısını girin.',
+        'Kullanım amacına göre hedef aydınlık düzeyini (lx) seçin; EN 12464-1 tablosundan okunur.',
+        'Montaj yüksekliği ve bakım faktörünü belirleyerek oda endeksini oluşturun.',
+        'Armatür adedini, sağlanan aydınlık düzeyini ve güç yoğunluğunu sonuç tablosunda okuyun.',
+        'Yerleşim ızgarasını tavandaki aksamla (menfez, kolon, sprinkler) çakışmayacak şekilde uyarlayın.',
+    ],
+    'ipuclari': [
+        'Yüksek tavanlı mahallerde (depo, spor salonu) oda endeksi büyür; UF artar ve daha az armatür yeterli olur.',
+        'Bakım faktörü düşürülürse ilk yatırım artar ama bakım aralığı uzar; ofis için 0,80, kirli ortam için 0,65 tipiktir.',
+        'Armatür adedi hesabı tek başına yeterli değildir; kamaşma ve gölge kontrolü yerleşimle sağlanır.',
+        'Aydınlatma gücü, ısı kazancı hesabında iç yük olarak ayrıca girilmelidir.',
+    ],
+    'notlar': [
+        'Lümen yöntemi ortalama aydınlık düzeyi verir; noktasal (grid) hesap için üretici fotometrik verisi ve DIALux/Relux gerekir.',
+        'UF tablosu tipik prizmatik/opak difüzörlü armatür için tanımlıdır; farklı optiklerde üretici tablosu kullanılmalıdır.',
+        'UGR ve renk sadeliği bu sürümde hesaplanmaz; raporda hedef değer olarak gösterilir.',
+        'Acil aydınlatma ve kaçış yolu aydınlatması TS EN 1838 kapsamında ayrı bir tasarım konusudur.',
+    ],
+},
+
 }
 
 
@@ -1717,4 +1784,169 @@ ARACLAR.update({
 })
 
 # ARACLAR sonu
+
+
+
+# Konfor, aydınlatma, kanal ağı ve dinamik enerji modülleri
+MODUL_EK.update({
+'konfor-pmv_ppd': {
+    'baslik': 'PMV/PPD konfor — hesap notları',
+    'yontem': (
+        'PMV/PPD, ISO 7730 ve ASHRAE 55 uyarınca altı konfor değişkenine (hava '
+        'sıcaklığı, ortalama ışınım sıcaklığı, hava hızı, bağıl nem, giysi ve '
+        'aktivite düzeyi) bağlı hesaplanır. Mahal ısı dengesi (metabolik ısı '
+        'üretimi ile duyulur/gizli kayıplar) çözülerek gerekli cilt sıcaklığı ve '
+        'terleme oranı bulunur, ardından PMV ve PPD türetilir. Hedef, -0,5 ile '
+        '+0,5 PMV aralığı (kategori B) ve %10 PPD altıdır.'),
+    'formuller': [
+        {'ad': 'Öngörülen ortalama oy', 'ifade': 'PMV = (0,303·e^(-0,036·M) + 0,028) · (M - W - H - E_c - E_r - E_sw - H_res)',
+         'aciklama': 'M metabolizma (W/m²), W dış iş; duyulur, gizli, terleme ve solunum terimleri ISO 7730 Ek A bağıntılarıyla hesaplanır.',
+         'ornek': '1,2 met · 0,5 clo · 22 °C · %50 nem · 0,1 m/s → PMV ≈ -0,8'},
+        {'ad': 'Giysi yüzey sıcaklığı', 'ifade': 'T_cl = 35,7 - 0,028·(M - W) - I_cl · (R + C)',
+         'aciklama': 'I_cl giysi yalıtımı (m²K/W). Radyasyon ve taşınım terimleri T_cl için ikiye bölme ile çözülür.',
+         'ornek': 'T_cl ≈ 28,4 °C (22 °C ortam, 0,61 clo)'},
+        {'ad': 'Memnuniyetsizlik yüzdesi', 'ifade': 'PPD = 100 - 95 · e^(-(0,03353·PMV⁴ + 0,2179·PMV²))',
+         'aciklama': 'PMV = 0 iken PPD %5; |PMV| = 0,5 iken PPD ≈ %10.',
+         'ornek': 'PMV = -0,55 → PPD ≈ %11,3'},
+        {'ad': 'Hava akımı rahatsızlığı', 'ifade': 'DR = (34 - T_a) · (v - 0,05)^0,62 · (0,37·v·T_u + 3,14)',
+         'aciklama': 'T_u türbülans yoğunluğu (0–1). DR yalnızca 20–26 °C aralığında anlamlıdır.',
+         'ornek': '24 °C · 0,4 m/s · T_u = 0,4 → DR ≈ %17'},
+    ],
+    'standartlar': [
+        {'kod': 'TS EN ISO 7730', 'ad': 'Isıl çevre ergonomisi — PMV/PPD ve yerel konfor kriterleri',
+         'kapsam': 'PMV, PPD, DR, kategori A/B/C değerlendirmesi'},
+        {'kod': 'ASHRAE 55', 'ad': 'Thermal environmental conditions for human occupancy',
+         'kapsam': 'PMV/PPD grafikleri ve konfor bölgeleri'},
+    ],
+    'notlar': [
+        'Kategori eşikleri ISO 7730 Tablo A.1: A ±0,2 · B ±0,5 · C ±0,7 PMV; PPD ve DR sınırlarıyla birlikte uygulanır.',
+        'Ortalama ışınım sıcaklığı verilmezse hava sıcaklığına eşit alınır (üniform ortam kabulü).',
+        'Sonuç uygunluk beyanı değildir; giysi ve aktivite kabulleri proje senaryosuna göre seçilir.',
+    ],
+},
+})
+
+MODUL_EK.update({
+'aydinlatma-lumen': {
+    'baslik': 'Aydınlatma lümen yöntemi — hesap notları',
+    'yontem': (
+        'Lümen yöntemi, hedef aydınlık düzeyi (E, lx) ile mahal alanından toplam '
+        'ışık akısını; bakım faktörü (MF), oda endeksi (K) üzerinden bulunan '
+        'kullanma faktörü (KU) ve mahal verimini dikkate alarak armatür sayısını '
+        'verir. Yöntem ön boyutlandırma içindir: kesin aydınlık düzeyi, armatür '
+        'fotometrik verisi ve yansıtma katsayılarıyla ışık akısı/Dialux hesabında '
+        'doğrulanmalıdır. Enerji tarafında TS EN 15193-1 LENI göstergesi ve '
+        'TS EN 15232-1 otomasyon sınıfı dikkate alınır.'),
+    'formuller': [
+        {'ad': 'Oda endeksi', 'ifade': 'k = (L · W) / (h_m · (L + W))',
+         'aciklama': 'h_m çalışma düzleminden armatür düzlemine yüksekliktir; k arttıkça ışık dağılımı düzgünleşir, UF büyür.',
+         'ornek': '6 × 4 m mahal, h_m = 2,2 m → k = 1,09'},
+        {'ad': 'Armatür adedi', 'ifade': 'N = (E_hedef · A) / (Φ · UF · MF)',
+         'aciklama': 'Φ armatür ışık akısı (lm), UF kullanma faktörü, MF bakım faktörü. Sonuç yukarı yuvarlanır.',
+         'ornek': '500 lx · 24 m² / (3600 lm · 0,47 · 0,80) → N = 9'},
+        {'ad': 'Sağlanan aydınlık düzeyi', 'ifade': 'E_s = (N · Φ · UF · MF) / A',
+         'aciklama': 'Korunmuş (bakım sonrası) değerdir; EN 12464-1 hedefi ile karşılaştırılır.',
+         'ornek': '9 · 3600 · 0,47 · 0,80 / 24 = 507 lx'},
+        {'ad': 'Güç yoğunluğu', 'ifade': 'LPD = (N · P_armatür) / A',
+         'aciklama': 'TS EN 15193 enerji verimliliği değerlendirmesinde gösterge olarak kullanılır.',
+         'ornek': '9 · 36 / 24 = 13,5 W/m²'},
+    ],
+    'standartlar': [
+        {'kod': 'TS EN 12464-1', 'ad': 'Işık ve aydınlatma — İç mekân çalışma yerleri',
+         'kapsam': 'Korunmuş aydınlık düzeyi, UGR ve Ra hedefleri'},
+        {'kod': 'TS EN 15193-1', 'ad': 'Binaların enerji performansı — Aydınlatma enerjisi (LENI)',
+         'kapsam': 'Güç yoğunluğu göstergesi'},
+    ],
+    'notlar': [
+        'UF tablosu tipik prizmatik armatür verisidir; üretici IES/LDT dosyası varsa hesap onunla tekrarlanmalıdır.',
+        'UGR ve duvar/tavan aydınlık düzeyleri bu modülde çözülmez; hedef değer olarak raporlanır.',
+        'Yerleşim ızgarası, armatür eksenleri arası uzaklık 1,5·h_m sınırını aşmayacak şekilde kurulur.',
+    ],
+},
+})
+
+MODUL_EK.update({
+'hava-paralel_dal': {
+    'baslik': 'Paralel kanal dalı dengeleme — hesap notları',
+    'yontem': (
+        'Paralel dal dengelemesinde her dalın basınç kaybı sürtünme (Darcy-Weisbach '
+        'veya eşdeğer uzunluk) ve yerel kayıp (fitting, ζ) bileşenleriyle hesaplanır; '
+        'debi dağılımı dal iletkenliklerine göre çözülür. Dengesizlik, ayar damperi '
+        'kaybı (ζ) eklenerek giderilir ve fan çalışma noktası sistem eğrisi ile fan '
+        'eğrisinin kesişiminden (ISO 5801) bulunur. Kanal sızdırmazlığı ve basınç '
+        'sınıfı TS EN 12237 / DW-144 sınıflarına göre değerlendirilir.'),
+    'formuller': [
+        {'ad': 'Sürtünme katsayısı', 'ifade': '1/√λ = -1,8 · log10[(ε/3,7D)^1,11 + 6,9/Re]',
+         'aciklama': 'Haaland bağıntısı Colebrook çözümüne yaklaşımdır; ε galvaniz kanal için 0,15 mm alınır.',
+         'ornek': 'D = 315 mm, Re = 1,2·10⁵ → λ ≈ 0,017'},
+        {'ad': 'Dal direnci', 'ifade': 'Δp = (λ·L/D + Σζ) · ρ·v²/2 = K · Q²',
+         'aciklama': 'K direnç katsayısı (Pa/(m³/s)²) olarak toplanır; paralel dallarda Δp eşittir.',
+         'ornek': 'Δp = (1,07 + 2,5) · 0,6 · 5,4² ≈ 62 Pa'},
+        {'ad': 'Akış dağılımı', 'ifade': 'Σ √(Δp/K_i) = Q_toplam  →  Newton-Raphson',
+         'aciklama': 'Ortak basınç düşümü δp için tek bilinmeyenli denklem; her adımda debiler yeniden hesaplanır.',
+         'ornek': 'K = 81,7 → Q_toplam = 0,833 m³/s için Δp = 56,8 Pa'},
+        {'ad': 'Denge damperi', 'ifade': 'Δp_damper = Δp_ortak - K_i·Q_tasarım² ,  ζ_ek = Δp_damper / (0,5·ρ·v²)',
+         'aciklama': 'Tasarım debisini tutturmak için düşük dirençli dala eklenmesi gereken kayıp.',
+         'ornek': 'Δp_ortak 56,8 Pa, dal 30 Pa → damper 26,8 Pa (ζ ≈ 0,8)'},
+        {'ad': 'Fan çalışma noktası', 'ifade': 'K·Q² = a - b·Q  →  Q = (-b + √(b² + 4·K·a)) / (2K)',
+         'aciklama': 'Fan eğrisi iki noktadan (kapalı basınç, anma noktası) doğrusal kabul edilir.',
+         'ornek': 'a = 90 Pa, b = 36 Pa/(m³/s), K = 81,7 → Q ≈ 0,86 m³/s (3100 m³/h)'},
+    ],
+    'standartlar': [
+        {'kod': 'TS EN 12237', 'ad': 'Binalarda havalandırma — Kanal dayanımı ve sızdırmazlığı',
+         'kapsam': 'Kanal sızdırmazlık sınıfı (hesapta ayrıca modellenmez)'},
+        {'kod': 'ASHRAE Fundamentals', 'ad': 'Duct design — eşit sürtünme ve statik geri kazanım',
+         'kapsam': 'Sürtünme ve yerel kayıp katsayıları'},
+    ],
+    'notlar': [
+        'Kapalı çevrimli (loop) ağlarda klasik Hardy-Cross çevrim düzeltmesi gerekir; bu modül paralel dallı ağa odaklanır.',
+        'Damper ζ değeri üretici kanat açısı tablosuyla eşleştirilmelidir.',
+        'Fan eğrisi iki noktadan doğrusallaştırılır; gerçek eğri için üretici verisi kullanılmalıdır.',
+    ],
+},
+})
+
+MODUL_EK.update({
+'enerji-saatlik_5r1c': {
+    'baslik': 'Saatlik enerji simülasyonu — hesap notları',
+    'yontem': (
+        'Saatlik enerji hesabı, ISO 52016-1 sadeleştirilmiş 5R1C modeliyle bina ısı '
+        'dengesini 8760 saat boyunca adım adım çözer: hava, yüzey ve kütle düğümleri '
+        'arasındaki iletim, havalandırma ve kazançlar her saat güncellenir; ısıtma/'
+        'soğutma yükü, set noktasını tutturan ideal (sınırsız kapasiteli) yük olarak '
+        'doğrusal tersleme ile bulunur. Kütle düğümünün yıl başında kararlı olması '
+        'için 20 günlük ısınma turu hesaba katılmadan çözülür. Güneş kazancı saatlik '
+        'referans tablodan mevsimsel ölçeklenir; aylık sonuçlar TS EN ISO 52000-1 '
+        'göstergelerine göre raporlanır.'),
+    'formuller': [
+        {'ad': 'Düğüm iletkenlikleri', 'ifade': 'H_tr_is = 3,45·A_tot ,  H_tr_ms = 9,1·A_m ,  H_tr_em = 1/(1/H_tr_op - 1/H_tr_ms)',
+         'aciklama': 'A_m termal kütle alanı (varsayılan 2,5·A_taban). H_tr_em pencere varsayımıyla türetilir.',
+         'ornek': 'A_m = 250 m² → H_tr_ms = 2275 W/K'},
+        {'ad': 'Havalandırma iletkenliği', 'ifade': 'H_ve = ρ·c · n · V = 0,34 · n · V',
+         'aciklama': 'n hava değişim sayısı (1/h), V hacim (m³). Sonuç W/K cinsindedir.',
+         'ornek': '0,6 · 260 m³ → H_ve = 53 W/K'},
+        {'ad': 'Kütle düğümü', 'ifade': 'T_m,t = [T_m,t-1·(C_m/3600 - 0,5·(H_tr_3 + H_tr_em)) + Φ_mtot] / [C_m/3600 + 0,5·(H_tr_3 + H_tr_em)]',
+         'aciklama': 'C_m termal kapasite (J/K), Φ_mtot kütle düğümüne etkiyen toplam ısı akısı (ISO 13790 Ek C.4).',
+         'ornek': 'C_m = 165 kJ/m²K · A_m, hafif-orta yapı'},
+        {'ad': 'Yüzey ve hava düğümü', 'ifade': 'T_s = (H_tr_ms·T_m + Φ_st + H_tr_w·T_e + H_tr_1·(T_sup + Φ_ia/H_ve)) / (H_tr_ms + H_tr_w + H_tr_1)',
+         'aciklama': 'Ardından T_air = (H_tr_is·T_s + H_ve·T_sup + Φ_ia)/(H_tr_is + H_ve) ile iç hava sıcaklığı bulunur.',
+         'ornek': 'Serbest salınımda T_air = T_s ile dengelenir'},
+        {'ad': 'İdeal ısıtma/soğutma yükü', 'ifade': 'Φ_HC = (T_set - T_air,serbest) · (H_tr_is + H_ve)',
+         'aciklama': 'Sınırsız kapasiteli ideal sistem kabulü; yıllık enerji bu yükün saatlik toplamıdır.',
+         'ornek': 'T_air = 18 °C, T_set = 21 °C → Φ = 3 · 553 ≈ 1,66 kW'},
+    ],
+    'standartlar': [
+        {'kod': 'TS EN ISO 52016-1', 'ad': 'Binaların enerji performansı — Isıtma/soğutma ihtiyacı, saatlik yöntem',
+         'kapsam': '5R1C direnç-kapasite ağı ve saatlik çözüm'},
+        {'kod': 'TS EN ISO 13790', 'ad': 'Binaların enerji performansı — Aylık ve saatlik hesap yöntemleri',
+         'kapsam': 'Düğüm dağılımı ve katsayılar (Ek C)'},
+    ],
+    'notlar': [
+        'İklim verisi tasarım sıcaklıklarından türetilir; gerçek TMY/EPW dosyası kullanılmaz, sonuç karşılaştırma amaçlıdır.',
+        'Güneş kazancı, yön bazlı saatlik ışınım tablosunun mevsimsel ölçeklenmesiyle bulunur.',
+        'Hava değişim sayısı infiltrasyon ve mekanik havalandırmayı birlikte temsil eder; ısı geri kazanımı ayrıca modellenmez.',
+        'Isıtma/soğutma enerjisi ideal sistem kabulüyle hesaplanır; sistem verimi (COP, kazan verimi) uygulanmaz.',
+    ],
+},
+})
 

@@ -77,6 +77,28 @@ async def get_veriler(request: Request):
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
+_TR_HARF_TABLOSU = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def _ts825_bilesen_anahtari(bilesen_tipi: str) -> str:
+    """Bileşen tipini TS 825 limit tablosundaki anahtara (duvar/cati/taban) çevirir.
+
+    Rapor motoru da aynı tabloyu (``u_referans.TS825_LIMITLER``) kullanır; burada
+    yalnızca kullanıcı seçiminden tablo anahtarı türetilir. Eşleşme bulunamazsa
+    en yaygın bileşen olan duvar limiti uygulanır.
+    """
+    ad = str(bilesen_tipi or "").translate(_TR_HARF_TABLOSU).upper()
+    if "DUVAR" in ad:
+        return "duvar"
+    # "Isıtılmayan hacim üstü döşeme (bodrum tavanı)" gibi adlarda hem döşeme hem
+    # tavan geçer; bileşenin kendisi döşeme olduğu için taban limiti önceliklidir.
+    if "DOSEME" in ad or "TABAN" in ad:
+        return "taban"
+    if "CATI" in ad or "TAVAN" in ad:
+        return "cati"
+    return "duvar"
+
+
 def thermal_result(req):
     from backend.app.mek_pilot import require_module
     require_module("u-hesabi")
@@ -97,7 +119,8 @@ def thermal_result(req):
     if Te is None:raise ValueError("Seçilen şehrin dış tasarım sıcaklığı bulunamadı.")
     risk,glaser=CondensationAnalyzer.analyze(updated,req.ti,req.rhi/100,Te,req.rhe/100,req.ri,req.rd,u_referans)
     region=u_referans.bolge_getir(req.sehir)
-    limit=u_referans.ts825_limit_getir(region,"duvar")
+    limit_tipi=_ts825_bilesen_anahtari(req.bilesen_tipi)
+    limit=u_referans.ts825_limit_getir(region,limit_tipi)
     interior='İç Duvar' in req.bilesen_tipi or 'İÇ DUVAR' in req.bilesen_tipi
     steps=[]
     for i,k in enumerate(updated):
@@ -106,7 +129,7 @@ def thermal_result(req):
         if k.get('kuvars_kumu'):lam*=1.2
         steps.append(dict(adim=str(i+1)+'. katman · '+k['kod'],formul='R = (d_cm / 100) / λ_düzeltilmiş',yerine_koyma=f"({k['d_cm']} / 100) / {lam}",sonuc=k['r_kat'],birim='m²K/W'))
     steps.extend([dict(adim='Toplam direnç',formul='Rtop = Ri + ΣRkatman + Rd',sonuc=R_top,birim='m²K/W'),dict(adim='Isı köprüsü',formul='Uköprü = ψ × L + χ × N (masaüstü motoru: A=1 m²)',sonuc=u_bridge,birim='W/m²K'),dict(adim='Toplam U',formul='U = 1/Rtop + Uköprü',sonuc=u_val,birim='W/m²K'),dict(adim='Buhar difüzyonu',formul='Sd = Σ(μ × d)',sonuc=glaser.get('Sd_top',0),birim='m')])
-    return dict(status='success',u_val=u_val,R_top=R_top,u_bridge=u_bridge,limit=limit,limit_uygulanir=not interior,ts825_uygun=True if interior else u_val<=limit,sinif='A' if u_val<=.4 else 'B' if u_val<=.55 else 'C' if u_val<=.7 else 'D' if u_val<=.9 else 'E',risk=risk,glaser=glaser,updated_layers=updated,hesap_adimlari=steps,dis_sicaklik_c=Te)
+    return dict(status='success',u_val=u_val,R_top=R_top,u_bridge=u_bridge,limit=limit,bolge=region,limit_tipi=limit_tipi,limit_uygulanir=not interior,ts825_uygun=True if interior else u_val<=limit,sinif='A' if u_val<=.4 else 'B' if u_val<=.55 else 'C' if u_val<=.7 else 'D' if u_val<=.9 else 'E',risk=risk,glaser=glaser,updated_layers=updated,hesap_adimlari=steps,dis_sicaklik_c=Te)
 
 @router.post("/hesapla")
 async def hesapla(req: HesapRequest):

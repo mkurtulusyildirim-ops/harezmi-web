@@ -40,7 +40,7 @@
     <a href="/sekme0" data-nav="0">▤ <span>Proje Künyesi</span></a>
     <a href="/sekme19" data-nav="19">⬡ <span>BIM Model ve Hesap</span></a>
     <div class="nav-group">HESAP VE TASARIM</div>
-    {% for id,label in [(1,'U Değeri / Isıl Performans'),(2,'Isı Kaybı'),(3,'Isı Kazancı'),(4,'Havalandırma'),(5,'Klima Santrali'),(6,'Isıtma'),(7,'Soğutma'),(8,'Havuz'),(9,'Sıhhi Tesisat'),(10,'Yangın'),(11,'Buhar')] %}
+    {% for id,label in [(1,'U Değeri / Isıl Performans'),(2,'Isı Kaybı'),(3,'Isı Kazancı'),(4,'Havalandırma'),(5,'Klima Santrali'),(6,'Isıtma'),(7,'Soğutma'),(8,'Havuz'),(9,'Sıhhi Tesisat'),(10,'Yangın'),(11,'Buhar'),(20,'Aydınlatma')] %}
     <a href="/sekme{{id}}" data-nav="{{id}}"><span class="nav-number">{{'%02d'|format(id)}}</span><span>{{label}}</span></a>
     {% endfor %}
     <div class="nav-group">ANALİZ VE TESLİM</div>

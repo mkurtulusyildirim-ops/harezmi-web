@@ -125,6 +125,26 @@ def docs_detail(tab:int,module:str=''):
         raise HTTPException(404,str(hata).strip("'"))
 
 
+@router.get('/api/web/kapsam')
+def kapsam():
+    """Motor sürümü, standart kataloğu ve kapsam dışı yetenekler.
+
+    Arayüz "ne hesaplanıyor / ne hesaplanmıyor" sorusunu bu uçtan besler;
+    aynı liste rapor künyesinde ve yayın kapısı testinde kullanılır.
+    """
+    from backend.core import standart_katalogu as K
+    kayitlar = K.katalog()
+    return dict(
+        motor=K.MOTOR_SURUMU,
+        sozlesme=K.SOZLESME_SURUMU,
+        belge_turu=K.BELGE_TURU_UYARISI,
+        durum_etiketleri=K.DURUM_ETIKETLERI,
+        ozet=K.durum_sayaci([k['kod'] for k in kayitlar]),
+        standartlar=kayitlar,
+        kapsam_disi=K.kapsam_disi_listesi(),
+    )
+
+
 @router.get('/api/web/system/capabilities')
 def capabilities():
     """İsteğe bağlı yerel yetenekleri (OCR, DWG, BIM, LLM) raporlar."""

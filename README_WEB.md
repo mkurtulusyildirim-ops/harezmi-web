@@ -3,6 +3,41 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 2 Aralık 2026 — uygunluk kaydı, standart senkronu ve yayın kapısı
+
+- **Uygunluk kaydı:** `UYGUNLIK_KAYDI.md` — 97 standart kaydının (21 kodda
+  uygulanır · 30 kısmi · 42 yalnızca referans · 4 kapsam dışı), 21 sekmenin
+  formül/standart yoğunluğunun ve beş hesap motorunun (PMV/PPD, lümen yöntemi,
+  paralel kanal dalı, saatlik 5R1C, U değeri + TS 825) doğrulama testi/ölçütünün
+  tek belgede toplandığı kayıt. Belge **elle yazılmaz**: `standart_katalogu` ve
+  modül belgelerinden `backend/core/uygunluk_kaydi.py` ile üretilir
+  (`python backend/core/uygunluk_kaydi.py`).
+- **Yeni yayın kapısı:** `tests/web/test_release_gate.py` — 17 test. Belgenin
+  kaynakla birebir aynı olduğunu (elle düzenleme veya eskimiş belge yayına
+  çıkamaz), katalogdaki kodların benzersizliğini, her motorun kaynak dosyasının
+  ve doğrulama testinin gerçekten var olduğunu, motor standartlarının
+  sınıflandırıldığını (kapsam dışı/belirsiz yasak, en az biri kodda uygulanır ya
+  da kısmi), 21 sekmenin tamamının belgede yer aldığını, hiçbir modül belgesinin
+  "belirsiz" standart iddia etmediğini, `/api/web/kapsam` ucunun ve PDF rapor
+  künyesinin aynı katalogdan beslendiğini denetler.
+- **Katalog temizliği:** `backend/core/standart_katalogu.py` içinde çift
+  kodlanmış (mojibake) üç kopya kayıt (`BEP Yönetmeliği`, `TS EN 806-1–5`,
+  `TS EN 12056-1–5`) kaldırıldı; katalog 100 → **97 benzersiz kod**. Kapı testi
+  artık mojibake işaretlerini ve yinelenen kodları yakalar.
+- **Enerji motoru doğruluğu:** `dinamik_enerji.py` spin-up turu ayrıştırıldı —
+  ertesi yılın ilk 20 günü yalnızca ısınma amaçlı koşar, yıllık muhasebeye
+  girmez (`say` bayrağı + `ay = min(12, …) if say else 12`). Ocak tepe yükü ve
+  aylık dağılım artık analitik çözümle ± %2 içinde.
+- **TS 825 senkronu:** `backend/app/routers/sekme1.py` içindeki U motoru, bölge ×
+  bileşen tipi sınırlarını rapor motoruyla **aynı** `u_referans.TS825_LIMITLER`
+  tablosundan alır (`_TR_HARF_TABLOSU` + `_ts825_bilesen_anahtari`); yanıt
+  `bolge` ve `limit_tipi` alanlarını da taşır. Bileşen anahtarı önceliği
+  döşeme/taban > çatı/tavan olarak düzeltildi ("bodrum tavanı" her iki anahtarı
+  da içeriyordu).
+- **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
+  **296/296 OK** (2.12.2026); yayın kapısı tek başına
+  `python -m unittest tests.web.test_release_gate -v` → 17/17 OK.
+
 ## 2 Aralık 2026 — üretim imajı: çalışma zamanı dizinleri `mek` adına
 
 - **Belirti:** Temiz bir klondan derlenen konteyner açılışta
@@ -525,6 +560,12 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
   `mek:module` olayı), `templates/base.html` işaretlemesi ve
   `static/css/workspace.css` stilleri. `module_docs_data.py` katmanlarında ek
   yazımı olmayan modüller sekme (aile) belgesiyle görüntülenir.
+- **Uygunluk kaydı:** Aynı veriden türetilen `UYGUNLIK_KAYDI.md`, standart
+  kataloğunun durumunu (kodda uygulanır / kısmi / yalnızca referans / kapsam
+  dışı), sekme bazlı formül-standart kapsamını ve hesap motorlarının doğrulama
+  ölçütlerini tek yerde toplar. Belge `python backend/core/uygunluk_kaydi.py`
+  ile üretilir; `tests/web/test_release_gate.py` belgenin kaynakla aynı olduğunu
+  denetler, yani belge ile kod arasında sessiz kayma olamaz.
 
 ## Bilinen kapsam sınırları
 
@@ -533,6 +574,7 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 - Taranmış PDF'ler için isteğe bağlı yerel OCR vardır: PyMuPDF rasterleştirme + RapidOCR/ONNX. OCR yalnızca metin katmanı zayıf olduğunda devreye girer; düşük çözünürlük, eğik tarama ve Türkçe ondalık ayırıcı hataları için sonuçlar aktarım öncesi doğrulanmalıdır.
 - Sesli giriş/okuma tarayıcının Web Speech API desteğine bağlıdır. Proje bazlı hafif ses izi (MFCC + kosinüs) doğrulaması vardır; bu biyometrik güvenlik sertifikası değildir ve kritik işlemlerde parola/onay yerine geçmez. Görsel analizi yerel Ollama `llava` modeli gerektirir.
 - 8760 saatlik enerji profili; sinüzoidal dış sıcaklık, doluluk/güneş programı ve tasarım yükü oranına dayanan yaklaşık bir mühendislik modelidir. EnergyPlus/TRNSYS dinamik bina simülasyonu değildir; pik saat ve aylık dağılım için kullanılır.
+- Saatlik 5R1C enerji motoru (`enerji-saatlik_5r1c`) tek bölgeli zarf modelidir: sabit senaryo, sabit iç kazanç ve tek hava düğümü varsayar; 20 günlük ısınma turu muhasebe dışıdır. Çok bölgeli ısı-kütle dengesi, sistem/otomasyon verimi ve havalandırma ısı geri kazanımı ayrıntısı için ISO 52016-1 tam uygulaması değildir (kapsam `UYGUNLIK_KAYDI.md` §3–§4'te kayıtlıdır).
 - Hakediş pursantaj ağacı, `grup_yolu`/masaüstü `Üst ID` bilgisinden üretilir. Grup satırları özet ve ilerleme amaçlıdır; sözleşme hiyerarşisinin hukuki/idari doğrulaması ayrıca yapılmalıdır.
 - Proje kopyalama BIM modellerini ve BIM köken bağlantılarını kopyalar; IFC dosyalarının büyük olması kopyalama süresini ve disk kullanımını artırabilir.
 - BOM, motor sonuçlarındaki ürün/seçim alanlarından türetilir; üretici fiyatı, stok veya marka-malzeme kataloğu değildir. Kesin satın alma listesi için kalemleri doğrulayın.
@@ -549,9 +591,9 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 .\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
 ```
 
-Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kanonik hesap motorları (PMV/PPD, lümen yöntemi, paralel kanal dalı, saatlik 5R1C, TS 825 bölge sınırları), motor bağımsızlığı, uygunluk kaydı yayın kapısı, kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**236 testtir** (2.12.2026 doğrulaması: 236/236 OK; Linux konteynerinde de aynı).
+**296 testtir** (2.12.2026 doğrulaması: 296/296 OK; yayın kapısı tek başına 17/17).
 
 Görsel editör durum testleri (Node.js):
 
