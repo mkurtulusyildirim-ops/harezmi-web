@@ -71,6 +71,10 @@ python -m backend.app.preflight --strict --json > preflight.json
    için aynı hedefe yönlendirme (CNAME veya A).
 2. Gateway katmanı `127.0.0.1:8080`, uygulama `127.0.0.1:8000` üzerinde dinler;
    8000 numaralı port **internete açılmaz**.
+   > Site/gateway katmanı henüz yoksa `deploy/` dizini aynı işi yapar:
+   > `deploy/Caddyfile` TLS'i sonlandırır, `basic_auth` ile kimliği doğrular ve
+   > uygulamanın beklediği `X-Harezmi-Gateway` + `X-Harezmi-User` başlıklarını
+   > enjekte eder (`deploy/README.md`; doğrulanmış 401/200 sözleşmesi §9).
 3. Caddy örneği (README_WEB.md “Alan adı ve TLS” bölümünde tam metin):
 
 ```caddy
