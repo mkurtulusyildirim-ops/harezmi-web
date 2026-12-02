@@ -9,6 +9,7 @@ Bu test üç şeyi birden denetler:
 """
 import importlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,10 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from backend.app import module_docs as D, module_docs_data as DD, registry as R
+from backend.app import reporting_bridge as RB
 from backend.app.main import app as web_app
 from backend.core import standart_katalogu as K
 from backend.core import uygunluk_kaydi as UK
 from backend.core.reporting.uzman_rapor_motoru import UzmanRaporMotoru
+from core.reporting.pdf_registry import pdf_uret, pdf_uretici_listesi
 from fastapi.testclient import TestClient
 
 BELGE = ROOT / UK.KAYIT_ADI
@@ -232,3 +235,46 @@ class KapsamUcuVeRaporKunyesiTestleri(unittest.TestCase):
         self.assertNotIn("TS EN 1717", satirlar["Standart baskıları"])
         self.assertNotIn("TS EN 378-1", satirlar["Standart baskıları"])
         self.assertEqual(satirlar["Belge türü"], K.BELGE_TURU_UYARISI)
+
+
+class MotorRaporZinciriTestleri(unittest.TestCase):
+    """Uygunluk kaydındaki her motor modülü bir uzman PDF üreticisine bağlı olmalı.
+
+    Zincir: ``UYGUNLIK_KAYDI.md`` motoru -> modül anahtarı -> ``REPORT_KEYS`` eşlemesi
+    -> ``pdf_registry`` üreticisi. Katalogda yeni bir motor belgelenip rapor bağı
+    kurulmazsa bu sınıf kırmızıya döner; böylece "hesapladım ama belge yok" durumu
+    sessizce yayına çıkamaz.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.moduller = [m for m in UK.MOTORLAR
+                        if not str(m["modul"]).startswith("sekme")]
+        cls.ureticiler = set(pdf_uretici_listesi())
+
+    def test_her_motor_modulu_uzman_ureticiye_bagli(self):
+        self.assertTrue(self.moduller, "Uygunluk kaydında modül bazlı motor yok")
+        for motor in self.moduller:
+            with self.subTest(motor=motor["motor"]):
+                anahtar = RB.report_key(motor["modul"])
+                self.assertIsNotNone(anahtar, f"{motor['modul']} için PDF anahtarı yok")
+                self.assertIn(anahtar, self.ureticiler)
+
+    def test_uzman_ureticileri_gecerli_pdf_uretir(self):
+        with tempfile.TemporaryDirectory() as klasor:
+            for motor in self.moduller:
+                with self.subTest(motor=motor["motor"]):
+                    anahtar = RB.report_key(motor["modul"])
+                    yol = Path(klasor) / f"{anahtar}.pdf"
+                    pdf_uret(
+                        anahtar,
+                        proje_adi="Yayın Kapısı",
+                        muhendis="Test Mühendisi",
+                        oda_sicil="12345",
+                        girdi_dict={"kapı": 1},
+                        sonuc_dict={"kapı": 1},
+                        cikti_yolu=str(yol),
+                    )
+                    veri = yol.read_bytes()
+                    self.assertTrue(veri.startswith(b"%PDF"), anahtar)
+                    self.assertGreater(len(veri), 2000, anahtar)

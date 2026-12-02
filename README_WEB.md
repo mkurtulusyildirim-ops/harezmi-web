@@ -12,14 +12,24 @@
   tek belgede toplandığı kayıt. Belge **elle yazılmaz**: `standart_katalogu` ve
   modül belgelerinden `backend/core/uygunluk_kaydi.py` ile üretilir
   (`python backend/core/uygunluk_kaydi.py`).
-- **Yeni yayın kapısı:** `tests/web/test_release_gate.py` — 17 test. Belgenin
+- **Yeni motorlar artık uzman PDF üretiyor:** konfor (PMV/PPD), aydınlatma
+  (lümen), paralel kanal dalı ve saatlik 5R1C hesapları için `core/reporting/
+  hesap_motoru_raporlari.py` eklendi; her rapor kapak + yönetici özeti +
+  metodoloji (standart/formül) + girdi + sonuç tabloları + **doğrulama ölçütü ve
+  onu ölçen test sınıfı** künyesini taşır. `reporting_bridge.REPORT_KEYS` bu dört
+  modülü `pdf_registry` üreticilerine bağlar; web rapor ucu artık `canli:` genel
+  dökümü yerine `uzman:` raporu döndürür.
+- **Yeni yayın kapısı:** `tests/web/test_release_gate.py` — 19 test. Belgenin
   kaynakla birebir aynı olduğunu (elle düzenleme veya eskimiş belge yayına
   çıkamaz), katalogdaki kodların benzersizliğini, her motorun kaynak dosyasının
   ve doğrulama testinin gerçekten var olduğunu, motor standartlarının
   sınıflandırıldığını (kapsam dışı/belirsiz yasak, en az biri kodda uygulanır ya
   da kısmi), 21 sekmenin tamamının belgede yer aldığını, hiçbir modül belgesinin
   "belirsiz" standart iddia etmediğini, `/api/web/kapsam` ucunun ve PDF rapor
-  künyesinin aynı katalogdan beslendiğini denetler.
+  künyesinin aynı katalogdan beslendiğini denetler. `MotorRaporZinciriTestleri`
+  ayrıca uygunluk kaydındaki her motor modülünün bir uzman PDF üreticisine bağlı
+  olduğunu (modül → `REPORT_KEYS` → `pdf_registry`) ve o üreticinin geçerli PDF
+  yazdığını doğrular; "hesapladım ama belge yok" durumu kapıyı kırmızıya çevirir.
 - **Katalog temizliği:** `backend/core/standart_katalogu.py` içinde çift
   kodlanmış (mojibake) üç kopya kayıt (`BEP Yönetmeliği`, `TS EN 806-1–5`,
   `TS EN 12056-1–5`) kaldırıldı; katalog 100 → **97 benzersiz kod**. Kapı testi
@@ -35,8 +45,8 @@
   döşeme/taban > çatı/tavan olarak düzeltildi ("bodrum tavanı" her iki anahtarı
   da içeriyordu).
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
-  **296/296 OK** (2.12.2026); yayın kapısı tek başına
-  `python -m unittest tests.web.test_release_gate -v` → 17/17 OK.
+  **299/299 OK** (2.12.2026); yayın kapısı tek başına
+  `python -m unittest tests.web.test_release_gate -v` → 19/19 OK.
 
 ## 2 Aralık 2026 — üretim imajı: çalışma zamanı dizinleri `mek` adına
 
@@ -591,9 +601,9 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 .\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
 ```
 
-Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kanonik hesap motorları (PMV/PPD, lümen yöntemi, paralel kanal dalı, saatlik 5R1C, TS 825 bölge sınırları), motor bağımsızlığı, uygunluk kaydı yayın kapısı, kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kanonik hesap motorları (PMV/PPD, lümen yöntemi, paralel kanal dalı, saatlik 5R1C, TS 825 bölge sınırları), motor bağımsızlığı, uygunluk kaydı yayın kapısı (motor → uzman PDF zinciri dâhil), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**296 testtir** (2.12.2026 doğrulaması: 296/296 OK; yayın kapısı tek başına 17/17).
+**299 testtir** (2.12.2026 doğrulaması: 299/299 OK; yayın kapısı tek başına 19/19).
 
 Görsel editör durum testleri (Node.js):
 

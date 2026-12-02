@@ -12,6 +12,9 @@ from core.reporting.uzman_rapor_motoru import (
     YANGIN_ALT_MODULLERI, SIHHI_ALT_MODULLERI,
     HAVUZ_ALT_MODULLERI, BUHAR_ALT_MODULLERI, SOGUTMA_ALT_MODULLERI,
 )
+from core.reporting.hesap_motoru_raporlari import (
+    konfor_raporu, aydinlatma_raporu, kanal_dali_raporu, saatlik_enerji_raporu,
+)
 
 
 def _alt_wrapper(alt_dict, modul_id):
@@ -61,6 +64,11 @@ PDF_URETICILERI = {
     "klima_santrali": klima_santrali_raporu,
     "hakedis": _hakedis_wrapper,
     "dxf_denetimi": dxf_denetimi_raporu,
+    # Yeni hesap motorlari: konfor, aydinlatma, paralel kanal dali, saatlik enerji
+    "konfor_pmv_ppd": konfor_raporu,
+    "aydinlatma_lumen": aydinlatma_raporu,
+    "kanal_paralel_dal": kanal_dali_raporu,
+    "enerji_saatlik_5r1c": saatlik_enerji_raporu,
 }
 
 # Alt moduller

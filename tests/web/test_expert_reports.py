@@ -85,5 +85,27 @@ class ExpertReports(unittest.TestCase):
         self.assertGreaterEqual(len(PdfReader(io.BytesIO(response.content)).pages), 2)
 
 
+    def test_05_yeni_motorlar_uzman_pdf_uretir(self):
+        """Konfor, aydınlatma, kanal ağı ve saatlik enerji motorları uzman PDF üretir."""
+        beklenen = {
+            "konfor-pmv_ppd": ("konfor_pmv_ppd", "ISO 7730"),
+            "aydinlatma-lumen": ("aydinlatma_lumen", "12464-1"),
+            "hava-paralel_dal": ("kanal_paralel_dal", "ISO 5801"),
+            "enerji-saatlik_5r1c": ("enerji_saatlik_5r1c", "52016-1"),
+        }
+        for modul, (uretici, standart) in beklenen.items():
+            with self.subTest(module=modul):
+                sonuc = self._calculate(modul)
+                yanit = self.client.get("/api/web/report/expert/" + sonuc["id"])
+                self.assertEqual(yanit.status_code, 200, yanit.text[:800])
+                self.assertEqual(yanit.headers.get("x-report-engine"), "uzman:" + uretici)
+                self.assertTrue(yanit.content.startswith(b"%PDF"))
+                pdf = PdfReader(io.BytesIO(yanit.content))
+                self.assertGreaterEqual(len(pdf.pages), 2)
+                metin = "".join(sayfa.extract_text() or "" for sayfa in pdf.pages)
+                self.assertIn("HAREZMI MEK", metin)
+                self.assertIn(standart, metin)
+
+
 if __name__ == "__main__":
     unittest.main()

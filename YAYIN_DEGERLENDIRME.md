@@ -456,7 +456,7 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   olmayan standart iddiası"nı yakalıyor ama *belgelenmiş yayın kaydının*
   eskimesini yakalamıyordu. Artık belge içeriği kodun türevi olduğu için
   ikisi arasında sessiz kayma imkânsız.
-- **Yayın kapısı:** `tests/web/test_release_gate.py` — 17 test, dört sınıf:
+- **Yayın kapısı:** `tests/web/test_release_gate.py` — 19 test, beş sınıf:
   `BelgeKaynagiTestleri` (belge = üretici çıktısı, deterministik üretim, katalog
   tablosunun tam eşleşmesi, kapsam dışı listesi, kanonik komut, mojibake yok),
   `MotorUygunlukTestleri` (motor kaynak dosyası + test sınıfı + modül/sekme
@@ -464,7 +464,16 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   `StandartSiniflandirmaTestleri` (`dogrula()` boş, hiçbir yerde `belirsiz`
   yok, katalog kodları benzersiz) ve `KapsamUcuVeRaporKunyesiTestleri`
   (`/api/web/kapsam` ucu ile PDF rapor künyesinin aynı katalogdan beslenmesi,
-  kapsam dışı standartların künyeye yazılmaması).
+  kapsam dışı standartların künyeye yazılmaması) ve `MotorRaporZinciriTestleri`
+  (uygunluk kaydındaki her motor modülünün `REPORT_KEYS` → `pdf_registry`
+  zinciriyle bir uzman PDF üreticisine bağlı olması; üreticinin gerçekten
+  `%PDF` yazması). Bu sınıf, dört yeni motorun rapor bağı kurulmadan
+  yayına çıkmasını engeller.
+- **Yeni motorların belgesi:** `core/reporting/hesap_motoru_raporlari.py` konfor,
+  aydınlatma, paralel kanal dalı ve saatlik 5R1C için uzman rapor üretir; her
+  rapor metodoloji/formül tablosunu, girdi-sonuç tablolarını ve uygunluk
+  kaydındaki doğrulama ölçütünü (test sınıfı adıyla) taşır. Daha önce bu dört
+  modül yalnızca `canli:` genel dökümüyle raporlanıyordu.
 - **Kapının yakaladığı gerçek hata:** `standart_katalogu.py` içinde çift
   kodlanmış üç kopya kayıt vardı (`BEP Yönetmeliği`, `TS EN 806-1–5`,
   `TS EN 12056-1–5`); katalog 100 satır görünüyordu, gerçekte 97 benzersiz kod
@@ -478,7 +487,7 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   (anahtar eşleşmesi, aynı kaynak, İstanbul çatı > duvar sıkılığı, taban
   limiti) denetler.
 - **Testler:** tam paket `python -m unittest discover -s tests\web -p "test_*.py"`
-  → **296/296 OK**; `python -m unittest tests.web.test_release_gate -v` → 17/17
+  → **299/299 OK**; `python -m unittest tests.web.test_release_gate -v` → 19/19
   OK; `module_docs.dogrula()` boş liste. Yerel CI eşdeğerleri de temiz:
   `compileall backend tests` hatasız, tasarım DOM **12/12**, yük dumanı
   80 istek / 0 hata (206 rps, p95 138 ms).

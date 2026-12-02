@@ -121,6 +121,11 @@ REPORT_KEYS: dict[str, str] = {
     "buhar_motoru-yalitim_hesapla": "buhar_boru_yalitim",
     # Ana sekmeler
     "isi-kazanci": "isi_kazanci",
+    # Yeni hesap motorlari (uzman PDF: core.reporting.hesap_motoru_raporlari)
+    "konfor-pmv_ppd": "konfor_pmv_ppd",
+    "aydinlatma-lumen": "aydinlatma_lumen",
+    "hava-paralel_dal": "kanal_paralel_dal",
+    "enerji-saatlik_5r1c": "enerji_saatlik_5r1c",
 }
 
 

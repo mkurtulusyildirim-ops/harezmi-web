@@ -14,7 +14,7 @@ komutlardaki yolu güncelleyin.
 | # | Karar | Durum |
 |---|---|---|
 | 1 | Lisans türü | `LICENSE` eklendi (tescilli/ticari). Hukuki inceleme önerilir. |
-| 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026` (CI GitHub Actions'ta). |
+| 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026`. CI yeşil: `fc71771` ve `58a576f` koşuları başarılı (run #8). |
 | 3 | Alan adı + DNS | `harezmi.com.tr` (A/AAAA), `harezmi.com` yönlendirme. |
 | 4 | TLS sonlandırma | Caddy/nginx; sertifika iki adı da kapsar. |
 | 5 | Oturum/gateway katmanı | `X-Harezmi-Gateway` + `X-Harezmi-User` başlıklarını üreten katman. |
@@ -367,15 +367,15 @@ Yayından önce sırayla işaretleyin:
 - [ ] Ödeme satılacaksa webhook test olayı işlendi; satılmıyorsa
   `payments_enabled=false` beklenen durum olarak kayda geçti.
 - [ ] `UYGUNLIK_KAYDI.md` kaynakla senkron (`python backend/core/uygunluk_kaydi.py`);
-  `python -m unittest tests.web.test_release_gate -v` **17/17 OK** — katalogda
-  `belirsiz` standart yok, her motorun doğrulama testi var.
+  `python -m unittest tests.web.test_release_gate -v` **19/19 OK** — katalogda
+  `belirsiz` standart yok, her motorun doğrulama testi ve uzman PDF üreticisi var.
 - [ ] CI yeşil (Python + DOM + Playwright).
 
 ## 13. Bilinen açık kalemler
 
 | Kalem | Durum |
 |---|---|
-| Uzak depo / CI ilk çalıştırma | `origin` tanımlı; ilk koşu `fc71771` ile tetiklendi, sonuç GitHub Actions'ta izlenecek |
+| Uzak depo / CI ilk çalıştırma | `origin` tanımlı ve CI yeşil: `fc71771` + `58a576f` koşuları başarılı (run #8, 2.12.2026); sonraki her push otomatik denetleniyor |
 | Alan adı satın alma ve DNS | Sizin işlemleriniz |
 | TLS + gateway dağıtımı | Sunucu erişimi gerekiyor |
 | Offsite yedek deposu (NAS/rclone) | Kurulum ve aylık doğrulama |
