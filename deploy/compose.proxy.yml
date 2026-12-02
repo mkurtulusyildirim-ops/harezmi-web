@@ -1,0 +1,43 @@
+# Yayın katmanı: TLS + kimlik sınırı (Caddy)
+#
+# Kullanım (sunucuda, depo kökünde):
+#   docker compose --env-file .env.production \
+#     -f compose.pilot.yml -f deploy/compose.proxy.yml up -d --build
+#
+# Bu dosya `compose.pilot.yml` üzerine ekleme (override) yapar: uygulamanın
+# 127.0.0.1:8000 bağlantısı korunur, dış dünyaya yalnızca Caddy açılır.
+
+services:
+  mek:
+    networks:
+      - ic
+
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on:
+      mek:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Değerler --env-file ile verilen .env.production'dan gelir.
+      HAREZMI_DOMAIN: ${HAREZMI_DOMAIN:-app.harezmi.com.tr}
+      HAREZMI_ACME_EMAIL: ${HAREZMI_ACME_EMAIL:-}
+      HAREZMI_BASIC_AUTH: ${HAREZMI_BASIC_AUTH:-}
+      HAREZMI_GATEWAY_SECRET: ${HAREZMI_GATEWAY_SECRET:?HAREZMI_GATEWAY_SECRET zorunlu}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  ic: {}
+
+volumes:
+  caddy_data:
+  caddy_config:

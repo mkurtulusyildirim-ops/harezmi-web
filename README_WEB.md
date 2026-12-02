@@ -3,6 +3,23 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 2 Aralık 2026 — yayın katmanı: Caddy TLS + kimlik sınırı
+
+- **Neden:** Uygulamanın kendi oturum katmanı yok; üretimde
+  `X-Harezmi-Gateway` + `X-Harezmi-User` başlıkları zorunlu. Bu başlıkları
+  üretecek bir katman olmadığı için `docker compose up` tek başına herkese
+  **401** döndürüyordu.
+- **Yeni dosyalar:** `deploy/Caddyfile` (TLS, `basic_auth`, başlık enjeksiyonu,
+  `/healthz|/readyz|/api/health` muafiyeti), `deploy/compose.proxy.yml`
+  (uygulamanın loopback bağlantısını koruyan override) ve `deploy/README.md`
+  (DNS, kapılar, cron, geri alma, sorun giderme).
+- **Doğrulama:** Caddy yapılandırması `caddy validate` ile geçerli; kimliksiz
+  `/` **401**, doğru basic auth ile **200**, upstream `X-Harezmi-User` ve
+  `X-Harezmi-Gateway` alıyor, `Authorization` uygulamaya taşınmıyor,
+  kimliksiz `/healthz` **200**. Bu sözleşme `deploy/README.md` §9'da kayıtlı.
+- **Kritik eşleşme:** `HAREZMI_BASIC_AUTH` kullanıcı adı `MEK_ADMIN_USERS` ile
+  birebir aynı olmalı; aksi halde giriş çalışır ama `/admin` 403 döner.
+
 ## 2 Aralık 2026 — CI kırmızısı: hakediş PDF motoru (bağımlılık + yazı tipi)
 
 - **Belirti:** İlk CI koşusunda `tests/web/test_hakedis.py` ve

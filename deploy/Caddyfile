@@ -1,0 +1,50 @@
+# Harezmi MEK — TLS sonlandıran ters proxy (Caddy 2)
+#
+# Amaç: uygulama yalnızca loopback'te dinler (127.0.0.1:8000); dış dünyaya
+# açılan tek nokta Caddy'dir. Caddy hem TLS'i sonlandırır hem de kimliği
+# doğrulayıp uygulamanın beklediği başlıkları enjekte eder:
+#   X-Harezmi-Gateway = paylaşılan sır (HAREZMI_GATEWAY_SECRET)
+#   X-Harezmi-User    = doğrulanmış kullanıcı adı (MEK_ADMIN_USERS ile eşleşmeli)
+#
+# Uygulamanın kendi oturum katmanı yoktur; bu yüzden üretimde kimlik burada
+# kurulur. Daha sonra bir site katmanı (Next.js vb.) eklenirse basic_auth
+# yerine `forward_auth` kullanın ve aynı iki başlığı iletin.
+{
+	# Let's Encrypt/ZeroSSL: sertifika sorunlarında haber verecek adres.
+	email {$HAREZMI_ACME_EMAIL:admin@harezmi.com.tr}
+}
+
+{$HAREZMI_DOMAIN:app.harezmi.com.tr} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Sağlık uçları izleme sistemleri için kimlik istemez; uygulama bunları
+	# zaten kimlik sınırının dışında tutar (/healthz, /readyz, /api/health).
+	@health path /healthz /readyz /api/health
+	handle @health {
+		reverse_proxy mek:8000
+	}
+
+	# Diğer her istek: kimlik doğrulaması zorunlu.
+	handle {
+		basic_auth {
+			# Ortam değişkeni biçimi: "kullanici $2a$14$hash"
+			# Üretmek için: docker run --rm caddy:2 caddy hash-password --plaintext 'PAROLA'
+			{$HAREZMI_BASIC_AUTH}
+		}
+		reverse_proxy mek:8000 {
+			# Sır Caddyfile'a yazılmaz; ortamdan gelir.
+			header_up X-Harezmi-Gateway {$HAREZMI_GATEWAY_SECRET}
+			header_up X-Harezmi-User {http.auth.user.id}
+			header_up X-Real-IP {remote_host}
+			# Basic kimlik bilgisi uygulamaya taşınmaz (uygulama kullanmaz).
+			header_up -Authorization
+		}
+	}
+}
