@@ -16,6 +16,7 @@ from reportlab.platypus import (
     Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, PageBreak,
 )
 from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 
 from core.hakedis.calculations import D, yuvarla, sayi_yaziyla
@@ -23,14 +24,42 @@ from core.hakedis.calculations import D, yuvarla, sayi_yaziyla
 # ======================================================================
 # FONT KAYDI (Türkçe karakter desteği)
 # ======================================================================
-try:
-    font_path = "C:\\Windows\\Fonts\\arial.ttf"
-    bold_font_path = "C:\\Windows\\Fonts\\arialbd.ttf"
-    if os.path.exists(font_path):
-        pdfmetrics.registerFont(TTFont('Arial', font_path))
-        pdfmetrics.registerFont(TTFont('Arial-Bold', bold_font_path))
-except Exception:
-    pass
+# Sıra: Windows Arial -> Linux imajındaki DejaVu Sans -> macOS Arial.
+# Linux'ta hiç font kaydedilmezse aile eşlemesi bulunamıyor ve PDF üretimi
+# ("can't map family/bold/italic for arial-bold") hatasıyla düşüyordu.
+_FONT_CANDIDATES = (
+    (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
+    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+    ("/System/Library/Fonts/Supplemental/Arial.ttf",
+     "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+)
+
+
+def _register_fonts() -> tuple[str, str]:
+    """Türkçe glifleri taşıyan ilk bulunan yazı tipi ailesini kaydeder.
+
+    Hiçbiri yoksa Helvetica'ya düşülür: PDF üretimi sürer, ancak Türkçe
+    karakterler eksik kalır. Üretim imajında ``fonts-dejavu-core`` kuruludur.
+    """
+    for normal, bold in _FONT_CANDIDATES:
+        if not os.path.exists(normal):
+            continue
+        bold_path = bold if os.path.exists(bold) else normal
+        try:
+            pdfmetrics.registerFont(TTFont("Arial", normal))
+            pdfmetrics.registerFont(TTFont("Arial-Bold", bold_path))
+            registerFontFamily(
+                "Arial", normal="Arial", bold="Arial-Bold",
+                italic="Arial", boldItalic="Arial-Bold",
+            )
+        except Exception:
+            continue
+        return "Arial", "Arial-Bold"
+    return "Helvetica", "Helvetica-Bold"
+
+
+FONT, FONT_BOLD = _register_fonts()
 
 
 # ======================================================================
@@ -121,22 +150,22 @@ def generate_pdf(project, ozet: dict, hakkedis_no: int, donem,
         topMargin=1.5 * cm, bottomMargin=1.5 * cm,
         title=f"Hakedis_{hakkedis_no}",
         author=project.yuklenici or "",
-        fontName='Arial',
+        fontName=FONT,
     )
 
     # ========== STİLLER ==========
     styles = getSampleStyleSheet()
     baslik_stil = ParagraphStyle(
         "Baslik", parent=styles["Title"],
-        fontSize=14, spaceAfter=2, fontName='Arial-Bold'
+        fontSize=14, spaceAfter=2, fontName=FONT_BOLD
     )
     normal = ParagraphStyle(
         'Normal', parent=styles['Normal'],
-        fontName='Arial', fontSize=9
+        fontName=FONT, fontSize=9
     )
     normal_kucuk = ParagraphStyle('NK', parent=normal, fontSize=8, leading=10)
     hucre = ParagraphStyle('Hucre', parent=normal, fontSize=8.5, leading=11)
-    hucre_b = ParagraphStyle('HucreB', parent=hucre, fontName='Arial-Bold')
+    hucre_b = ParagraphStyle('HucreB', parent=hucre, fontName=FONT_BOLD)
     hucre_r = ParagraphStyle('HucreR', parent=hucre, alignment=2)
     hucre_c = ParagraphStyle('HucreC', parent=hucre, alignment=1)
 
@@ -332,7 +361,7 @@ def generate_pdf(project, ozet: dict, hakkedis_no: int, donem,
                 Paragraph(f"<b>{row[2]}</b>", hucre_c),
                 Paragraph(f"<b>{row[3]}</b>", ParagraphStyle(
                     'Net', parent=hucre_r,
-                    fontName='Arial-Bold', fontSize=10)),
+                    fontName=FONT_BOLD, fontSize=10)),
             ])
         else:
             satirlar_p.append([

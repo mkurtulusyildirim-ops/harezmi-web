@@ -334,7 +334,7 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
 python -m backend.app.drill                # fail-closed erişim tatbikatı
-cd tests/web && python -m unittest          # 235 test
+cd tests/web && python -m unittest          # 236 test
 cd .. && npx playwright test --config tests/e2e/playwright.config.js
 ```
 

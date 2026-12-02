@@ -3,6 +3,30 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 2 Aralık 2026 — CI kırmızısı: hakediş PDF motoru (bağımlılık + yazı tipi)
+
+- **Belirti:** İlk CI koşusunda `tests/web/test_hakedis.py` ve
+  `tests/web/test_expert_reports.py` düştü; yanıt `X-Report-Engine` başlığı
+  `hakedis:emlak-konut` yerine `canli:kesif` dönüyordu. Aynı davranış üretim
+  imajında da geçerliydi: kullanıcıya Emlak Konut formatlı hakediş PDF'i yerine
+  genel rapor veriliyordu.
+- **Neden 1 — masaüstü veritabanı bağımlılığı:** `core/hakedis/calculations.py`
+  modül düzeyinde `core.hakedis.database` içe aktarıyordu. O modül `passlib`
+  ister ve import anında `backend/hakedis_data.db` dosyasını oluşturur. Web
+  imajında `passlib` yoktur ve `/app/backend` salt-okunurdur; import düşünce
+  köprü sessizce genel rapora geçiyordu. Model importu artık yalnızca
+  `hesapla_fiziki_ilerleme()` içinde yapılır.
+- **Neden 2 — yazı tipi:** `core/hakedis/pdf_generator.py` fontları yalnızca
+  `C:\Windows\Fonts\arial*.ttf` üzerinden kaydediyordu. Linux'ta hiç font
+  kaydedilmediği için ReportLab `can't map family/bold/italic for arial-bold`
+  hatası veriyordu. Font artık Arial → DejaVu Sans → macOS Arial sırasıyla
+  çözülür ve `registerFontFamily` ile aile eşlemesi kurulur.
+- **Altyapı:** `Dockerfile` ve CI, `fonts-dejavu-core` paketini kurar (imajda
+  hiç font yoktu). `fonts-dejavu-core` olmadan Türkçe glifler eksik kalır.
+- **Test:** `tests/web/test_hakedis.py::test_06...` passlib engellenmiş ve
+  salt-okunur dizinde PDF motorunun yüklendiğini doğrular; paket **236/236 OK**
+  (Linux konteynerinde de doğrulandı).
+
 ## 1 Aralık 2026 — şifreli yedekler (AES-256-GCM, fail-closed)
 
 - **Neden:** Yedekler `bim_models.original` içindeki tam IFC/glTF dosyalarını,
@@ -45,7 +69,7 @@
   çalıştırır ve `drill.json` içinde gerekli kontrol kimliklerini doğrular.
 - **Testler:** `tests/web/test_drill.py` — 8 test (tek sunucu örneği üzerinde kapı
   sınırları, dış modda sır eksikliği, erişilemeyen sunucu, CLI JSON/çıkış kodu);
-  toplam paket **235/235 OK**.
+  toplam paket **236/236 OK**.
 
 
 - **Metraj (DXF/IFC):** `POST /api/web/takeoff/dxf` ve
@@ -485,7 +509,7 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 
 Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**235 testtir** (1.12.2026 doğrulaması: 235/235 OK).
+**236 testtir** (2.12.2026 doğrulaması: 236/236 OK; Linux konteynerinde de aynı).
 
 Görsel editör durum testleri (Node.js):
 

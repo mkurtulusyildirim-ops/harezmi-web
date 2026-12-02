@@ -1,6 +1,5 @@
 # core/hakedis/calculations.py
 from decimal import Decimal, ROUND_HALF_UP
-from core.hakedis.database import WorkItem, ProgressEntry
 
 PARA = Decimal("0.01")
 
@@ -61,6 +60,13 @@ def sayi_yaziyla(sayi_decimal) -> str:
 
 
 def hesapla_fiziki_ilerleme(session, project_id, period_id, contract_amount):
+    # Modeller yalnızca burada gerekir. Modül düzeyinde içe aktarma, PDF
+    # üretimini masaüstü veritabanına bağlıyordu: ``database`` modülü import
+    # anında passlib ister ve ``backend/hakedis_data.db`` dosyasını oluşturur.
+    # Web imajında passlib yoktur ve uygulama dizini salt-okunurdur; bu yüzden
+    # hakediş PDF motoru sessizce genel "canli" raporuna düşüyordu.
+    from core.hakedis.database import ProgressEntry, WorkItem
+
     items = session.query(WorkItem).filter_by(project_id=project_id).all()
     if not items:
         return Decimal("0"), Decimal("0")

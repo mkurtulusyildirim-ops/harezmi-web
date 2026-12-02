@@ -4,8 +4,10 @@
 FROM python:3.14-slim-trixie
 WORKDIR /app
 # OpenCV/RapidOCR için minimal çalışma zamanı kütüphaneleri.
+# fonts-dejavu-core: rapor PDF'leri Türkçe glifleri taşıyan bir yazı tipi
+# gerektirir; imajda hiç font yoksa hakediş PDF'i üretilemiyordu.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6 \
+        libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements-web.txt .
 RUN pip install --no-cache-dir -r requirements-web.txt

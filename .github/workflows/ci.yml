@@ -33,8 +33,10 @@ jobs:
       - name: OpenCV sistem kütüphaneleri
         run: |
           sudo apt-get update
+          # fonts-dejavu-core: rapor PDF testleri Türkçe glifleri taşıyan bir
+          # yazı tipi olmadan düşer (imajda da aynı paket kuruludur).
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6
+            libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6 fonts-dejavu-core
       - name: Bağımlılıklar
         run: |
           python -m pip install --upgrade pip
@@ -145,7 +147,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6
+            libgl1 libglib2.0-0t64 libgomp1 libsm6 libxext6 fonts-dejavu-core
       - name: Sunucu bağımlılıkları
         run: |
           python -m pip install --upgrade pip

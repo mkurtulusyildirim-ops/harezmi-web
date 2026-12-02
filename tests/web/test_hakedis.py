@@ -1,5 +1,7 @@
 """Keşif/hakediş hesap, PDF ve Excel regresyon testleri."""
 import io
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -105,6 +107,39 @@ class Hakedis(unittest.TestCase):
         self.assertEqual(calc.status_code, 200, calc.text[:500])
         response = self.client.get("/api/web/export/hakedis/" + calc.json()["id"])
         self.assertEqual(response.status_code, 422)
+
+    def test_06_pdf_motoru_masaustu_bagimliligi_gerektirmez(self):
+        """Hakediş PDF motoru passlib ve yazılabilir veritabanı olmadan yüklenmeli.
+
+        Üretim imajında ``passlib`` kurulu değildir ve ``backend`` dizini
+        salt-okunurdur. PDF motoru import anında masaüstü veritabanını
+        (``core.hakedis.database``) içe aktarırsa expert PDF sessizce genel
+        "canli" raporuna düşer. CI bu davranışı Linux'ta yakalar; test burada
+        da aynı sözleşmeyi doğrular.
+        """
+        script = "\n".join([
+            "import pathlib, sys",
+            "db = pathlib.Path('backend') / 'hakedis_data.db'",
+            "vardi = db.exists()",
+            "sys.modules['passlib'] = None",
+            "sys.modules['passlib.context'] = None",
+            "from core.hakedis.pdf_generator import generate_pdf",
+            "assert callable(generate_pdf)",
+            "assert 'core.hakedis.database' not in sys.modules, 'PDF motoru masaustu veritabanini ice aktardi'",
+            "assert db.exists() == vardi, 'PDF motoru masaustu veritabani dosyasi olusturdu'",
+            "print('ok')",
+        ])
+        env = dict(
+            os.environ,
+            PYTHONPATH=os.pathsep.join([str(ROOT), str(ROOT / "backend")]),
+            PYTHONUTF8="1",
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=180, env=env,
+        )
+        self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-1500:])
+        self.assertIn("ok", proc.stdout)
 
 
 if __name__ == "__main__":
