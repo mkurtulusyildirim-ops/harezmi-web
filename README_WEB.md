@@ -3,6 +3,56 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 2 Aralık 2026 — ödeme adaptörü, rclone offsite, KVKK envanteri ve lisans kapısı
+
+Yayın öncesi "dış işler" listesindeki kalemlerin **kod tarafı** kapatıldı; geriye
+yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
+
+- **Ödeme sağlayıcı adaptörleri:** `backend/app/payment_adapters.py` — `generic`
+  (mevcut HMAC-SHA256 sözleşmesi) ve `stripe` (`Stripe-Signature: t=..,v1=..`)
+  adaptörleri. Adaptör, imzayı sağlayıcının şemasıyla doğrular ve ham gövdeyi
+  ortak olaya çevirir (`checkout.session.completed` → `subscription.paid`,
+  `invoice.paid` → `subscription.renewed`). Webhook ucu sağlayıcıyı
+  `X-Harezmi-Payment-Provider` başlığından veya `Stripe-Signature` varlığından
+  tanır; `GET /api/web/payments/status` artık adaptör kataloğunu döndürür.
+  `tests/web/test_payment_adapters.py` — 21 test (imza, zaman aşımı, çoklu `v1`,
+  alan eşlemesi, uçtan uca abonelik aktivasyonu ve idempotency).
+- **Uzak (offsite) yedek:** `backend/app/backup_offsite.py` +
+  `python -m backend.app.backup --sync-offsite`. `rclone copy --checksum
+  --immutable` ile yalnızca `web_projects-*` dosyalarını taşır, `rclone check
+  --one-way` ile doğrular; hata `status=error` + çıkış kodu `1` üretir (cron
+  alarmı). Preflight uzak hedef tanımlıysa `uzak:yol` biçimini ve rclone ikili
+  dosyasını denetler. Testler sahte runner ile gerçek rclone gerektirmez
+  (`tests/web/test_backup_offsite.py` — 10 test).
+- **KVKK veri işleme envanteri:** `GET /api/web/privacy/envanter`
+  (`backend/app/privacy.py`) — yedi kayıt: veri, amaç, hukuki dayanak, saklama,
+  imha yöntemi ve **işleyen kod dosyası**. Süreler ortamdan okunur
+  (`HAREZMI_BACKUP_KEEP_DAYS`, `HAREZMI_VOICE_RETENTION_DAYS`,
+  `HAREZMI_LOG_BACKUP_COUNT`), böylece envanter `.env.production` ile çelişmez.
+  Testler kaynak dosyaların gerçekten var olduğunu da doğrular
+  (`tests/web/test_privacy_inventory.py` — 11 test).
+- **Üçüncü taraf lisans kapısı:** `NOTICE.md` + `backend/app/lisanslar.py`
+  (`python -m backend.app.lisanslar --check`). `requirements-web.txt` içindeki
+  her paket lisansıyla eşlenir; güçlü copyleft (AGPL/GPL/SSPL) **gerekçeli sapma
+  kaydı** olmadan geçemez. Bu envanter iki gerçek bulguyu kayda geçirdi:
+  `pymupdf` AGPL-3.0 (ticari lisans veya alternatif gerekli) ve `ifcopenshell`
+  LGPL-3.0 (değiştirilmeden, ayrı süreçte kullanım). `LICENSE` artık `NOTICE.md`
+  ve `--check` komutuna işaret eder.
+- **Yayın katmanı kapıya bağlandı:** `YayinKatmaniTestleri` Caddyfile'ın HSTS +
+  güvenlik başlıklarını, gateway başlık enjeksiyonunu ve
+  `header_up -Authorization` temizliğini; `compose.pilot.yml`'in uygulamayı
+  yalnızca `127.0.0.1:8000`'de tuttuğunu; proxy'nin yalnızca 80/443 açtığını,
+  `${HAREZMI_GATEWAY_SECRET:?}` zorunluluğunu ve `.env.production.example`'ın
+  kapının istediği anahtarları taşıdığını denetler.
+- **Playwright e2e genişletildi:** yeni motor akışı gerçek tarayıcıda sınanıyor —
+  `/sekme3?module=konfor-pmv_ppd` formu Türkçe etiketlerle açılıyor, "Hesapla ve
+  Kaydet" sonrası uzman PDF düğmesi etkinleşiyor ve indirilen dosya `%PDF` +
+  2 KB'dan büyük oluyor. Yerelde **3/3 geçti**.
+- **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
+  **355/355 OK** (2.12.2026, 298 sn); yayın kapısı tek başına
+  `python -m unittest tests.web.test_release_gate -v` → **33/33 OK** (8 sınıf);
+  `python -m backend.app.lisanslar --check` → çıkış kodu `0`.
+
 ## 2 Aralık 2026 — uygunluk kaydı, standart senkronu ve yayın kapısı
 
 - **Uygunluk kaydı:** `UYGUNLIK_KAYDI.md` — 97 standart kaydının (21 kodda
@@ -601,9 +651,9 @@ kurulu olmadığı için imaj derlemesi burada denenmedi; CI ve hedef sunucuda
 .\venv\Scripts\python.exe -m unittest discover -s tests\web -p "test_*.py"
 ```
 
-Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kanonik hesap motorları (PMV/PPD, lümen yöntemi, paralel kanal dalı, saatlik 5R1C, TS 825 bölge sınırları), motor bağımsızlığı, uygunluk kaydı yayın kapısı (motor → uzman PDF zinciri dâhil), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
+Testler geçici, ayrı SQLite veritabanı kullanır; gerçek proje kayıtlarını değiştirmez. Sayfa, hesap API'si, grafik/şema PNG, 3B sahne ve akış dinamiği, PDF, proje izolasyonu, fiziksel birim, U motoru, PDF/DXF çıkarımı ve projeye aktarım, konsolide PDF/Excel/PPTX/BOM, toplu mahal hesabı, hakediş gerçekleşmesi, kullanıcı yetkileri, asistan arama/dosya uçları, OCR, DWG köprüsü, 8760 profil, pursantaj ağacı, BIM kopyası, havalandırma/yardımcı hesap paritesi, ses izi, modül belgeleri (Hakkında çekmecesi ve `/api/web/docs`), kanonik hesap motorları (PMV/PPD, lümen yöntemi, paralel kanal dalı, saatlik 5R1C, TS 825 bölge sınırları), motor bağımsızlığı, uygunluk kaydı yayın kapısı (motor → uzman PDF zinciri dâhil), ödeme adaptörleri (generic/Stripe imza + olay eşlemesi), rclone offsite yedeği, KVKK veri işleme envanteri, üçüncü taraf lisans envanteri, yayın katmanı sözleşmesi (Caddy/compose/env örneği), kaynaklı DXF/IFC metrajı, doğrulanmış havuz dozu, yayın ön denetimi, fail-closed
 erişim tatbikatı (`drill`) ve erişilebilirlik sözleşmesini kapsar. Güncel tam paket
-**299 testtir** (2.12.2026 doğrulaması: 299/299 OK; yayın kapısı tek başına 19/19).
+**355 testtir** (2.12.2026 doğrulaması: 355/355 OK; yayın kapısı tek başına 33/33).
 
 Görsel editör durum testleri (Node.js):
 

@@ -41,6 +41,15 @@ chmod 600 .env.production
 - `MEK_PILOT_USERS` **veya** panelden `access_mode=open`
 - `HAREZMI_PRIVACY_CONTACT`, `HAREZMI_PRIVACY_CONTROLLER`, `HAREZMI_PRIVACY_VERSION`
 - `HAREZMI_BACKUP_OFFSITE_DIR` (yerel yedek dizininden farklı olmalı)
+- `HAREZMI_BACKUP_ENCRYPTION=required` + `HAREZMI_BACKUP_PASSPHRASE` (§5.1)
+
+İsteğe bağlı ama önerilen:
+
+- `HAREZMI_PAYMENT_SECRET` (ödeme satılacaksa; adaptör seçimi §7)
+- `HAREZMI_BACKUP_RCLONE_REMOTE` (farklı konumdaki uzak depo; `--sync-offsite`,
+  §5)
+- `HAREZMI_DOMAIN`, `HAREZMI_ACME_EMAIL`, `HAREZMI_BASIC_AUTH` (TLS/gateway
+  katmanı, `deploy/`)
 
 Sırları kabuk geçmişine yazmamak için üretimi başka bir makinede yapıp dosyaya
 elle taşıyabilirsiniz.
@@ -163,8 +172,30 @@ HAREZMI_BACKUP_OFFSITE_DIR=/mnt/offsite/harezmi-backups
 Bağlama noktası **önceden var olmalıdır**: preflight takılı olmayan bir yolu hata
 sayar ve dizini kendisi oluşturmaz (aksi halde yedek sessizce yerel diske yazılır).
 
-rclone kullanıyorsanız hedefi yerel bir dizine bağlayıp (`rclone mount`) yolu aynı
-şekilde verin; yedek yazıldıktan sonra ayrı bir cron ile uzak depoya senkronlayın.
+rclone kullanıyorsanız iki yol var:
+
+1. Hedefi yerel bir dizine bağlayıp (`rclone mount`) yolu aynı şekilde verin.
+2. Ya da uzak depoyu doğrudan kullanın; gömülü köprü kopyalamayı ve doğrulamayı
+   yapar:
+
+```dotenv
+HAREZMI_BACKUP_RCLONE_REMOTE=b2:harezmi-yedek     # uzak:yol
+# HAREZMI_BACKUP_RCLONE_BIN=rclone
+```
+
+```cron
+# Her gün 04:15 — yedekleri uzak depoya kopyala ve rclone check ile doğrula
+15 4 * * * root cd /srv/harezmi && docker compose -f compose.pilot.yml exec -T mek \
+  python -m backend.app.backup --sync-offsite >> /var/log/harezmi-backup.log 2>&1
+```
+
+`--sync-offsite` sırayla `rclone copy --checksum --immutable` (var olan hedefi
+ezmez, yalnızca `web_projects-*` dosyalarını taşır) ve `rclone check --one-way`
+çalıştırır. Kopyalama veya doğrulama başarısızsa araç `status=error` ile `1`
+döner; cron bu kodu alarm saymalıdır. `preflight` uzak hedef tanımlıysa biçimi
+(`uzak:yol`) ve rclone ikili dosyasını denetler; tanımlı değilse bilgi satırı
+yazar (bağlı disk/NAS kopyası yeterli olabilir).
+
 `HAREZMI_BACKUP_OFFSITE_DIR` yerel yedek diziniyle **aynı olamaz**; preflight bunu
 hata olarak raporlar.
 
@@ -252,24 +283,42 @@ otomatikleştirilmiştir.
 
 ## 7. Ödeme webhook'u
 
-Sağlayıcı adaptörü, sağlayıcının imzasını doğrulayıp aşağıdaki sözleşmeye
-dönüştürmelidir (uygulama tarafı hazır):
+Sağlayıcı adaptör katmanı `backend/app/payment_adapters.py` içindedir: imza
+doğrulaması ve ham gövde → ortak olay dönüşümü orada yapılır. Hazır adaptörler:
+
+| Sağlayıcı | Seçim | İmza başlığı | Kabul edilen olaylar |
+|---|---|---|---|
+| `generic` (varsayılan) | başlık yok | `X-Harezmi-Payment-Signature` | `subscription.paid`, `subscription.renewed`, `payment.succeeded` |
+| `stripe` | `X-Harezmi-Payment-Provider: stripe` veya `Stripe-Signature` başlığı | `Stripe-Signature: t=..,v1=..` | `checkout.session.completed`, `invoice.paid`, `invoice.payment_succeeded`, `payment_intent.succeeded` |
+
+Ortak sözleşme (uygulama tarafı hazır):
 
 - `POST /api/web/payments/webhook`
-- `X-Harezmi-Payment-Timestamp: <unix saniye>` ve
+- `generic`: `X-Harezmi-Payment-Timestamp: <unix saniye>` ve
   `X-Harezmi-Payment-Signature: sha256=HMAC_SHA256(HAREZMI_PAYMENT_SECRET, timestamp + "." + raw_body)`
+- `stripe`: `Stripe-Signature: t=<unix>,v1=HMAC_SHA256(secret, "<t>." + raw_body)`
+  (birden çok `v1` varsa eşleşen biri yeterlidir)
 - Zaman toleransı: `HAREZMI_PAYMENT_TOLERANCE_SECONDS` (varsayılan 300 sn)
-- Gövde (JSON): `event_id` (≥8 karakter), `event_type` (`subscription.paid`,
+- Ortak gövde: `event_id` (≥8 karakter), `event_type` (`subscription.paid`,
   `subscription.renewed` veya `payment.succeeded`), `user_id`, `plan`,
   `expires` (ISO tarih), `amount_kurus` (>0, yalnızca TRY), `provider`
+- Stripe eşlemesi: `user_id` ← `client_reference_id` (yoksa `metadata.user_id`),
+  `plan` ← `metadata.plan`, `expires` ← `metadata.expires`, tutar ←
+  `amount_total`/`amount_paid`/`amount`, para birimi büyük harfe çevrilir.
 - Aynı `event_id` ikinci kez abonelik/kota üretmez (idempotent); tutar ve plan
   doğrulaması `commercial.activate_verified_payment` içinde yeniden yapılır.
+
+Yeni sağlayıcı eklemek: modül başlığındaki üç adımı izleyin (imza fonksiyonu,
+olay fonksiyonu, `SAGLAYICILAR` kaydı) ve `tests/web/test_payment_adapters.py`
+içine test ekleyin; `OdemeAdaptoruKapsamiTestleri` test edilmemiş adaptörü
+yayına çıkarmaz.
 
 `HAREZMI_PAYMENT_SECRET` boş/`REPLACE_` ile başlıyorsa webhook `503` döner ve
 abonelik satışı kapalı kalır. Devreye alırken: sırrı `.env.production` ve
 sağlayıcı panelinde aynı yapın, `preflight` çıktısında `payment_secret` satırının
-`TAMAM` olduğunu görün, sağlayıcının test modunda bir olay gönderip
-`payment_events` tablosuna tek satır düştüğünü doğrulayın.
+`TAMAM` olduğunu görün, `GET /api/web/payments/status` ile adaptör listesini
+doğrulayın, sağlayıcının test modunda bir olay gönderip `payment_events`
+tablosuna tek satır düştüğünü kontrol edin.
 
 ## 8. KVKK işletimi
 
@@ -277,6 +326,14 @@ sağlayıcı panelinde aynı yapın, `preflight` çıktısında `payment_secret`
   değerini gerçek kutuya bağlayın (preflight varsayılan değeri uyarı olarak işaretler).
 - `GET /api/web/privacy` sorumlu, saklama süreleri ve haklar özetini döndürür;
   sürüm değiştiğinde `HAREZMI_PRIVACY_VERSION` güncellenir.
+- `GET /api/web/privacy/envanter` **veri işleme envanterini** döndürür: her kayıt
+  için veri, amaç, hukuki dayanak, saklama, imha yöntemi ve işleyen kod dosyası.
+  Süreler ortam değişkenlerinden okunur (`HAREZMI_BACKUP_KEEP_DAYS`,
+  `HAREZMI_VOICE_RETENTION_DAYS`, `HAREZMI_LOG_BACKUP_COUNT`), böylece envanter
+  `.env.production` ile çelişmez. Denetim: `tests/web/test_privacy_inventory.py`
+  (kaynak dosyaların gerçekten var olduğunu da doğrular).
+- VERBİS/aydınlatma metni hazırlanırken bu uçtaki `kayitlar` listesi esas alınır;
+  `contact` alanı `HAREZMI_PRIVACY_CONTACT` ile aynı kutuyu göstermelidir.
 - Silme talebi: `DELETE /api/web/account` + `X-Harezmi-Confirm: DELETE-MY-DATA`.
   Kullanıcının projeleri, ses profili, kota/yetki kayıtları silinir; yalnızca
   yasal muhasebe kaydı `payment_events` (olay + kullanıcı kimliği) tutulur.
@@ -338,8 +395,10 @@ CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
 python -m compileall -q backend tests
 python -m backend.app.preflight --strict   # üretim ortam değişkenleriyle
 python -m backend.app.drill                # fail-closed erişim tatbikatı
-python -m unittest discover -s tests/web -p 'test_*.py'   # 293 test
-python -m unittest tests.web.test_release_gate -v         # 14 test (uygunluk kapısı)
+python -m unittest discover -s tests/web -p 'test_*.py'   # 355 test
+python -m unittest tests.web.test_release_gate -v         # 33 test (uygunluk + yayın katmanı + lisans)
+python -m backend.app.lisanslar --check                   # 3. taraf lisans kapısı
+python -m backend.app.backup --sync-offsite               # rclone varsa uzak doğrulama
 npx playwright test --config tests/e2e/playwright.config.js
 ```
 
@@ -347,7 +406,10 @@ npx playwright test --config tests/e2e/playwright.config.js
 
 Yayından önce sırayla işaretleyin:
 
-- [ ] `LICENSE` gözden geçirildi (tescilli lisans; hukuki danışma önerilir).
+- [ ] `LICENSE` gözden geçirildi (tescilli lisans; hukuki danışma önerilir) ve
+  `NOTICE.md` üçüncü taraf envanteriyle güncel (`python -m backend.app.lisanslar
+  --check` çıkış kodu `0`); AGPL'li `pymupdf` için karar (ticari lisans veya
+  alternatif) yazılı.
 - [ ] `.env.production` dolu, `chmod 600`, sırlar rastgele ve yalnızca iki katmanda.
 - [ ] `python -m backend.app.preflight --strict` çıkış kodu `0`.
 - [ ] DNS `harezmi.com.tr` + `www` + `harezmi.com` yönlendirmesi çözülüyor.
@@ -357,30 +419,35 @@ Yayından önce sırayla işaretleyin:
   --base-url https://harezmi.com.tr` çıkış kodu `0` (tatbikat çıktısı kayıtlı).
 - [ ] `/healthz` ve `/readyz` `ok`; dış izleme alarmları kurulu.
 - [ ] Günlük yedek cron'u kurulu; `--verify` haftalık; offsite kopya doğrulandı.
+- [ ] Uzak kopya kullanılıyorsa `HAREZMI_BACKUP_RCLONE_REMOTE` verildi,
+  `--sync-offsite` bir kez elle çalıştırıldı (`status=ok`, `verified=true`).
 - [ ] `HAREZMI_BACKUP_ENCRYPTION=required` + `HAREZMI_BACKUP_PASSPHRASE` (≥16
   karakter) ayarlandı; üretilen yedek `*.sqlite3.enc` ve `--verify` temiz (§5.1).
 - [ ] Aylık geri yükleme tatbikatı takvime eklendi ve bir kez çalıştırıldı.
 - [ ] `/admin` yalnızca `MEK_ADMIN_USERS` kimlikleriyle açılıyor; yönetici
   olmayan kullanıcı `403` alıyor.
 - [ ] Ücretsiz plan (`free`, 0 TL) panelde mevcut ve silinemiyor.
-- [ ] KVKK kutusu izleniyor; `privacy` uçları doğru sorumlu/iletişim döndürüyor.
-- [ ] Ödeme satılacaksa webhook test olayı işlendi; satılmıyorsa
+- [ ] KVKK kutusu izleniyor; `privacy` uçları doğru sorumlu/iletişim döndürüyor;
+  `GET /api/web/privacy/envanter` kayıtları VERBİS/aydınlatma metniyle eşleşiyor.
+- [ ] Ödeme satılacaksa webhook test olayı işlendi (`GET
+  /api/web/payments/status` doğru adaptörü listeliyor); satılmıyorsa
   `payments_enabled=false` beklenen durum olarak kayda geçti.
 - [ ] `UYGUNLIK_KAYDI.md` kaynakla senkron (`python backend/core/uygunluk_kaydi.py`);
-  `python -m unittest tests.web.test_release_gate -v` **19/19 OK** — katalogda
-  `belirsiz` standart yok, her motorun doğrulama testi ve uzman PDF üreticisi var.
+  `python -m unittest tests.web.test_release_gate -v` **33/33 OK** — katalogda
+  `belirsiz` standart yok, her motorun doğrulama testi ve uzman PDF üreticisi var,
+  deploy katmanı ve lisans envanteri kapıya bağlı.
 - [ ] CI yeşil (Python + DOM + Playwright).
 
 ## 13. Bilinen açık kalemler
 
 | Kalem | Durum |
 |---|---|
-| Uzak depo / CI ilk çalıştırma | `origin` tanımlı ve CI yeşil: `fc71771` + `58a576f` (run #8) + `c5f3fc5` (run #9) başarılı — Python regresyon (299 test + yük dumanı), yayın ön denetimi, tasarım DOM ve Playwright duman işleri geçti |
+| Uzak depo / CI ilk çalıştırma | `origin` tanımlı ve CI yeşil; her push sonrası run izleniyor |
 | Alan adı satın alma ve DNS | Sizin işlemleriniz |
-| TLS + gateway dağıtımı | Sunucu erişimi gerekiyor |
-| Offsite yedek deposu (NAS/rclone) | Kurulum ve aylık doğrulama |
-| Ödeme sağlayıcı adaptörü | Sağlayıcı seçimi + webhook dönüştürücüsü |
-| `kvkk@harezmi.com.tr` kutusu | Açılacak ve izlenecek |
-| LICENSE hukuki incelemesi | Tescilli lisans taslağı hazır |
+| TLS + gateway dağıtımı | Sunucu erişimi gerekiyor; `deploy/` hazır ve `YayinKatmaniTestleri` ile kapıya bağlı |
+| Offsite yedek deposu (NAS/rclone) | rclone köprüsü hazır (`--sync-offsite`); depo hesabı ve cron sizin tarafınızda |
+| Ödeme sağlayıcı adaptörü | `generic` + `stripe` adaptörleri ve imza testleri hazır; sağlayıcı hesabı/anahtarı sizin tarafınızda |
+| `kvkk@harezmi.com.tr` kutusu | Açılacak ve izlenecek; envanter ucu hazır |
+| LICENSE hukuki incelemesi | Tescilli lisans + `NOTICE.md` envanteri hazır; AGPL (`pymupdf`) kararı hukuk/ürün sahibinde |
 
 

@@ -494,3 +494,50 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   koşusu da yeşil: Python regresyon, yayın ön denetimi, tasarım DOM ve
   Playwright duman işlerinin dördü de geçti.
 
+### 8.7 Dış işlerin kod tarafı: ödeme adaptörü, offsite, KVKK, lisans — 2.12.2026
+
+Yayın değerlendirmesindeki açık kalemlerden dördü **kod tarafında** kapatıldı;
+kalan kısım hesap/satın alma ve hukuki karar.
+
+- **P0-3 (ödeme):** `backend/app/payment_adapters.py` eklendi. `generic`
+  adaptörü mevcut HMAC sözleşmesini korur; `stripe` adaptörü
+  `Stripe-Signature: t=..,v1=..` imzasını doğrular ve
+  `checkout.session.completed` / `invoice.paid` / `invoice.payment_succeeded`
+  / `payment_intent.succeeded` olaylarını iç olaylara çevirir. Webhook ucu
+  sağlayıcıyı `X-Harezmi-Payment-Provider` başlığından (yoksa
+  `Stripe-Signature` varlığından) seçer; bilinmeyen sağlayıcı `422`, imza
+  hatası `401`, sır yoksa `503` döner. `GET /api/web/payments/status` adaptör
+  kataloğunu listeler. Adaptörü test edilmemiş sağlayıcı yayına çıkamaz
+  (`OdemeAdaptoruKapsamiTestleri`).
+- **Offsite yedek:** `backend/app/backup_offsite.py` + `backup --sync-offsite`.
+  Kopyalama `rclone copy --checksum --immutable` (yalnızca `web_projects-*`),
+  doğrulama `rclone check --one-way`; hata `status=error` + çıkış kodu `1`.
+  Preflight uzak hedef tanımlıysa biçimi ve rclone ikili dosyasını denetler,
+  tanımlı değilse bilgi satırı yazar. Testler sahte runner kullanır → CI'da
+  rclone kurulumu gerekmez.
+- **KVKK:** `GET /api/web/privacy/envanter` yedi kayıtlık işleme envanterini
+  (amaç, dayanak, saklama, imha, işleyen dosya) döndürür; süreler ortamdan
+  okunur. `test_privacy_inventory.py` kaynak dosyaların varlığını da doğrular,
+  yani envanter "kaynağı olmayan bir söz" hâline gelemez. `kvkk@` kutusunun
+  açılması hâlâ operasyonel iştir.
+- **Lisans (LICENSE incelemesi girdisi):** `NOTICE.md` + `lisanslar.py`
+  (`--check`). Envanter iki gerçek bulguyu ortaya çıkardı: `pymupdf`
+  **AGPL-3.0** (tescilli lisansla uyum için Artifex ticari lisansı veya
+  alternatif gerekli) ve `ifcopenshell` **LGPL-3.0** (değiştirilmeden, ayrı
+  süreçte kullanım). Gerekçeler ve kapatma planları kod içinde
+  (`KABUL_EDILEN_SAPMALAR`) ve `NOTICE.md` §3'te yazılı; gate testi kaydın
+  gerekçesiz silinmesini engeller. Bu, hukuki incelemenin başlangıç girdisidir;
+  karar hukuk/ürün sahibindedir.
+- **Yayın katmanı:** `YayinKatmaniTestleri` (7 test) Caddyfile/compose/env
+  örneğindeki güvenlik sözleşmesini kilitler: HSTS + `-Server`,
+  `X-Harezmi-Gateway`/`X-Harezmi-User` enjeksiyonu, `header_up -Authorization`,
+  uygulamanın yalnızca `127.0.0.1:8000`'de kalması, proxy'nin yalnızca 80/443
+  açması, `${HAREZMI_GATEWAY_SECRET:?}` zorunluluğu, `.env` sırlarının depoya
+  girmemesi. Sunucuya kurulum yine sizin tarafınızda; ama talimat sessizce
+  bozulamaz.
+- **Playwright e2e:** üçüncü senaryo eklendi (konfor motoru): form Türkçe
+  etiketlerle açılıyor (ham `hava_sicakligi_c` görünmüyor), hesap sonrası uzman
+  PDF düğmesi etkinleşiyor ve indirilen dosya `%PDF` + 2 KB'dan büyük.
+- **Testler:** tam paket **355/355 OK** (298 sn); yayın kapısı **33/33**
+  (8 sınıf); `lisanslar --check` çıkış kodu `0`; e2e yerelde **3/3**.
+
