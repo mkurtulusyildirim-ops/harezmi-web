@@ -1,3 +1,4 @@
+import os
 import uvicorn
 import webbrowser
 import threading
@@ -9,6 +10,31 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
+
+
+def load_env_file(path: Path) -> None:
+    """``.env`` değerlerini süreç ortamına ekler (var olan değerleri ezmez).
+
+    Proje ``python-dotenv`` kullanmaz; bu küçük okuyucu yerel çalıştırmada
+    mod, gateway sırrı ve yedek şifreleme parolası gibi ayarların geçerli
+    olmasını sağlar. ``KEY=VALUE`` satırları okunur; ``#`` ile başlayan
+    satırlar yorumdur.
+    """
+    try:
+        satirlar = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in satirlar:
+        raw = line.strip()
+        if not raw or raw.startswith("#") or "=" not in raw:
+            continue
+        key, value = raw.split("=", 1)
+        key = key.strip()
+        if key and key not in os.environ:
+            os.environ[key] = value.strip()
+
+
+load_env_file(BASE_DIR / ".env")
 
 # Windows'ta yönlendirilmiş çıktı cp1254 olabildiğinden emoji/Unicode baskısı
 # UnicodeEncodeError ile sunucuyu düşürmesin.

@@ -292,6 +292,11 @@ Proje klasöründe:
 .\venv\Scripts\python.exe run_app.py
 ```
 
+`run_app.py` aynı dizindeki `.env` dosyasını yükler (var olan ortam değişkenlerini
+ezmez; `python-dotenv` bağımlılığı yoktur). Böylece `HAREZMI_MODE`,
+`HAREZMI_BACKUP_ENCRYPTION` ve `HAREZMI_BACKUP_PASSPHRASE` gibi ayarlar yerel
+çalıştırmada da geçerlidir. `.env` yoksa uygulama yine açılır (yerel mod).
+
 Tarayıcı: http://127.0.0.1:8000/
 
 Kurulum yeniden yapılacaksa `venv\Scripts\python.exe -m pip install -r requirements-web.txt` kullanın.
