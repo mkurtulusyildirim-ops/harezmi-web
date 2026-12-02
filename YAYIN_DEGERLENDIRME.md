@@ -438,9 +438,10 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   aşamaları ve boş proje reddi, kimyasal kilit, AHU/VRF aşamaları, IGK birimi,
   doğrulanmış doz kütle/yoğunluk zinciri, DXF uzunluk/alan/blok/birim, IFC açık
   birim ve yinelenen boyut, taslak + rapor, boşluk/Unicode yedek yolu).
-- **Kalan dış iş:** `origin` uzak deposu (CI ilk koşusu), DNS/TLS/gateway
-  dağıtımı, offsite yedek deposu, ödeme sağlayıcı adaptörü ve `kvkk@` kutusu —
-  hepsi `YAYIN_OPERASYON.md` §0 ve §13'te listelidir.
+- **Kalan dış iş:** DNS/TLS/gateway dağıtımı, offsite yedek deposu, ödeme
+  sağlayıcı adaptörü ve `kvkk@` kutusu — hepsi `YAYIN_OPERASYON.md` §0 ve §13'te
+  listelidir. Uzak depo (`origin`) 2.12.2026'da tanımlandı; ilk CI koşusu
+  `fc71771` ile tetiklendi, sonucu GitHub Actions'ta izlenecek.
 
 ### 8.6 Uygunluk kaydı ve yayın kapısı — 2.12.2026
 
@@ -478,5 +479,7 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   limiti) denetler.
 - **Testler:** tam paket `python -m unittest discover -s tests\web -p "test_*.py"`
   → **296/296 OK**; `python -m unittest tests.web.test_release_gate -v` → 17/17
-  OK; `module_docs.dogrula()` boş liste.
+  OK; `module_docs.dogrula()` boş liste. Yerel CI eşdeğerleri de temiz:
+  `compileall backend tests` hatasız, tasarım DOM **12/12**, yük dumanı
+  80 istek / 0 hata (206 rps, p95 138 ms).
 

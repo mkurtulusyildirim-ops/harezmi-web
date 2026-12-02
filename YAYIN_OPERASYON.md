@@ -14,7 +14,7 @@ komutlardaki yolu güncelleyin.
 | # | Karar | Durum |
 |---|---|---|
 | 1 | Lisans türü | `LICENSE` eklendi (tescilli/ticari). Hukuki inceleme önerilir. |
-| 2 | Uzak depo (`origin`) | Sizin vereceğiniz URL bekleniyor; CI bu adımla çalışır. |
+| 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026` (CI GitHub Actions'ta). |
 | 3 | Alan adı + DNS | `harezmi.com.tr` (A/AAAA), `harezmi.com` yönlendirme. |
 | 4 | TLS sonlandırma | Caddy/nginx; sertifika iki adı da kapsar. |
 | 5 | Oturum/gateway katmanı | `X-Harezmi-Gateway` + `X-Harezmi-User` başlıklarını üreten katman. |
@@ -325,11 +325,11 @@ sağlayıcı panelinde aynı yapın, `preflight` çıktısında `payment_secret`
 **yayın ön denetimi** (fixture üretim ortamıyla `preflight --strict`, ardından
 `drill --json` ile fail-closed erişim tatbikatı; boş gateway sırrının ve takılı
 olmayan offsite dizinin hata verdiğini doğrular), tasarım/DOM denetimi ve
-Playwright tarayıcı testleri. Uzak depo tanımlanınca:
+Playwright tarayıcı testleri. Uzak depo tanımlıdır; yeni bir klonda:
 
 ```bash
-git remote add origin git@github.com:<kullanici>/<depo>.git
-git push -u origin main
+git remote -v                     # origin tanımlı mı?
+git push -u origin main           # değilse: git remote add origin <URL>
 ```
 
 CI yeşil olmadan yayına almayın; yerelde aynı kapılar:
@@ -375,7 +375,7 @@ Yayından önce sırayla işaretleyin:
 
 | Kalem | Durum |
 |---|---|
-| Uzak depo / CI ilk çalıştırma | `origin` adresi bekleniyor |
+| Uzak depo / CI ilk çalıştırma | `origin` tanımlı; ilk koşu `fc71771` ile tetiklendi, sonuç GitHub Actions'ta izlenecek |
 | Alan adı satın alma ve DNS | Sizin işlemleriniz |
 | TLS + gateway dağıtımı | Sunucu erişimi gerekiyor |
 | Offsite yedek deposu (NAS/rclone) | Kurulum ve aylık doğrulama |
