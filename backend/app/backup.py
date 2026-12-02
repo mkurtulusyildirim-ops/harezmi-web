@@ -8,10 +8,13 @@
     python -m backend.app.backup --verify data/backups/web_projects-....sqlite3
     python -m backend.app.backup --restore data/backups/web_projects-....sqlite3
     python -m backend.app.backup --decrypt data/backups/web_projects-....sqlite3.enc --out /tmp/yedek.sqlite3
+    python -m backend.app.backup --sync-offsite
 
 Zamanlanmış görev/cron için ``--create`` kullanın. Offsite hedefi
 ``HAREZMI_BACKUP_OFFSITE_DIR`` ile verilir (takılı disk, NAS veya rclone
-tarafından senkronize edilen bir dizin).
+tarafından senkronize edilen bir dizin). Yedekleri **başka bir konuma** çıkarmak
+için ``--sync-offsite`` rclone ile uzak depoya kopyalar ve ``rclone check`` ile
+doğrular (``HAREZMI_BACKUP_RCLONE_REMOTE``; bkz. ``backup_offsite``).
 
 ``HAREZMI_BACKUP_ENCRYPTION=required`` iken yedekler AES-256-GCM ile şifrelenir
 (``.sqlite3.enc``) ve parola ``HAREZMI_BACKUP_PASSPHRASE`` ile verilir.
@@ -44,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--verify", nargs="?", const="", metavar="DOSYA", help="Yedek bütünlüğünü doğrula")
     group.add_argument("--restore", metavar="DOSYA", help="Doğrulanmış yedeği canlı veritabanına geri yükle")
     group.add_argument("--decrypt", metavar="DOSYA", help="Şifreli yedeği düz metne çöz (--out ile)")
+    group.add_argument("--sync-offsite", action="store_true",
+                       help="Yedekleri rclone ile uzak depoya kopyala ve doğrula")
     parser.add_argument("--out", metavar="DOSYA", help="--decrypt için hedef dosya")
     args = parser.parse_args(argv)
     storage.init()
@@ -59,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
         # ``nargs='?'`` yüzünden argümansız kullanımda değer '' olur; ``elif
         # args.verify`` bunu yanlışlıkla "işlem seçilmedi" sayıyordu.
         result = storage.verify_backup(args.verify) if args.verify else storage.verify_backups()
+    elif args.sync_offsite:
+        from . import backup_offsite
+        try:
+            result = backup_offsite.senkron()
+        except backup_offsite.OffsiteHatasi as exc:
+            print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False, indent=2))
+            return 1
     elif args.decrypt:
         from . import backup_crypto
         source = Path(args.decrypt)

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -205,6 +206,32 @@ def _check_backups(results, env):
                'Bağlama noktasını (mount) ve izinleri denetleyin.')
 
 
+def _check_backup_remote(results, env):
+    """rclone uzak hedefi: tanımlıysa biçim ve çalıştırılabilir dosya denetlenir."""
+    from . import backup_offsite
+    ayar = backup_offsite.ayarlar(env)
+    if not ayar['remote']:
+        # Uzak hedef tanımlamamak tek başına yapılandırma hatası değildir: offsite
+        # kopya bağlı disk/NAS üzerinden alınıyor olabilir. Kullanıcı rclone
+        # hedefi tanımlarsa biçim ve ikili dosya denetlenir (aşağıda).
+        _check(results, 'backup_remote', 'ok',
+               'rclone uzak hedefi tanımlı değil; offsite kopya yerel/bağlı hedefe alınıyor.',
+               'Farklı konumdaki bir depo için HAREZMI_BACKUP_RCLONE_REMOTE verin.')
+        return
+    sorunlar = [s for s in backup_offsite.dogrula(ayar) if 'RCLONE_REMOTE' in s or 'BIN' in s]
+    if sorunlar:
+        _check(results, 'backup_remote', 'error', f'rclone hedefi geçersiz: {sorunlar[0]}',
+               'Biçim: "uzak:yol" (ör. b2:harezmi-yedek).')
+        return
+    binary = ayar['binary']
+    yol = binary if Path(binary).is_file() else shutil.which(binary)
+    if not yol:
+        _check(results, 'backup_remote', 'error', f'rclone çalıştırılabilir dosyası yok: {binary}',
+               'rclone kurun veya HAREZMI_BACKUP_RCLONE_BIN ile tam yolu verin.')
+        return
+    _check(results, 'backup_remote', 'ok', f'rclone uzak hedefi: {ayar["remote"]} ({yol})')
+
+
 def _check_retention(results, env):
     raw = (env.get('HAREZMI_BACKUP_KEEP_DAYS') or '30').strip()
     try:
@@ -274,6 +301,7 @@ def run(environ=None, db_path=None):
     _check_payment(results, env)
     _check_privacy(results, env)
     _check_backups(results, env)
+    _check_backup_remote(results, env)
     _check_retention(results, env)
     _check_database(results, db_path or (ROOT / 'data' / 'web_projects.sqlite3'))
     _check_runtime(results, env)

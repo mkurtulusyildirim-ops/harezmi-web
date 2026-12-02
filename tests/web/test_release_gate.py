@@ -10,6 +10,7 @@ Bu test üç şeyi birden denetler:
 import importlib
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -278,3 +279,144 @@ class MotorRaporZinciriTestleri(unittest.TestCase):
                     veri = yol.read_bytes()
                     self.assertTrue(veri.startswith(b"%PDF"), anahtar)
                     self.assertGreater(len(veri), 2000, anahtar)
+
+
+class YayinKatmaniTestleri(unittest.TestCase):
+    """`deploy/` ve üretim ortam örneği: TLS, kimlik sınırı ve sır hijyeni.
+
+    Bu sınıf, "sunucuda şu komutları çalıştırın" talimatının sessizce
+    bozulmasını engeller: Caddy TLS'i sonlandırmalı, gateway başlıklarını
+    enjekte etmeli, uygulama portu internete açılmamalı ve `.env.production`
+    örneği kapının istediği anahtarları taşımalı.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.caddy = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+        cls.proxy = (ROOT / "deploy" / "compose.proxy.yml").read_text(encoding="utf-8")
+        cls.pilot = (ROOT / "compose.pilot.yml").read_text(encoding="utf-8")
+        cls.ornek = (ROOT / ".env.production.example").read_text(encoding="utf-8")
+        cls.gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+
+    def test_caddy_tls_ve_guvenlik_basliklari(self):
+        for satir in ('Strict-Transport-Security', 'X-Content-Type-Options',
+                      'Referrer-Policy', '-Server', 'reverse_proxy mek:8000'):
+            with self.subTest(satir=satir):
+                self.assertIn(satir, self.caddy)
+        self.assertIn('{$HAREZMI_DOMAIN:', self.caddy)
+        self.assertIn('email {$HAREZMI_ACME_EMAIL:', self.caddy)
+
+    def test_caddy_gateway_basliklarini_enjekte_eder(self):
+        self.assertIn('X-Harezmi-Gateway {$HAREZMI_GATEWAY_SECRET}', self.caddy)
+        self.assertIn('X-Harezmi-User {http.auth.user.id}', self.caddy)
+        self.assertIn('header_up -Authorization', self.caddy)
+        self.assertIn('basic_auth', self.caddy)
+        # Sağlık uçları kimlik istemez; bunlar dışında her istek kimliklidir.
+        self.assertIn('@health path /healthz /readyz /api/health', self.caddy)
+
+    def test_uygulama_portu_internete_acilmaz(self):
+        self.assertIn('127.0.0.1:8000:8000', self.pilot)
+        self.assertNotIn('"8000:8000"', self.pilot)
+        self.assertNotIn('0.0.0.0:8000', self.pilot)
+        # Proxy katmanı yalnızca 80/443 açar.
+        for satir in ('"80:80"', '"443:443"', '"443:443/udp"'):
+            with self.subTest(satir=satir):
+                self.assertIn(satir, self.proxy)
+
+    def test_proxy_gateway_sirrini_zorunlu_tutar(self):
+        self.assertIn('${HAREZMI_GATEWAY_SECRET:?', self.proxy)
+        self.assertIn('no-new-privileges:true', self.proxy)
+        self.assertIn('condition: service_healthy', self.proxy)
+
+    def test_ortam_ornegi_kapinin_istedigi_anahtarlari_tasir(self):
+        beklenen = ('HAREZMI_MODE', 'HAREZMI_GATEWAY_SECRET', 'MEK_ADMIN_USERS',
+                    'HAREZMI_BACKUP_KEEP_DAYS', 'HAREZMI_BACKUP_ENCRYPTION',
+                    'HAREZMI_BACKUP_PASSPHRASE', 'HAREZMI_BACKUP_RCLONE_REMOTE',
+                    'HAREZMI_PAYMENT_SECRET', 'HAREZMI_PRIVACY_CONTACT',
+                    'HAREZMI_PRIVACY_VERSION', 'HAREZMI_DOMAIN', 'HAREZMI_BASIC_AUTH')
+        for anahtar in beklenen:
+            with self.subTest(anahtar=anahtar):
+                self.assertIn(anahtar, self.ornek)
+
+    def test_sirlar_depoya_girmez(self):
+        self.assertIn('.env', self.gitignore)
+        self.assertIn('.env.*', self.gitignore)
+        self.assertIn('!.env.production.example', self.gitignore)
+        for sizinti in ('HAREZMI_GATEWAY_SECRET=0123456', 'HAREZMI_BACKUP_PASSPHRASE=ci-'):
+            with self.subTest(sizinti=sizinti):
+                self.assertNotIn(sizinti, self.ornek)
+
+
+class LisansEnvanteriTestleri(unittest.TestCase):
+    """Üçüncü taraf lisans envanteri kapıya bağlıdır (hukuki inceleme girdisi)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from backend.app import lisanslar as L
+        cls.L = L
+        cls.envanter = L.envanter()
+        cls.notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
+
+    def test_envanter_temiz(self):
+        self.assertEqual(self.L.denetle(), [],
+                         "Bağımlılık lisansı kayıtsız veya gerekçesiz copyleft")
+
+    def test_her_bagimlilik_lisansli(self):
+        for paket in self.L.gereksinimler():
+            with self.subTest(paket=paket["paket"]):
+                self.assertIn(paket["paket"], self.L.LISANSLAR)
+                self.assertNotEqual(self.L.LISANSLAR[paket["paket"]].strip(), "")
+
+    def test_notice_tum_paketleri_listeler(self):
+        for kalem in self.envanter["kalemler"]:
+            with self.subTest(paket=kalem["paket"]):
+                self.assertIn(kalem["paket"], self.notice)
+
+    def test_sapma_kayitlari_gerekceli(self):
+        self.assertTrue(self.L.KABUL_EDILEN_SAPMALAR,
+                        "En az bir sapma (AGPL/LGPL) kayıtlı olmalı")
+        for paket, kayit in self.L.KABUL_EDILEN_SAPMALAR.items():
+            for alan in ("gerekce", "kapatma", "sorumlu"):
+                with self.subTest(paket=paket, alan=alan):
+                    self.assertTrue(kayit.get(alan, "").strip(), f"{paket}: {alan} boş")
+
+    def test_copyleft_kayitlari_gorunur(self):
+        """AGPL'li paket 'yasak' işaretlenmeli; sapma kaydı olmadan geçemez."""
+        kalem = next(k for k in self.envanter["kalemler"] if k["paket"] == "pymupdf")
+        self.assertTrue(kalem["yasak"])
+        self.assertIsNotNone(kalem["sapma"])
+        self.assertIn("pymupdf", self.notice)
+
+    def test_license_tescilli_ve_notice_baglantili(self):
+        lisans = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        # Başlıktaki "İ" birleşik noktalı yazılmış olabilir; karşılaştırma
+        # aksan-bağımsız yapılır (aksi halde test dosya biçimine takılır).
+        duz = unicodedata.normalize("NFKD", lisans).encode("ascii", "ignore").decode().lower()
+        self.assertIn("tescilli", duz)
+        self.assertIn("NOTICE.md", lisans, "Lisans, üçüncü taraf envanterine işaret etmeli")
+        self.assertIn("backend.app.lisanslar", lisans)
+        self.assertIn("Üçüncü taraf", self.notice)
+        self.assertIn("backend.app.lisanslar", self.notice)
+
+
+class OdemeAdaptoruKapsamiTestleri(unittest.TestCase):
+    """Her ödeme sağlayıcısı adaptörü test edilmiş olmalı (yeni adaptör sessizce giremez)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from backend.app import payment_adapters as A
+        cls.A = A
+        cls.test_metni = (ROOT / "tests" / "web" / "test_payment_adapters.py").read_text(encoding="utf-8")
+
+    def test_her_saglayici_test_edilmis(self):
+        for ad in sorted(self.A.SAGLAYICILAR):
+            with self.subTest(saglayici=ad):
+                self.assertIn(f'"{ad}"', self.test_metni, f"{ad} adaptörü testlerde geçmiyor")
+
+    def test_varsayilan_saglayici_kayitli(self):
+        self.assertEqual(self.A.VARSAYILAN_SAGLAYICI, "generic")
+        self.assertIn(self.A.VARSAYILAN_SAGLAYICI, self.A.SAGLAYICILAR)
+        for anahtar, saglayici in self.A.SAGLAYICILAR.items():
+            with self.subTest(saglayici=anahtar):
+                self.assertEqual(saglayici.anahtar, anahtar)
+                self.assertTrue(saglayici.olay_tipleri)

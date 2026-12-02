@@ -3,6 +3,7 @@
 // Sunucu:   .\venv\Scripts\python.exe run_app.py
 // Çalıştır: npx playwright test
 const { test, expect } = require('@playwright/test');
+const fs = require('fs');
 
 const baseURL = process.env.HAREZMI_BASE_URL || 'http://127.0.0.1:8000';
 
@@ -29,4 +30,36 @@ test('PDF/DXF denetim ekranı ve erişilebilirlik bağlantısı', async ({ page 
   await expect(page.locator('input[type=file][accept=".dxf,.dwg"]')).toHaveAttribute('accept', '.dxf,.dwg');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
+});
+
+// Yeni hesap motoru: form -> hesapla -> uzman PDF indir.
+// Sekme 3 (konfor) doğrudan modül bağlantısıyla açılır; form etiketleri
+// Türkçe olmalı (ham anahtar adı görünmemeli) ve hesap sonrası uzman PDF
+// düğmesi gerçek bir PDF üretmelidir.
+test('konfor motoru form, hesap ve uzman PDF akışı', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto(baseURL + '/sekme3?module=konfor-pmv_ppd');
+  const form = page.locator('#calculation-form');
+  await expect(form).toBeVisible();
+  await expect(form).toContainText('Hava sıcaklığı (°C)');
+  await expect(form).not.toContainText('hava_sicakligi_c');
+
+  const expert = page.locator('#download-expert');
+  await expect(expert).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Hesapla ve Kaydet →' }).click();
+  await expect(expert).toBeEnabled({ timeout: 20000 });
+  await expect(page.locator('#result-view')).toContainText('PMV');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    expert.click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('mek-uzman-rapor.pdf');
+  const dosya = await download.path();
+  const veri = fs.readFileSync(dosya);
+  expect(veri.subarray(0, 4).toString()).toBe('%PDF');
+  expect(veri.length).toBeGreaterThan(2000);
+  expect(errors).toEqual([]);
 });

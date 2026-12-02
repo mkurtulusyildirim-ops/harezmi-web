@@ -1,31 +1,35 @@
 """İmzalı ödeme sağlayıcı webhook'u.
 
-Sağlayıcıya özgü imza biçimi değişebilir. Bu uç, sağlayıcı adaptörünün
-ürettiği ortak olayı kabul eder::
+Sağlayıcıya özgü imza ve gövde biçimi ``payment_adapters`` içinde çözülür.
+Adaptör katmanı ham olayı ortak biçime çevirir::
 
     POST /api/web/payments/webhook
+    X-Harezmi-Payment-Provider: generic | stripe   (isteğe bağlı; yoksa tanınır)
+
+    # generic (varsayılan):
     X-Harezmi-Payment-Timestamp: <unix saniye>
     X-Harezmi-Payment-Signature: sha256=<hmac_sha256(secret, timestamp + "." + raw_body)>
 
+    # stripe:
+    Stripe-Signature: t=<unix>,v1=<hmac_sha256(secret, "<t>." + raw_body)>
+
 Tutar ve plan doğrulaması ``commercial.activate_verified_payment`` içinde
-yeniden yapılır. Aynı ``event_id`` ikinci kez abonelik/Kota üretmez.
+yeniden yapılır. Aynı ``event_id`` ikinci kez abonelik/kota üretmez; bu yüzden
+sağlayıcı yeniden gönderimleri (retry) güvenlidir.
 """
 from __future__ import annotations
 
-import hashlib
-import hmac
 import json
 import os
-import time
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import commercial as C, storage
+from . import commercial as C, payment_adapters as A, storage
 
 router = APIRouter(prefix="/api/web/payments", tags=["payments"])
 TOLERANCE = 300
-EVENT_TYPES = {"subscription.paid", "subscription.renewed", "payment.succeeded"}
+EVENT_TYPES = set(A.OLAY_TIPLERI)
 
 
 class PaymentEvent(BaseModel):
@@ -51,12 +55,8 @@ def enabled() -> bool:
 
 
 def _signature(secret_value: str, timestamp: str, body: bytes) -> str:
-    digest = hmac.new(
-        secret_value.encode("utf-8"),
-        timestamp.encode("ascii") + b"." + body,
-        hashlib.sha256,
-    ).hexdigest()
-    return f"sha256={digest}"
+    """Geriye dönük yardımcı: generic imza biçimini üretir."""
+    return A.genel_imza(secret_value, timestamp, body)
 
 
 def _tolerance() -> int:
@@ -71,7 +71,10 @@ def payment_status():
     return {
         "enabled": enabled(),
         "webhook": "/api/web/payments/webhook",
-        "signature": "HMAC-SHA256(timestamp + '.' + raw_body)",
+        "signature": "HMAC-SHA256(timestamp + '.' + raw_body) veya Stripe-Signature (t/v1)",
+        "provider_header": A.SAGLAYICI_BASLIGI,
+        "providers": A.katalog(),
+        "default_provider": A.VARSAYILAN_SAGLAYICI,
         "tolerance_seconds": _tolerance(),
         "plans": {key: {"label": value["label"], "price_tl": value["price"], "limit_per_tab": value["limit"]}
                   for key, value in C.plan_catalog().items()},
@@ -87,24 +90,23 @@ async def payment_webhook(request: Request):
     body = await request.body()
     if len(body) > 64 * 1024:
         raise HTTPException(413, "Ödeme olayı en fazla 64 KB olabilir.")
-    timestamp = (request.headers.get("X-Harezmi-Payment-Timestamp") or "").strip()
-    signature = (request.headers.get("X-Harezmi-Payment-Signature") or "").strip()
-    if not timestamp or not signature:
-        raise HTTPException(401, "Ödeme imzası ve zaman damgası zorunludur.")
     try:
-        event_time = int(timestamp)
-    except ValueError as exc:
-        raise HTTPException(401, "Ödeme zaman damgası geçersiz.") from exc
-    if abs(time.time() - event_time) > _tolerance():
-        raise HTTPException(401, "Ödeme olayı zaman aşımına uğradı; yeniden gönderin.")
-    expected = _signature(secret_value, timestamp, body)
-    if not hmac.compare_digest(expected, signature):
-        raise HTTPException(401, "Ödeme imzası doğrulanamadı.")
+        saglayici = A.secim(request.headers)
+    except A.AdaptorHatasi as exc:
+        raise HTTPException(422, str(exc)) from exc
+    gecerli, mesaj = saglayici.imza_dogrula(secret_value, request.headers, body)
+    if not gecerli:
+        raise HTTPException(401, mesaj)
     try:
         payload = json.loads(body.decode("utf-8"))
-        event = PaymentEvent.model_validate(payload)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise HTTPException(422, f"Ödeme olayı okunamadı: {exc}") from exc
+    try:
+        event = PaymentEvent.model_validate(A.olay_uret(saglayici, payload))
+    except A.AdaptorHatasi as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, f"Ödeme olayı doğrulanamadı: {exc}") from exc
     if event.event_type not in EVENT_TYPES:
         raise HTTPException(422, "Desteklenmeyen ödeme olayı.")
     if event.currency.upper() != "TRY":
@@ -126,6 +128,6 @@ async def payment_webhook(request: Request):
         "event_id": event.event_id,
         "user_id": event.user_id,
         "plan": event.plan.strip().lower(),
-        "provider": event.provider,
+        "provider": event.provider or saglayici.anahtar,
         "idempotent": True,
     }

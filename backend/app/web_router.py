@@ -56,6 +56,7 @@ def _privacy_payload():
                      'payment_events':'Yasal muhasebe saklama süresi (10 yıl)','access_logs_days':_env_int('HAREZMI_LOG_BACKUP_COUNT',7)},
         'rights':['bilgi alma','düzeltme','silme','işlemeye itiraz','rızanın geri alınması','veri taşınabilirliği'],
         'delete_endpoint':'DELETE /api/web/account (X-Harezmi-Confirm: DELETE-MY-DATA)',
+        'inventory_endpoint':'/api/web/privacy/envanter',
         'voice_consent_required':_voice_consent_required(),
         'note':'Ses profili biyometrik sertifika değildir; yalnızca proje bazlı hafif doğrulama içindir.',
     }
@@ -610,6 +611,13 @@ def project_revision_restore(revision:int,request:Request):
 def privacy_info():
     """KVKK aydınlatma/ilke özeti ve saklama süreleri."""
     return _privacy_payload()
+
+
+@router.get('/api/web/privacy/envanter')
+def privacy_inventory():
+    """KVKK veri işleme envanteri (amaç, dayanak, saklama, imha, kaynak kod)."""
+    from . import privacy as P
+    return P.envanter()
 
 
 @router.delete('/api/web/account')

@@ -24,6 +24,8 @@ Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
    (örneğin FastAPI, Uvicorn, python-docx, openpyxl, three.js). Bu bileşenlerin
    lisans metinleri ilgili paketlerde, `requirements-web.txt` / `package.json`
    bağımlılık listelerinde ve `static/js/three/LICENSE` dosyasında yer alır.
+   Güncel envanter ve bilinçli kabul edilen sapmalar `NOTICE.md` dosyasındadır
+   (`python -m backend.app.lisanslar --check`).
    Çelişki halinde üçüncü taraf lisansı o bileşen için önceliklidir.
 
 5. GARANTİ REDDİ
