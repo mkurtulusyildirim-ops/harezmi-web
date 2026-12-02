@@ -11,14 +11,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements-web.txt .
 RUN pip install --no-cache-dir -r requirements-web.txt
-COPY backend backend
-COPY templates templates
-COPY static static
-ENV HAREZMI_MODE=production
 # Konteyner root olarak çalışmaz. Kalıcı dizin adlandırılmış volume ile
 # bağlandığında Docker boş volume'e bu sahipliği kopyalar.
 RUN useradd --system --uid 10001 --create-home --home-dir /home/mek mek \
     && mkdir -p /app/data && chown mek:mek /app/data
+COPY backend backend
+COPY templates templates
+COPY static static
+ENV HAREZMI_MODE=production
+# `backend/config.py` içe aktarılırken `backend/logs`, `backend/projeler` ve
+# `backend/data` alt dizinlerini yaratır. Bu dizinler git'te izlenmediği için
+# temiz bir `git clone` sonrası imajda yoklardı; konteyner
+# `PermissionError: /app/backend/logs` ile ölüyordu. Yalnızca çalışma zamanı
+# dizinleri `mek` adına sahiplenilir; kod ağacı root'a ait ve salt-okunur kalır.
+RUN mkdir -p /app/backend/logs /app/backend/projeler /app/backend/data \
+    && chown -R mek:mek /app/backend/logs /app/backend/projeler /app/backend/data
 USER mek
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

@@ -5,3 +5,14 @@ data
 __pycache__
 *.sqlite3
 *.log
+# Çalışma zamanında oluşan yerel artefaktlar: imaja sızmasın (konteynerde
+# Dockerfile bunları mek kullanıcısı adına yeniden yaratır).
+backend/logs
+backend/projeler
+backend/data/vectordb
+backend/data/projects
+backend/data/ai
+backend/veritabani.db
+tests
+deploy
+.github

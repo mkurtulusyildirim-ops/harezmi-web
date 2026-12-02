@@ -3,6 +3,26 @@
 **Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
 (alternatif: `harezmi.com`).
 
+## 2 Aralık 2026 — üretim imajı: çalışma zamanı dizinleri `mek` adına
+
+- **Belirti:** Temiz bir klondan derlenen konteyner açılışta
+  `PermissionError: [Errno 13] Permission denied: '/app/backend/logs'` ile
+  ölüyordu (exit 3). Yerelde fark edilmiyordu, çünkü o dizinler makinede zaten
+  vardı ve imaja kopyalanıyordu.
+- **Neden:** `backend/config.py` içe aktarılırken `backend/logs`,
+  `backend/projeler` ve `backend/data` alt dizinlerini yaratır. Bu dizinler
+  git'te izlenmiyor; `Dockerfile` yalnızca `/app/data` dizinini `mek`
+  kullanıcısına veriyordu, `/app/backend` ise root'a aitti (uid 10001 yazamaz).
+- **Düzeltme:** `Dockerfile` artık üç çalışma zamanı dizinini açıkça oluşturup
+  `mek:mek` sahipliğine veriyor; **kod ağacı root'a ait ve salt-okunur kalıyor**.
+  `.dockerignore` de yerel artefaktları (`backend/logs`, `backend/projeler`,
+  `backend/data/vectordb`, `backend/data/projects`, `backend/data/ai`,
+  `backend/veritabani.db`) ve imaja girmesi gerekmeyen `tests/`, `deploy/`,
+  `.github/` dizinlerini dışarıda bırakıyor.
+- **Doğrulama:** `git archive HEAD` ile üretilen temiz bağlamdan (yalnızca
+  izlenen dosyalar) imaj derlendi: konteyner `healthy`, `/healthz` **200**,
+  `/readyz` **200** (`backups.encryption.active=true`), kimliksiz `/` **401**.
+
 ## 2 Aralık 2026 — yayın katmanı: Caddy TLS + kimlik sınırı
 
 - **Neden:** Uygulamanın kendi oturum katmanı yok; üretimde
