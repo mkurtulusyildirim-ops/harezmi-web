@@ -539,5 +539,7 @@ kalan kısım hesap/satın alma ve hukuki karar.
   etiketlerle açılıyor (ham `hava_sicakligi_c` görünmüyor), hesap sonrası uzman
   PDF düğmesi etkinleşiyor ve indirilen dosya `%PDF` + 2 KB'dan büyük.
 - **Testler:** tam paket **355/355 OK** (298 sn); yayın kapısı **33/33**
-  (8 sınıf); `lisanslar --check` çıkış kodu `0`; e2e yerelde **3/3**.
+  (8 sınıf); `lisanslar --check` çıkış kodu `0`; e2e yerelde **3/3**. GitHub
+  Actions run #11 (`0214640`) dört işle yeşil: Python regresyon, yayın ön
+  denetimi, tasarım DOM ve Playwright dumanı.
 

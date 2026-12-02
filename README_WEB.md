@@ -51,7 +51,8 @@ yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
 - **Doğrulama:** `python -m unittest discover -s tests\web -p "test_*.py"` →
   **355/355 OK** (2.12.2026, 298 sn); yayın kapısı tek başına
   `python -m unittest tests.web.test_release_gate -v` → **33/33 OK** (8 sınıf);
-  `python -m backend.app.lisanslar --check` → çıkış kodu `0`.
+  `python -m backend.app.lisanslar --check` → çıkış kodu `0`. GitHub Actions
+  run #11 (`0214640`) dört işle yeşil.
 
 ## 2 Aralık 2026 — uygunluk kaydı, standart senkronu ve yayın kapısı
 
