@@ -490,5 +490,7 @@ Bu alt bölüm, 8. maddedeki açık listesinin hangi kalemlerinin kapandığın�
   → **299/299 OK**; `python -m unittest tests.web.test_release_gate -v` → 19/19
   OK; `module_docs.dogrula()` boş liste. Yerel CI eşdeğerleri de temiz:
   `compileall backend tests` hatasız, tasarım DOM **12/12**, yük dumanı
-  80 istek / 0 hata (206 rps, p95 138 ms).
+  80 istek / 0 hata (209 rps, p95 118 ms). GitHub Actions `c5f3fc5` (run #9)
+  koşusu da yeşil: Python regresyon, yayın ön denetimi, tasarım DOM ve
+  Playwright duman işlerinin dördü de geçti.
 

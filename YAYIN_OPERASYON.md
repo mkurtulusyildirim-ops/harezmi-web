@@ -14,7 +14,7 @@ komutlardaki yolu güncelleyin.
 | # | Karar | Durum |
 |---|---|---|
 | 1 | Lisans türü | `LICENSE` eklendi (tescilli/ticari). Hukuki inceleme önerilir. |
-| 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026`. CI yeşil: `fc71771` ve `58a576f` koşuları başarılı (run #8). |
+| 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026`. CI yeşil: `fc71771`, `58a576f` (run #8) ve `c5f3fc5` (run #9) koşuları başarılı. |
 | 3 | Alan adı + DNS | `harezmi.com.tr` (A/AAAA), `harezmi.com` yönlendirme. |
 | 4 | TLS sonlandırma | Caddy/nginx; sertifika iki adı da kapsar. |
 | 5 | Oturum/gateway katmanı | `X-Harezmi-Gateway` + `X-Harezmi-User` başlıklarını üreten katman. |
@@ -375,7 +375,7 @@ Yayından önce sırayla işaretleyin:
 
 | Kalem | Durum |
 |---|---|
-| Uzak depo / CI ilk çalıştırma | `origin` tanımlı ve CI yeşil: `fc71771` + `58a576f` koşuları başarılı (run #8, 2.12.2026); sonraki her push otomatik denetleniyor |
+| Uzak depo / CI ilk çalıştırma | `origin` tanımlı ve CI yeşil: `fc71771` + `58a576f` (run #8) + `c5f3fc5` (run #9) başarılı — Python regresyon (299 test + yük dumanı), yayın ön denetimi, tasarım DOM ve Playwright duman işleri geçti |
 | Alan adı satın alma ve DNS | Sizin işlemleriniz |
 | TLS + gateway dağıtımı | Sunucu erişimi gerekiyor |
 | Offsite yedek deposu (NAS/rclone) | Kurulum ve aylık doğrulama |
