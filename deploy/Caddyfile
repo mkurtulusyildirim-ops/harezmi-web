@@ -14,7 +14,7 @@
 	email {$HAREZMI_ACME_EMAIL:admin@harezmi.com.tr}
 }
 
-{$HAREZMI_DOMAIN:app.harezmi.com.tr} {
+{$HAREZMI_DOMAIN:harezmi.com.tr} {
 	encode zstd gzip
 
 	header {
@@ -34,9 +34,22 @@
 	# Diğer her istek: kimlik doğrulaması zorunlu.
 	handle {
 		basic_auth {
-			# Ortam değişkeni biçimi: "kullanici $2a$14$hash"
-			# Üretmek için: docker run --rm caddy:2 caddy hash-password --plaintext 'PAROLA'
+			# Her satır bir hesap: "kullanici $2a$14$hash"
+			# Üretmek için (parola argv'ye yazılmasın, stdin'den okunur):
+			#   docker run --rm -i caddy:2 caddy hash-password
+			# veya depo kökünde: python -m deploy.kullanici_ekle <kullanici>
+			#
+			# Caddy ortam değişkenlerini ayrıştırmadan önce yerine koyar; bu yüzden
+			# bir değişken "kullanici hash" biçiminde tek satıra açılır. Boş
+			# değişken hiçbir token üretmez (o hesap tanımsız kalır). Birden çok
+			# kullanıcı için _2 .. _6 yuvaları kullanılır: her test kullanıcısı
+			# kendi kimliğini alır ve projeleri `project_owners` ile ayrışır.
 			{$HAREZMI_BASIC_AUTH}
+			{$HAREZMI_BASIC_AUTH_2}
+			{$HAREZMI_BASIC_AUTH_3}
+			{$HAREZMI_BASIC_AUTH_4}
+			{$HAREZMI_BASIC_AUTH_5}
+			{$HAREZMI_BASIC_AUTH_6}
 		}
 		reverse_proxy mek:8000 {
 			# Sır Caddyfile'a yazılmaz; ortamdan gelir.

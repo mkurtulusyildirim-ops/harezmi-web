@@ -1,0 +1,4 @@
+# Satır sonları: Linux'ta çalışan betikler LF olmalı.
+# CRLF ile gelen bir .sh "bad interpreter: /usr/bin/env bash^M" hatası verir.
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf

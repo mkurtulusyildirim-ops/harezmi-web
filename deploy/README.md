@@ -18,6 +18,10 @@ TLS sonlandırma ve kimlik doğrulama. Uygulamanın kendi oturum katmanı yoktur
 > **Not:** GitHub Pages bu uygulamayı çalıştıramaz (statik hosting). Tanıtım
 > sayfası GitHub Pages'te kalabilir; uygulama bir VPS'te çalışmalıdır.
 
+> **Hızlı yol:** Yayın günü adım adım ilerlemek için
+> [YAYIN_GUNU.md](YAYIN_GUNU.md) ve `./deploy/yayina_al.sh` betiğini kullanın.
+> Bu dosya ayrıntılı runbook'tur.
+
 ## 1. Sunucu
 
 - Ubuntu 24.04 (veya benzeri), 2 vCPU / 4 GB RAM / 40 GB disk (IFC/glTF
@@ -28,17 +32,26 @@ TLS sonlandırma ve kimlik doğrulama. Uygulamanın kendi oturum katmanı yoktur
 
 ## 2. DNS
 
-Alan adı kayıt sağlayıcınızda:
+Uygulama **kök alan adında** yayınlanır (`HAREZMI_DOMAIN=harezmi.com.tr`; `app.`
+gibi bir ön ek yok). Alan adı kayıt sağlayıcınızda:
 
 | Kayıt | Ad | Değer |
 |---|---|---|
-| A | `app.harezmi.com.tr` | VPS'in IPv4 adresi |
-| A | `harezmi.com.tr` | Tanıtım sayfası nerede ise (ör. GitHub Pages) |
+| A | `harezmi.com.tr` | VPS'in IPv4 adresi |
+| CNAME | `www` | Tanıtım sayfasının adresi (ör. GitHub Pages) — isteğe bağlı |
 
-**Önemli:** Şu an `harezmi.com.tr` GitHub Pages IP'lerine
-(`185.199.108.153`, `185.199.109.153`) bakıyor. Uygulamayı kök alan adında
-yayınlayacaksanız bu kayıtları da VPS'e çevirin; alt alan adı kullanacaksanız
-kök kaydı tanıtım sayfasında bırakın.
+**Dikkat:** `harezmi.com.tr` şu an GitHub Pages IP'lerine
+(`185.199.108.153`, `185.199.109.153`) bakıyorsa tanıtım sayfası kökte duruyor
+demektir. Kök A kaydını VPS'e çevirdiğinizde tanıtım sayfasını `www`'ye taşıyın
+(GitHub Pages'te `www` için CNAME kullanın). Aynı adres hem tanıtım sayfası hem
+uygulama olamaz.
+
+`www.harezmi.com.tr`'yi de uygulamaya yönlendirmek isterseniz Caddyfile'daki site
+adresine ekleyin — sertifika o ad için de alınır:
+
+```caddy
+{$HAREZMI_DOMAIN:harezmi.com.tr}, www.{$HAREZMI_DOMAIN:harezmi.com.tr} {
+```
 
 ## 3. Uygulamayı hazırla
 
@@ -55,19 +68,36 @@ HAREZMI_GATEWAY_SECRET=<64 hex>       # python -c "import secrets;print(secrets.
 HAREZMI_BACKUP_ENCRYPTION=required
 HAREZMI_BACKUP_PASSPHRASE=<en az 16 karakter; parola yöneticisinde saklayın>
 MEK_ADMIN_USERS=<temel kimlik doğrulama kullanıcı adı>
-HAREZMI_DOMAIN=app.harezmi.com.tr
+HAREZMI_DOMAIN=harezmi.com.tr
 HAREZMI_ACME_EMAIL=<izlenen e-posta>
-HAREZMI_BASIC_AUTH=<kullanıcı adı> <bcrypt hash>
+HAREZMI_BASIC_AUTH=<kullanıcı adı> $$2a$$14$$<bcrypt hash>
 ```
 
-Basic auth parolasının hash'i (parola komut geçmişine yazılmasın diye `read`):
+Hesap eklemek için betiği kullanın (parola üretir, hash'i üretir, `$$` kaçışını
+uygular, boş yuvaya yazar):
+
+```bash
+python3 -m deploy.kullanici_ekle <kullanici>       # --liste / --sil de var
+python3 -m deploy.kullanici_ekle <kullanici> --uygula   # + caddy'yi yeniler
+```
+
+**Neden `$$`?** Compose ortam dosyasındaki değerleri `${VAR}` gibi yorumlar;
+bcrypt özetindeki `$k` parçası boş değişken sanılıp silinir ve giriş hep 401
+döner. Her `$` karakteri `$$` olarak yazılır; Compose bunu tek `$`'a indirir.
+`./deploy/yayina_al.sh --kapilar` bu hatayı yayına çıkmadan yakalar.
+
+Elle hash gerekirse (parola komut geçmişine yazılmasın diye `read`):
 
 ```bash
 read -rsp 'Panel parolası: ' PANEL_PAROLA; echo
-HASH=$(docker run --rm caddy:2 caddy hash-password --plaintext "$PANEL_PAROLA")
-echo "HAREZMI_BASIC_AUTH=<kullanıcı> $HASH"   # çıktıyı .env.production'a yazın
+HASH=$(printf '%s\n' "$PANEL_PAROLA" | docker run --rm -i caddy:2 caddy hash-password)
+echo "HAREZMI_BASIC_AUTH=<kullanıcı> ${HASH//\$/\$\$}"   # çıktıyı .env.production'a yazın
 unset PANEL_PAROLA
 ```
+
+En fazla 6 hesap yuvası vardır (`HAREZMI_BASIC_AUTH`, `..._2` … `..._6`).
+Her test kullanıcısına **ayrı** hesap açın: proje izolasyonu basic-auth
+kullanıcı adına bağlıdır.
 
 **Kritik:** `HAREZMI_BASIC_AUTH` kullanıcı adı ile `MEK_ADMIN_USERS` **birebir
 aynı** olmalı; aksi halde giriş yapılır ama `/admin` 403 döner (fail-closed).
@@ -81,15 +111,25 @@ Erişim modeli (panelden de değiştirilebilir):
 
 ## 4. Kapılar (trafik açmadan önce)
 
+Tek komut (önerilen):
+
+```bash
+./deploy/yayina_al.sh --kapilar
+```
+
+Elle koşacaksanız:
+
 ```bash
 docker compose --env-file .env.production -f compose.pilot.yml build
 docker compose --env-file .env.production -f compose.pilot.yml run --rm mek \
-  python -m backend.app.preflight --strict
+  python -m backend.app.preflight
 docker compose --env-file .env.production -f compose.pilot.yml run --rm mek \
   python -m backend.app.drill --json
 ```
 
-`preflight --strict` çıkış kodu **0** olmalı (uyarılar kabul, hatalar değil).
+`preflight` çıkış kodu **0** olmalı: HATA varsa 1 döner. `--strict` uyarıları
+da hata sayar; yayın günü **kullanılmaz** (ör. izlenen bir KVKK adresi
+uyarısı yüzünden kapı kapanmasın), uyarılar gözden geçirilir.
 `drill` 18 kontrolün tamamında geçmeli.
 
 
@@ -105,11 +145,11 @@ docker compose --env-file .env.production \
 Doğrulama:
 
 ```bash
-curl -fsS https://app.harezmi.com.tr/healthz     # {"status":"ok",...}
-curl -fsS https://app.harezmi.com.tr/readyz      # backups.encryption.active=true
-curl -s -o /dev/null -w '%{http_code}\n' https://app.harezmi.com.tr/   # 401
+curl -fsS https://harezmi.com.tr/healthz     # {"status":"ok",...}
+curl -fsS https://harezmi.com.tr/readyz      # backups.encryption.active=true
+curl -s -o /dev/null -w '%{http_code}\n' https://harezmi.com.tr/   # 401
 curl -s -u "$KULLANICI:$PANEL_PAROLA" -o /dev/null -w '%{http_code}\n' \
-     https://app.harezmi.com.tr/                 # 200
+     https://harezmi.com.tr/                 # 200
 ```
 
 `/healthz`, `/readyz` ve `/api/health` bilerek kimliksizdir (izleme içindir).
@@ -159,10 +199,22 @@ Geri alma: `git checkout <önceki-sha>` + aynı `build`/`up -d` komutları. Veri
 
 ## 9. Doğrulanan sözleşme (bu depoda test edildi)
 
-- `deploy/Caddyfile` `caddy validate` ile geçerlidir.
+- `deploy/Caddyfile`, Caddy **2.11.9** (`caddy validate` + `caddy adapt`) ile
+  geçerlidir; ortam değişkenleri gerçek değerlerle ikame edilerek doğrulandı ve
+  birden çok hesap (admin + test kullanıcısı) tek `basic_auth` bloğunda
+  çözümlendi.
+- `kullanici_ekle.py` ile üretilen bcrypt özeti gerçek bir Caddy örneğinde
+  sınandı: kimliksiz → **401**, doğru parola → **200**, yanlış parola → **401**.
+- Compose, `env_file` değerlerini de `${VAR}`/`$VAR` gibi yorumlar: tek `$`
+  karakteri yendiği için (`$k` → boş) giriş hep 401 döner; bu yüzden her `$`
+  yerine `$$` yazılır ve Compose bunu konteynere **tek** `$` olarak verir.
+  `docker compose config` çıktısında `$$` görünmesi normaldir (Compose çıktıyı
+  yeniden kaçırır); kontrol, tek `$`'lı bir değerin `$$`'a dönüşmesidir.
+  `yayina_al.sh` kaçırılmamış `$` varsa yayına izin vermez.
 - Kimliksiz `/` → **401**; doğru basic auth → **200**; upstream `X-Harezmi-User`
   ve `X-Harezmi-Gateway` başlıklarını alır; `Authorization` başlığı uygulamaya
   taşınmaz.
 - Kimliksiz `/healthz` → **200** (izleme).
 - Uygulama kimliksiz isteği reddeder (401) ve onaysız kullanıcıyı 403 ile
   durdurur; bu davranış `python -m backend.app.drill` ile de doğrulanır.
+

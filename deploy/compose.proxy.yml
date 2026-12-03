@@ -23,9 +23,16 @@ services:
       - "443:443/udp"
     environment:
       # Değerler --env-file ile verilen .env.production'dan gelir.
-      HAREZMI_DOMAIN: ${HAREZMI_DOMAIN:-app.harezmi.com.tr}
+      HAREZMI_DOMAIN: ${HAREZMI_DOMAIN:-harezmi.com.tr}
       HAREZMI_ACME_EMAIL: ${HAREZMI_ACME_EMAIL:-}
+      # Her satır bir hesap: "kullanici $2a$14$hash". Ek hesaplar (_2 .. _6)
+      # .env.production içinde tanımlanır; tanımsız yuva boş kalır.
       HAREZMI_BASIC_AUTH: ${HAREZMI_BASIC_AUTH:-}
+      HAREZMI_BASIC_AUTH_2: ${HAREZMI_BASIC_AUTH_2:-}
+      HAREZMI_BASIC_AUTH_3: ${HAREZMI_BASIC_AUTH_3:-}
+      HAREZMI_BASIC_AUTH_4: ${HAREZMI_BASIC_AUTH_4:-}
+      HAREZMI_BASIC_AUTH_5: ${HAREZMI_BASIC_AUTH_5:-}
+      HAREZMI_BASIC_AUTH_6: ${HAREZMI_BASIC_AUTH_6:-}
       HAREZMI_GATEWAY_SECRET: ${HAREZMI_GATEWAY_SECRET:?HAREZMI_GATEWAY_SECRET zorunlu}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
