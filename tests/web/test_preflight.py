@@ -33,7 +33,7 @@ def production_env(tmp, **overrides):
         "MEK_PILOT_USERS": "pilot-user",
         "HAREZMI_PAYMENT_SECRET": "f" * 40,
         "HAREZMI_PRIVACY_CONTACT": "destek@ornek.com",
-        "HAREZMI_PRIVACY_CONTROLLER": "Harezmi MEK",
+        "HAREZMI_PRIVACY_CONTROLLER": "Harezmi MEP",
         "HAREZMI_PRIVACY_VERSION": "2026-12-01",
         "HAREZMI_BACKUP_DIR": str(Path(tmp) / "backups"),
         "HAREZMI_BACKUP_OFFSITE_DIR": str(Path(tmp) / "offsite"),

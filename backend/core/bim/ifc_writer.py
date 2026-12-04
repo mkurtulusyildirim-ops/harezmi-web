@@ -9,7 +9,7 @@ def ifc_ekipman_export(dosya_yolu: str, mahal_adi: str = "Salon", ekipman_adi: s
     """
     # 1. Yeni bir IFC projesi baslat
     model = ifcopenshell.api.run("project.create_file", version="IFC4")
-    project = ifcopenshell.api.run("root.create_entity", model, ifc_class="IfcProject", name="Harezmi MEK BIM Projesi")
+    project = ifcopenshell.api.run("root.create_entity", model, ifc_class="IfcProject", name="Harezmi MEP BIM Projesi")
 
     # 2. Birimleri ayarla (metre, kg, saniye)
     unit_assignment = ifcopenshell.api.run("unit.assign_unit", model)

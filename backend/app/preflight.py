@@ -24,7 +24,7 @@ from . import backup_crypto
 
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDERS = ('REPLACE', 'CHANGE_ME', 'CHANGEME', 'TODO')
-DEFAULT_PRIVACY_CONTACT = 'kvkk@harezmi.com.tr'
+DEFAULT_PRIVACY_CONTACT = 'kvkk@buildmepai.com'
 LOG_LEVELS = {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'}
 
 
@@ -312,7 +312,7 @@ def run(environ=None, db_path=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Harezmi MEK üretim öncesi yapılandırma denetimi.')
+    parser = argparse.ArgumentParser(description='Harezmi MEP üretim öncesi yapılandırma denetimi.')
     parser.add_argument('--strict', action='store_true', help='Uyarıları da hata say')
     parser.add_argument('--json', action='store_true', help='JSON çıktı ver')
     parser.add_argument('--database', help='Denetlenecek SQLite dosyası')

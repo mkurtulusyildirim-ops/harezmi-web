@@ -116,8 +116,8 @@ class UzmanRaporMotoru:
     def kapak(self, modul_adi, alt_baslik=""):
         self.icerik.append(Spacer(1, 5*cm))
         icerik = [
-            [Paragraph("HAREZMI MEK", self.stiller["ct"])],
-            [Paragraph("Mekanik Tesisat Muhendisligi Platformu", self.stiller["cs"])],
+            [Paragraph("HAREZMI MEP", self.stiller["ct"])],
+            [Paragraph("Mekanik · Elektrik · Tesisat Platformu", self.stiller["cs"])],
             [Spacer(1, 0.8*cm)],
             [Paragraph(modul_adi, self.stiller["cm"])],
         ]
@@ -138,7 +138,7 @@ class UzmanRaporMotoru:
             ["Rapor Tarihi:", self.tarih],
             ["Hazirlayan:", self.muhendis],
             ["Oda Sicil No:", self.oda_sicil],
-            ["Yazilim Versiyonu:", "Harezmi MEK v" + self.versiyon],
+            ["Yazilim Versiyonu:", "Harezmi MEP v" + self.versiyon],
             ["Uygulanan standartlar:", Paragraph(self._standart_ozeti(), self.stiller["k"])],
             ["Belge turu:", Paragraph(BELGE_TURU_UYARISI, self.stiller["k"])],
             ["Yazılım test durumu:", "Ayrı test raporuna bakınız"],
@@ -304,14 +304,14 @@ class UzmanRaporMotoru:
         canvas.rect(0, A4[1]-1.8*cm, A4[0], 1.8*cm, fill=1, stroke=0)
         canvas.setFillColor(RENK_MAVI)
         canvas.setFont(FONT_BOLD, 11)
-        canvas.drawString(2*cm, A4[1]-1.0*cm, "HAREZMI MEK")
+        canvas.drawString(2*cm, A4[1]-1.0*cm, "HAREZMI MEP")
         canvas.setFillColor(RENK_BEYAZ)
         canvas.setFont(FONT, 8)
         proje_kisa = self.proje_adi[:60] + ("..." if len(self.proje_adi) > 60 else "")
         canvas.drawString(2*cm, A4[1]-1.4*cm, proje_kisa)
         canvas.setFont(FONT, 7)
         canvas.drawRightString(A4[0]-2*cm, A4[1]-1.0*cm, "v" + self.versiyon)
-        canvas.drawRightString(A4[0]-2*cm, A4[1]-1.4*cm, "Mekanik Tesisat")
+        canvas.drawRightString(A4[0]-2*cm, A4[1]-1.4*cm, "Mekanik · Elektrik · Tesisat")
         canvas.setStrokeColor(RENK_GRI)
         canvas.setLineWidth(0.5)
         canvas.line(2*cm, 1.5*cm, A4[0]-2*cm, 1.5*cm)
@@ -319,7 +319,7 @@ class UzmanRaporMotoru:
         canvas.setFont(FONT, 7)
         canvas.drawString(2*cm, 1.0*cm, "Sayfa " + str(doc.page))
         canvas.drawCentredString(A4[0]/2, 1.0*cm, self.tarih)
-        canvas.drawRightString(A4[0]-2*cm, 1.0*cm, "Harezmi MEK - Gizli")
+        canvas.drawRightString(A4[0]-2*cm, 1.0*cm, "Harezmi MEP - Gizli")
         canvas.restoreState()
 
     def uret(self, cikti_yolu):
@@ -332,7 +332,7 @@ class UzmanRaporMotoru:
             topMargin=2.2*cm, bottomMargin=2*cm,
             title=self.proje_adi,
             author=self.muhendis,
-            creator="Harezmi MEK v" + self.versiyon,
+            creator="Harezmi MEP v" + self.versiyon,
         )
         doc.build(self.icerik, onFirstPage=self._sayfa_susleme, onLaterPages=self._sayfa_susleme)
         return cikti_yolu
@@ -702,7 +702,7 @@ def havalandirma_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, 
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Kanal boyutlandirma icin 4 adet " +
         "referans ornek basariyla doğrulanmıştır."
     )
@@ -859,7 +859,7 @@ def yangin_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Hazen-Williams hesabi icin 3 adet " +
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1006,7 +1006,7 @@ def klima_santrali_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict
     # 6. DOGRULAMA
     motor.bolum(6 if psikrometrik_img else 5, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Klima santrali hesabi icin 2 adet " +
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1150,7 +1150,7 @@ def buhar_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_y
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme "
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme "
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Buhar boru capi hesabi icin 2 adet "
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1317,7 +1317,7 @@ def sihhi_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_y
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme "
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme "
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Temiz su boru capi hesabi icin 2 adet "
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1431,7 +1431,7 @@ def vrv_kapasite_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, 
     
     motor.bolum(5, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. VRV kapasite duzeltmesi icin 2 adet " +
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1559,7 +1559,7 @@ def havuz_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_y
     
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Havuz sirkulasyon ve filtrasyon hesabi " +
         "icin 2 adet referans ornek basariyla dogrulanmistir."
     )
@@ -1712,7 +1712,7 @@ def isitma_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, cikti_
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Isi kaybi hesabi icin 6 adet " +
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1895,7 +1895,7 @@ def isi_kazanci_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, c
     # 7. DOGRULAMA
     motor.bolum(7, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu raporda yer alan hesaplamalar, Harezmi MEK yaziliminin Dogrulama ve Gecerleme " +
+        "Bu raporda yer alan hesaplamalar, Harezmi MEP yaziliminin Dogrulama ve Gecerleme " +
         "altyapisi kapsaminda otomatik testlerden gecirilmistir. Isi kazanci hesabi icin 2 adet " +
         "referans ornek basariyla dogrulanmistir."
     )
@@ -1981,7 +1981,7 @@ def isitma_alt_raporu(proje_adi, muhendis, oda_sicil, modul, girdi_dict, sonuc_d
     
     # 6. DOGRULAMA
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
-    motor.paragraf(modul.get("dogrulama_metni", "Bu hesaplamalar Harezmi MEK V&V altyapisi ile dogrulanmistir."))
+    motor.paragraf(modul.get("dogrulama_metni", "Bu hesaplamalar Harezmi MEP V&V altyapisi ile dogrulanmistir."))
     motor.tablo(
         "Dogrulama Testleri Ozeti",
         ["Test", "Referans", "Sonuc", "Durum"],
@@ -3723,7 +3723,7 @@ def dxf_denetimi_raporu(proje_adi, muhendis, oda_sicil, girdi_dict, sonuc_dict, 
     
     motor.bolum(6, "Dogrulama ve Muhendis Onayi")
     motor.paragraf(
-        "Bu DXF denetimi, Harezmi MEK yazilimi tarafindan otomatik analiz ile uretilmistir. " +
+        "Bu DXF denetimi, Harezmi MEP yazilimi tarafindan otomatik analiz ile uretilmistir. " +
         "Nihai cizim onayi ve sorumlulugu proje muellifi muhendise aittir."
     )
     motor.imza()

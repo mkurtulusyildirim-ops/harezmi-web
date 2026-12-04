@@ -15,7 +15,7 @@ def create_pptx(df_proje, fig_psikro, hesap_detaylari):
     txBox = slide.shapes.add_textbox(Inches(1), Inches(2), Inches(11), Inches(2))
     tf = txBox.text_frame
     p = tf.add_paragraph()
-    p.text = "HAREZMİ MEK Klima Santrali Hesap Raporu"
+    p.text = "HAREZMİ MEP Klima Santrali Hesap Raporu"
     p.font.size = Pt(32); p.font.bold = True; p.alignment = PP_ALIGN.CENTER
     p = tf.add_paragraph()
     p.text = f"Tarih: {pd.Timestamp.now().strftime('%d.%m.%Y %H:%M')}"

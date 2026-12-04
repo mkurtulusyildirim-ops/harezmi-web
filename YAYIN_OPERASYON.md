@@ -1,6 +1,6 @@
-# Harezmi MEK · Yayın Operasyon Kılavuzu
+# Harezmi MEP · Yayın Operasyon Kılavuzu
 
-Bu kılavuzun amacı, uygulamayı `https://harezmi.com.tr` adresinde güvenli biçimde
+Bu kılavuzun amacı, uygulamayı `https://buildmepai.com` adresinde güvenli biçimde
 yayına almak ve yayın sonrası yedekleme/geri yükleme, izleme ve geri alma
 adımlarını tek bir yerde toplamak. Komutlar Ubuntu/Debian tabanlı bir sunucu ve
 Docker Compose varsayar; Windows'ta yalnızca sözdizimi (`Copy-Item`,
@@ -15,10 +15,10 @@ komutlardaki yolu güncelleyin.
 |---|---|---|
 | 1 | Lisans türü | `LICENSE` eklendi (tescilli/ticari). Hukuki inceleme önerilir. |
 | 2 | Uzak depo (`origin`) | Tanımlı: `github.com/mkurtulusyildirim-ops/harezmi-web`; ilk push `2.12.2026`. CI yeşil: `fc71771`, `58a576f` (run #8) ve `c5f3fc5` (run #9) koşuları başarılı. |
-| 3 | Alan adı + DNS | `harezmi.com.tr` (A/AAAA), `harezmi.com` yönlendirme. |
+| 3 | Alan adı + DNS | `buildmepai.com` (A/AAAA), `www.buildmepai.com` yönlendirme. |
 | 4 | TLS sonlandırma | Caddy/nginx; sertifika iki adı da kapsar. |
 | 5 | Oturum/gateway katmanı | `X-Harezmi-Gateway` + `X-Harezmi-User` başlıklarını üreten katman. |
-| 6 | KVKK kutusu | `kvkk@harezmi.com.tr` gerçekten izlenen bir kutu olmalı. |
+| 6 | KVKK kutusu | `kvkk@buildmepai.com` gerçekten izlenen bir kutu olmalı. |
 | 7 | Ödeme sağlayıcısı | Sağlayıcı adaptörü + webhook imzası. |
 | 8 | Offsite yedek hedefi | Ayrı disk, NAS veya rclone ile senkronize nesne deposu. |
 
@@ -76,8 +76,8 @@ python -m backend.app.preflight --strict --json > preflight.json
 
 ## 3. DNS ve TLS
 
-1. DNS: `harezmi.com.tr` ve `www.harezmi.com.tr` için A/AAAA kaydı; `harezmi.com`
-   için aynı hedefe yönlendirme (CNAME veya A).
+1. DNS: `buildmepai.com` ve `www.buildmepai.com` için A/AAAA kaydı; `www`
+   kaydını köke yönlendirin (CNAME veya Caddy `redir`).
 2. Gateway katmanı `127.0.0.1:8080`, uygulama `127.0.0.1:8000` üzerinde dinler;
    8000 numaralı port **internete açılmaz**.
    > Site/gateway katmanı henüz yoksa `deploy/` dizini aynı işi yapar:
@@ -87,10 +87,10 @@ python -m backend.app.preflight --strict --json > preflight.json
 3. Caddy örneği (README_WEB.md “Alan adı ve TLS” bölümünde tam metin):
 
 ```caddy
-harezmi.com {
-    redir https://harezmi.com.tr{uri} permanent
+www.buildmepai.com {
+    redir https://buildmepai.com{uri} permanent
 }
-harezmi.com.tr, www.harezmi.com.tr {
+buildmepai.com {
     encode zstd gzip
     reverse_proxy 127.0.0.1:8080
 }
@@ -118,11 +118,11 @@ Gateway tatbikatı (fail-closed kanıtı):
 
 ```bash
 # Başlıksız istek 401 dönmeli:
-curl -s -o /dev/null -w '%{http_code}\n' https://harezmi.com.tr/api/web/catalog
+curl -s -o /dev/null -w '%{http_code}\n' https://buildmepai.com/api/web/catalog
 # Gateway başlıklarıyla 200/403 dönmeli (kullanıcı yetkisine göre):
 curl -s -o /dev/null -w '%{http_code}\n' \
   -H "X-Harezmi-Gateway: $HAREZMI_GATEWAY_SECRET" -H 'X-Harezmi-User: platform-admin' \
-  https://harezmi.com.tr/api/web/catalog
+  https://buildmepai.com/api/web/catalog
 ```
 
 Bu iki komutun çıktısını yayın kaydına ekleyin. Tam tatbikat tek komutla
@@ -133,7 +133,7 @@ statik dosyaları ve ödeme imzasını) kapsar:
 # Uygulamanın içinden, üretim ortam değişkenleriyle (fikstür kimlikler üretir):
 python -m backend.app.drill --json > drill.json
 # Çalışan kuruluma karşı (süreç başlatmaz, hiçbir şey yazmaz):
-python -m backend.app.drill --base-url https://harezmi.com.tr --json > drill.json
+python -m backend.app.drill --base-url https://buildmepai.com --json > drill.json
 ```
 
 Çıkış kodu `0` değilse `drill.json` içindeki `HATA` satırları yayına engeldir.
@@ -322,7 +322,7 @@ tablosuna tek satır düştüğünü kontrol edin.
 
 ## 8. KVKK işletimi
 
-- `kvkk@harezmi.com.tr` kutusunu açın ve izleyin; `HAREZMI_PRIVACY_CONTACT`
+- `kvkk@buildmepai.com` kutusunu açın ve izleyin; `HAREZMI_PRIVACY_CONTACT`
   değerini gerçek kutuya bağlayın (preflight varsayılan değeri uyarı olarak işaretler).
 - `GET /api/web/privacy` sorumlu, saklama süreleri ve haklar özetini döndürür;
   sürüm değiştiğinde `HAREZMI_PRIVACY_VERSION` güncellenir.
@@ -412,11 +412,11 @@ Yayından önce sırayla işaretleyin:
   alternatif) yazılı.
 - [ ] `.env.production` dolu, `chmod 600`, sırlar rastgele ve yalnızca iki katmanda.
 - [ ] `python -m backend.app.preflight --strict` çıkış kodu `0`.
-- [ ] DNS `harezmi.com.tr` + `www` + `harezmi.com` yönlendirmesi çözülüyor.
+- [ ] DNS `buildmepai.com` + `www` yönlendirmesi çözülüyor.
 - [ ] TLS sertifikası geçerli; HTTP → HTTPS yönlendirmesi ve HSTS açık.
 - [ ] Port 8000 internete kapalı; yalnızca loopback ve gateway erişiyor.
 - [ ] Başlıksız istek `401`, gateway başlıklı istek `200`; `python -m backend.app.drill
-  --base-url https://harezmi.com.tr` çıkış kodu `0` (tatbikat çıktısı kayıtlı).
+  --base-url https://buildmepai.com` çıkış kodu `0` (tatbikat çıktısı kayıtlı).
 - [ ] `/healthz` ve `/readyz` `ok`; dış izleme alarmları kurulu.
 - [ ] Günlük yedek cron'u kurulu; `--verify` haftalık; offsite kopya doğrulandı.
 - [ ] Uzak kopya kullanılıyorsa `HAREZMI_BACKUP_RCLONE_REMOTE` verildi,
@@ -447,7 +447,7 @@ Yayından önce sırayla işaretleyin:
 | TLS + gateway dağıtımı | Sunucu erişimi gerekiyor; `deploy/` hazır ve `YayinKatmaniTestleri` ile kapıya bağlı |
 | Offsite yedek deposu (NAS/rclone) | rclone köprüsü hazır (`--sync-offsite`); depo hesabı ve cron sizin tarafınızda |
 | Ödeme sağlayıcı adaptörü | `generic` + `stripe` adaptörleri ve imza testleri hazır; sağlayıcı hesabı/anahtarı sizin tarafınızda |
-| `kvkk@harezmi.com.tr` kutusu | Açılacak ve izlenecek; envanter ucu hazır |
+| `kvkk@buildmepai.com` kutusu | Açılacak ve izlenecek; envanter ucu hazır |
 | LICENSE hukuki incelemesi | Tescilli lisans + `NOTICE.md` envanteri hazır; AGPL (`pymupdf`) kararı hukuk/ürün sahibinde |
 
 

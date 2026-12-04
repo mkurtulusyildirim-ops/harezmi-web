@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Harezmi MEK — tek komutla yayına alma (sunucuda, depo kökünde çalıştırın).
+# Harezmi MEP — tek komutla yayına alma (sunucuda, depo kökünde çalıştırın).
 #
 #   ./deploy/yayina_al.sh              # kapılar + derle + başlat + duman testi
 #   ./deploy/yayina_al.sh --kapilar    # yalnızca kapılar (trafik açmadan denetim)
@@ -61,7 +61,7 @@ if getent hosts "$ALAN" >/dev/null 2>&1; then
   bilgi "   DNS: $ALAN → $COZUM"
   YEREL_IPLER="$(hostname -I 2>/dev/null || true)"
   if [[ -n "$YEREL_IPLER" ]] && ! printf '%s\n' $YEREL_IPLER | grep -qx "$COZUM"; then
-    uyari "$ALAN $COZUM adresine bakıyor; bu sunucunun IP'lerinden biri değil. Kök alan adı hâlâ tanıtım sayfasına (ör. GitHub Pages) bakıyor olabilir; TLS sertifikası alınamaz."
+    uyari "$ALAN $COZUM adresine bakıyor; bu sunucunun IP'lerinden biri değil. A kaydı bu sunucuya verilmemiş olabilir; TLS sertifikası alınamaz."
   fi
 else
   uyari "$ALAN çözümlenemiyor; TLS sertifikası alınamaz (A kaydını VPS IP'sine verin)."

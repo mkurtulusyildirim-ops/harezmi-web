@@ -45,7 +45,7 @@ class PDFOkuyucu:
     def havalandirma_ozet_verisi(self, pdf_dosya_yolu: str) -> Dict[str, Any]:
         """
         Havalandırma kanal raporundan yapısal veri çıkarır.
-        Rapor formatı (Harezmi MEK çıktısı):
+        Rapor formatı (Harezmi MEP çıktısı):
 
             MENFEZ VE FLEKS BAĞLANTI BİLGİLERİ
             ...

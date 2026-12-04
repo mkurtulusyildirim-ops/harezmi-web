@@ -1,7 +1,7 @@
-"""Harezmi MEK marka ve alan adı regresyonları.
+"""Harezmi MEP marka ve alan adı regresyonları.
 
 - Site ve yönetici paneli tek markayı kullanır: başlık, rozet ve altbilgi.
-- KVKK sorumlusu/iletişim varsayılanları markaya ve ``harezmi.com.tr`` alan adına uyar.
+- KVKK sorumlusu/iletişim varsayılanları markaya ve ``buildmepai.com`` alan adına uyar.
 - Eski çalışma adı ne yanıtlarda ne de kaynak/şablon dosyalarında geçer.
 """
 import os
@@ -20,8 +20,8 @@ from backend.app import storage as S
 from backend.app.main import app
 
 LOCAL = ("127.0.0.1", 50000)
-TITLE = "Harezmi MEK · Mekanik Tesisat"
-ADMIN_TITLE = "Harezmi MEK · Yönetici Paneli"
+TITLE = "Harezmi MEP · Mekanik · Elektrik · Tesisat"
+ADMIN_TITLE = "Harezmi MEP · Yönetici Paneli"
 # Eski çalışma adı bilinçli olarak parçalı yazılır: depoda düz metin olarak geçmez.
 OLD_NAME = "jar" + "vis"
 ENV_KEYS = (
@@ -63,9 +63,9 @@ class Branding(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.text
         self.assertIn(TITLE, html)
-        self.assertIn("HAREZMİ</b> MEK", html)
+        self.assertIn("HAREZMİ</b> MEP", html)
         self.assertIn("og:site_name", html)
-        self.assertIn("HAREZMİ MEK", html.replace("</b>", ""))
+        self.assertIn("HAREZMİ MEP", html.replace("</b>", ""))
         self.assertNotIn(OLD_NAME, html.lower())
 
     def test_admin_page_uses_same_brand(self):
@@ -79,8 +79,8 @@ class Branding(unittest.TestCase):
 
     def test_privacy_defaults_match_brand_and_domain(self):
         payload = self.client.get("/api/web/privacy").json()
-        self.assertEqual(payload["controller"], "Harezmi MEK")
-        self.assertEqual(payload["contact"], "kvkk@harezmi.com.tr")
+        self.assertEqual(payload["controller"], "Harezmi MEP")
+        self.assertEqual(payload["contact"], "kvkk@buildmepai.com")
 
     def test_sources_do_not_contain_old_name(self):
         paths = [ROOT / "templates", ROOT / "static" / "js", ROOT / "backend" / "templates"]

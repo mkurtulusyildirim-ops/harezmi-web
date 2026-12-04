@@ -23,7 +23,7 @@ services:
       - "443:443/udp"
     environment:
       # Değerler --env-file ile verilen .env.production'dan gelir.
-      HAREZMI_DOMAIN: ${HAREZMI_DOMAIN:-harezmi.com.tr}
+      HAREZMI_DOMAIN: ${HAREZMI_DOMAIN:-buildmepai.com}
       HAREZMI_ACME_EMAIL: ${HAREZMI_ACME_EMAIL:-}
       # Her satır bir hesap: "kullanici $2a$14$hash". Ek hesaplar (_2 .. _6)
       # .env.production içinde tanımlanır; tanımsız yuva boş kalır.

@@ -1,4 +1,4 @@
-🌳 PROJE AĞACI: Harezmi MEK Web Sitesi
+🌳 PROJE AĞACI: Harezmi MEP Web Sitesi
 📅 Tarih: 2026-12-02 13:37:30
 📂 Konum: harezmi_web (yerel çalışma dizini)
 ======================================================================

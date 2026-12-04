@@ -1,16 +1,16 @@
-HAREZMI MEK — TESCİLLİ YAZILIM LİSANS SÖZLEŞMESİ
+HAREZMI MEP — TESCİLLİ YAZILIM LİSANS SÖZLEŞMESİ
 =================================================
 
-Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
+Telif hakkı (c) 2026 Harezmi MEP. Tüm hakları saklıdır.
 
 1. KAPSAM
    Bu depodaki kaynak kod, şablonlar, statik dosyalar, veri şemaları, dokümanlar
-   ve derlenmiş çıktılar ("Yazılım") Harezmi MEK'e aittir. Bu dosya, Yazılım'ı
+   ve derlenmiş çıktılar ("Yazılım") Harezmi MEP'e aittir. Bu dosya, Yazılım'ı
    kullanma izninin koşullarını belirler.
 
 2. İZİN VERİLEN KULLANIM
-   Yazılım yalnızca Harezmi MEK tarafından yetkilendirilmiş kişi ve kuruluşlarca,
-   Harezmi MEK tarafından sağlanan hizmet kapsamında kullanılabilir. Yetkili
+   Yazılım yalnızca Harezmi MEP tarafından yetkilendirilmiş kişi ve kuruluşlarca,
+   Harezmi MEP tarafından sağlanan hizmet kapsamında kullanılabilir. Yetkili
    kullanıcılar Yazılım'ı kendi iş süreçleri için çalıştırabilir.
 
 3. YASAKLANAN KULLANIM
@@ -29,13 +29,13 @@ Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
    Çelişki halinde üçüncü taraf lisansı o bileşen için önceliklidir.
 
 5. GARANTİ REDDİ
-   Yazılım "olduğu gibi" sunulur. Harezmi MEK; ticari elverişlilik, belirli bir
+   Yazılım "olduğu gibi" sunulur. Harezmi MEP; ticari elverişlilik, belirli bir
    amaca uygunluk veya hak ihlali bulunmadığına dair açık ya da örtük hiçbir
    garanti vermez. Yazılım'ın kullanımından doğan sonuçların (hesaplama, rapor,
    metraj ve benzeri çıktılar) mesleki denetimi kullanıcıya aittir.
 
 6. SORUMLULUĞUN SINIRLANDIRILMASI
-   Harezmi MEK; sözleşme, haksız fiil veya başka bir hukuki sebebe dayalı olsun,
+   Harezmi MEP; sözleşme, haksız fiil veya başka bir hukuki sebebe dayalı olsun,
    Yazılım'ın kullanımından kaynaklanan dolaylı, arızi, özel veya cezai
    zararlardan sorumlu tutulamaz.
 
@@ -47,20 +47,20 @@ Telif hakkı (c) 2026 Harezmi MEK. Tüm hakları saklıdır.
    Bu sözleşme Türkiye Cumhuriyeti hukukuna tabidir; uyuşmazlıklarda Türkiye
    mahkemeleri yetkilidir.
 
-Ticari lisanslama ve kurumsal kullanım izinleri için: kvkk@harezmi.com.tr
+Ticari lisanslama ve kurumsal kullanım izinleri için: kvkk@buildmepai.com
 (adres yayına alınmadan önce gerçek bir kutuya bağlanmalıdır).
 
 --------------------------------------------------------------------------
-HAREZMI MEK — PROPRIETARY SOFTWARE LICENSE (SUMMARY)
-Copyright (c) 2026 Harezmi MEK. All rights reserved.
+HAREZMI MEP — PROPRIETARY SOFTWARE LICENSE (SUMMARY)
+Copyright (c) 2026 Harezmi MEP. All rights reserved.
 
 The Software in this repository is proprietary. Use is permitted only by
-parties authorized by Harezmi MEK, within the service it provides. Copying,
+parties authorized by Harezmi MEP, within the service it provides. Copying,
 redistribution, modification, sublicensing, sale, reverse engineering, or use
 to build a competing product is prohibited. Third-party components remain
 under their own licenses (FastAPI, Uvicorn, python-docx, openpyxl, three.js,
 and others listed in the dependency manifests). The Software is provided
-"AS IS", without warranty of any kind, and Harezmi MEK is not liable for any
+"AS IS", without warranty of any kind, and Harezmi MEP is not liable for any
 indirect, incidental, special, or consequential damages. This license
 terminates automatically upon breach; all copies must then be destroyed.
-Governing law: Republic of Türkiye. Commercial licensing: kvkk@harezmi.com.tr
+Governing law: Republic of Türkiye. Commercial licensing: kvkk@buildmepai.com

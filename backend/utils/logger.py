@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Harezmi MEK - Merkezi Loglama Modulu"""
+"""Harezmi MEP - Merkezi Loglama Modulu"""
 
 import logging
 from logging.handlers import RotatingFileHandler

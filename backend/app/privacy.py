@@ -38,8 +38,8 @@ def ayarlar(env: Mapping[str, str] | None = None) -> dict:
     kaynak = os.environ if env is None else env
     return {
         'version': _metin(kaynak, 'HAREZMI_PRIVACY_VERSION', '2026-11-29'),
-        'controller': _metin(kaynak, 'HAREZMI_PRIVACY_CONTROLLER', 'Harezmi MEK'),
-        'contact': _metin(kaynak, 'HAREZMI_PRIVACY_CONTACT', 'kvkk@harezmi.com.tr'),
+        'controller': _metin(kaynak, 'HAREZMI_PRIVACY_CONTROLLER', 'Harezmi MEP'),
+        'contact': _metin(kaynak, 'HAREZMI_PRIVACY_CONTACT', 'kvkk@buildmepai.com'),
         'voice_days': _sayi(kaynak, 'HAREZMI_VOICE_RETENTION_DAYS', 180),
         'backup_days': _sayi(kaynak, 'HAREZMI_BACKUP_KEEP_DAYS', 30),
         'log_files': _sayi(kaynak, 'HAREZMI_LOG_BACKUP_COUNT', 7),

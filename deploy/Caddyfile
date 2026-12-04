@@ -11,10 +11,10 @@
 # yerine `forward_auth` kullanın ve aynı iki başlığı iletin.
 {
 	# Let's Encrypt/ZeroSSL: sertifika sorunlarında haber verecek adres.
-	email {$HAREZMI_ACME_EMAIL:admin@harezmi.com.tr}
+	email {$HAREZMI_ACME_EMAIL:admin@buildmepai.com}
 }
 
-{$HAREZMI_DOMAIN:harezmi.com.tr} {
+{$HAREZMI_DOMAIN:buildmepai.com} {
 	encode zstd gzip
 
 	header {

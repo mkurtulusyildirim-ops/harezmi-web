@@ -25,10 +25,10 @@ async def lifespan(app):
     registry.load()
     app_logger=logging.getLogger('harezmi')
     for error in registry.ERRORS:app_logger.error('Hesap yüklenemedi: %s',error)
-    app_logger.info('Harezmi MEK başladı: sürüm=%s mod=%s modül=%s',app.version,__import__('os').getenv('HAREZMI_MODE','local'),len(registry.ITEMS))
+    app_logger.info('Harezmi MEP başladı: sürüm=%s mod=%s modül=%s',app.version,__import__('os').getenv('HAREZMI_MODE','local'),len(registry.ITEMS))
     yield
 
-app=FastAPI(title='Harezmi MEK · Mekanik Tesisat',version='3.0.0',lifespan=lifespan)
+app=FastAPI(title='Harezmi MEP · Mekanik · Elektrik · Tesisat',version='3.0.0',lifespan=lifespan)
 # Son eklenen en dışta çalışır: güvenlik başlıkları 429/500 yanıtlarını da kapsar.
 # Sıra dıştan içe: güvenlik -> gözlem -> kimlik sınırı -> hız sınırı.
 # Hız sınırı kimlik doğrulamasından sonra çalışır; böylece istemcinin uydurduğu

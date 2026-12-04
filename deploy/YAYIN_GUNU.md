@@ -9,9 +9,9 @@ Ayrıntılı runbook: [deploy/README.md](README.md) · Operasyon ve geri alma:
 - VPS: Ubuntu 24.04, 2 vCPU / 4 GB RAM / 40 GB disk.
 - Docker Engine + `docker compose` eklentisi.
 - Güvenlik duvarı: yalnızca `22, 80, 443`.
-- DNS: `A harezmi.com.tr → <VPS IPv4>` (kök alan adı, `app.` ön eki yok). Yayından
+- DNS: `A buildmepai.com → <VPS IPv4>` (kök alan adı, `app.` ön eki yok). Yayından
   **önce** TTL'i 300'e düşürün; kayıt yayıldıktan sonra sertifika alınabilir.
-  Doğrulama: `dig +short harezmi.com.tr`
+  Doğrulama: `dig +short buildmepai.com`
 
 ## 1) Kodu ve sırları sunucuya taşı
 
@@ -31,6 +31,9 @@ ssh kullanici@SUNUCU 'chmod 600 /opt/harezmi-web/.env.production'
 Dosyada yayın için dolu olması gerekenler: `HAREZMI_GATEWAY_SECRET`,
 `HAREZMI_BACKUP_PASSPHRASE`, `MEK_ADMIN_USERS`, `HAREZMI_DOMAIN`,
 `HAREZMI_ACME_EMAIL`, `HAREZMI_BASIC_AUTH`.
+
+`HAREZMI_ACME_EMAIL` **gerçekten okunan** bir kutu olmalı (ör. `admin@buildmepai.com`);
+sertifika yenileme sorunlarında Let's Encrypt uyarısı yalnızca oraya gider.
 
 ## 2) Test kullanıcıları (her testçiye ayrı hesap)
 
@@ -90,12 +93,12 @@ döndüğünü doğrular (yayın korumasız kalmadı mı?).
 
 ## 5) İlk 10 dakika kontrol listesi
 
-- [ ] `https://harezmi.com.tr` tarayıcıda kullanıcı/parola soruyor (401).
+- [ ] `https://buildmepai.com` tarayıcıda kullanıcı/parola soruyor (401).
 - [ ] Yönetici hesabıyla giriş → ana sayfa açılıyor.
 - [ ] `/admin` paneli açılıyor (basic-auth adı = `MEK_ADMIN_USERS`).
 - [ ] Yeni proje + IFC yükleme + rapor üretimi çalışıyor.
 - [ ] `test1` hesabıyla giriş → yöneticinin projesini **görmüyor** (izolasyon).
-- [ ] `curl -fsS https://harezmi.com.tr/readyz` → `status: ok`,
+- [ ] `curl -fsS https://buildmepai.com/readyz` → `status: ok`,
       `backups.encryption.active: true`.
 - [ ] `docker compose ... logs caddy | grep -i error` → sertifika hatası yok.
 
@@ -121,7 +124,7 @@ docker compose --env-file .env.production -f compose.pilot.yml \
 | Herkes **401** | (a) `X-Harezmi-Gateway` sırrı iki tarafta farklı, (b) basic-auth hash'i `.env.production` içinde tek `$` ile yazılmış (Compose siler). `./deploy/yayina_al.sh --kapilar` bunu yakalar. |
 | Giriş var ama **403** `pilot_access_required` | `HAREZMI_ACCESS_MODE=pilot` ve kullanıcı onaylı değil. Test için `open`, ya da `MEK_PILOT_USERS`'a ekleyin. |
 | `/admin` **403** | Basic-auth kullanıcı adı `MEK_ADMIN_USERS` ile birebir aynı değil. |
-| Sertifika alınamıyor | DNS bu sunucuya bakmıyor (kök alan adı hâlâ GitHub Pages IP'lerinde olabilir; `dig +short harezmi.com.tr` → VPS IP'si olmalı) veya 80/443 kapalı: `docker compose ... logs caddy`. |
+| Sertifika alınamıyor | DNS bu sunucuya bakmıyor: `dig +short buildmepai.com` → VPS IP'si olmalı (TTL 300'e düşürüp bekleyin) veya 80/443 kapalı; `docker compose ... logs caddy`. |
 | `/readyz` **degraded** | `HAREZMI_BACKUP_ENCRYPTION=required` iken parola/kütüphane eksik; yedek üretilmez (fail-closed). |
 
 ## 8) Geri alma

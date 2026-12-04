@@ -208,7 +208,7 @@ def _adminler(env_yolu: Path) -> set[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ayristirici = argparse.ArgumentParser(
-        description="Harezmi MEK yayın hesaplarını (Caddy basic auth) yönetir.",
+        description="Harezmi MEP yayın hesaplarını (Caddy basic auth) yönetir.",
     )
     ayristirici.add_argument("kullanici", nargs="?", help="Eklenecek kullanıcı adı")
     ayristirici.add_argument("--env-file", default=str(VARSAYILAN_ENV),

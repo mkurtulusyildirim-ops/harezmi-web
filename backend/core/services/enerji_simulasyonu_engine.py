@@ -1,7 +1,7 @@
 # core/services/enerji_simulasyonu_engine.py
 # -*- coding: utf-8 -*-
 """
-Harezmi MEK - Yıllık Enerji İhtiyacı ve EKB Hesaplama Motoru (TS 825 Uyumlu)
+Harezmi MEP - Yıllık Enerji İhtiyacı ve EKB Hesaplama Motoru (TS 825 Uyumlu)
 """
 
 from typing import Dict, Any

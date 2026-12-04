@@ -231,7 +231,7 @@ class KapsamUcuVeRaporKunyesiTestleri(unittest.TestCase):
 
     def test_kunye_satirlari_kapsam_disi_standardi_yazmaz(self):
         satirlar = dict(K.kunye_satirlari(("TS 825", "TS EN 1717", "TS EN 378-1")))
-        self.assertIn(f"Harezmi MEK motor v{K.MOTOR_SURUMU}", satirlar["Hesap motoru"])
+        self.assertIn(f"Harezmi MEP motor v{K.MOTOR_SURUMU}", satirlar["Hesap motoru"])
         self.assertIn("TS 825 (2024)", satirlar["Standart baskıları"])
         self.assertNotIn("TS EN 1717", satirlar["Standart baskıları"])
         self.assertNotIn("TS EN 378-1", satirlar["Standart baskıları"])

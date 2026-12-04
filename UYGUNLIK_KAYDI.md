@@ -1,6 +1,6 @@
 # Uygunluk Kaydı
 
-**Motor:** Harezmi MEK v2.1.0 · hesap sözleşmesi v1.0  
+**Motor:** Harezmi MEP v2.1.0 · hesap sözleşmesi v1.0  
 **Belge türü:** Bu çıktı bir tasarım/hesap belgesidir; resmî BEP-TR enerji kimlik belgesi, onaylı proje veya yetkili kurum belgesi yerine geçmez.
 
 Bu dosya **otomatik üretilir**; elle düzenlenmez. Kaynaklar: `backend/core/standart_katalogu.py` (standart kataloğu) ve `backend/app/module_docs_data.py` (modül yöntem/formül/standart metinleri). Yenilemek için `python backend/core/uygunluk_kaydi.py`; `tests/web/test_release_gate.py` dosyanın kaynakla aynı olduğunu ve listelenen her doğrulama testinin gerçekten çalıştığını denetler.

@@ -1,7 +1,7 @@
 # core/u_hesap.py
 # -*- coding: utf-8 -*-
 """
-Harezmi MEK - TS 825 & TS EN ISO 6946 & TS EN ISO 13789
+Harezmi MEP - TS 825 & TS EN ISO 6946 & TS EN ISO 13789
 Isıl Geçirgenlik (U) Hesaplama Motoru
 
 Desteklenen standartlar:

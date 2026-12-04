@@ -187,7 +187,7 @@ class PeyzajPdfRapor:
         proje_adi: str = "Peyzaj Sulama Projesi",
         proje_konum: str = "",
         rapor_no: str = "",
-        hazirlayan: str = "Harezmi MEK",
+        hazirlayan: str = "Harezmi MEP",
     ):
         self.proje_adi = proje_adi
         self.proje_konum = proje_konum

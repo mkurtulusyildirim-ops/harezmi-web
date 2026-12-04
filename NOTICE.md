@@ -1,7 +1,7 @@
 # Üçüncü taraf bildirimleri (NOTICE)
 
 Bu depo **tescilli** bir yazılımdır: kullanım koşulları `LICENSE` dosyasındadır
-(Harezmi MEK — Tescilli Yazılım Lisans Sözleşmesi). Bu dosya, yazılımın
+(Harezmi MEP — Tescilli Yazılım Lisans Sözleşmesi). Bu dosya, yazılımın
 taşıdığı üçüncü taraf bileşenlerin lisanslarını ve bilinçli kabul edilen
 sapmaları kayda geçirir. Hukuki inceleme için girdi belgesidir.
 

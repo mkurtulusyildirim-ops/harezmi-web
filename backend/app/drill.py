@@ -14,7 +14,7 @@ davrandığını doğrular:
 
     python -m backend.app.drill
     python -m backend.app.drill --json
-    python -m backend.app.drill --base-url https://harezmi.com.tr
+    python -m backend.app.drill --base-url https://buildmepai.com
 
 Kendi sunucusunu başlatırken uygulamanın kendi veritabanını kullanır (üretimde
 volume): kalıcı kullanıcı verisi yazmaz, yalnızca şema hazırlığı yapılır ve
@@ -393,7 +393,7 @@ def run(base_url=None, settings=None, startup_timeout=DEFAULT_TIMEOUT):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Harezmi MEK üretim erişim tatbikatı (fail-closed).')
+    parser = argparse.ArgumentParser(description='Harezmi MEP üretim erişim tatbikatı (fail-closed).')
     parser.add_argument('--base-url', help='Çalışan kurulumun adresi; verilmezse kendi sunucusunu başlatır')
     parser.add_argument('--json', action='store_true', help='JSON çıktı ver')
     parser.add_argument('--timeout', type=float, default=DEFAULT_TIMEOUT,

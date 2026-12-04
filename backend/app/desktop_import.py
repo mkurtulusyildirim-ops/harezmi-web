@@ -65,7 +65,7 @@ def to_desktop(project):
         "detaylar": detaylar,
         "saydamlar": lib.get("saydamlar") or {},
         "mahaller": mahaller,
-        "aktarim_notu": "Harezmi MEK projesinden masaüstü JSON biçimine aktarıldı.",
+        "aktarim_notu": "Harezmi MEP projesinden masaüstü JSON biçimine aktarıldı.",
     }
 
 

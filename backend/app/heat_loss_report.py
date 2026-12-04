@@ -115,9 +115,9 @@ def build(project,record,context=None,model=None):
   except (ValueError,TypeError):return str(value)
  class ReportDocument(SimpleDocTemplate):
   def afterPage(self):footer(self.canv,self)
- story=[];stream=io.BytesIO();doc=ReportDocument(stream,pagesize=A4,leftMargin=44,rightMargin=44,topMargin=63,bottomMargin=45,title='Mahal Isı Kaybı Raporu',author='Harezmi MEK')
+ story=[];stream=io.BytesIO();doc=ReportDocument(stream,pagesize=A4,leftMargin=44,rightMargin=44,topMargin=63,bottomMargin=45,title='Mahal Isı Kaybı Raporu',author='Harezmi MEP')
  def footer(canvas,doc):
-  canvas.saveState();canvas.setStrokeColor(LINE);canvas.line(44,40,A4[0]-44,40);canvas.setFont('ReportBody',7);canvas.setFillColor(MUTED);canvas.drawString(44,28,'Hesap kaydı '+record['id'][:12]+' | Sonuçlar bağımsız mühendislik onayı değildir.');canvas.drawRightString(A4[0]-44,28,str(doc.page));canvas.setFont('ReportBold',8);canvas.setFillColor(BLUE);canvas.drawString(44,A4[1]-35,'HAREZMİ MEK / HESAP RAPORU');canvas.restoreState()
+  canvas.saveState();canvas.setStrokeColor(LINE);canvas.line(44,40,A4[0]-44,40);canvas.setFont('ReportBody',7);canvas.setFillColor(MUTED);canvas.drawString(44,28,'Hesap kaydı '+record['id'][:12]+' | Sonuçlar bağımsız mühendislik onayı değildir.');canvas.drawRightString(A4[0]-44,28,str(doc.page));canvas.setFont('ReportBold',8);canvas.setFillColor(BLUE);canvas.drawString(44,A4[1]-35,'HAREZMİ MEP / HESAP RAPORU');canvas.restoreState()
 
  # 1. A readable decision summary, with no equipment-selection claim.
  story.extend([p('01 / SONUÇ ÖZETİ','label'),p('Mahal ısı kaybı','title'),p(project['name']),p('Mahal: '+str(r.get('mahal_adi',i.get('mahal_adi','Belirtilmedi')))+' | '+date(record['created']),'small'),Spacer(1,16)])

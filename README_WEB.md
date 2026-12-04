@@ -1,7 +1,6 @@
-# Harezmi MEK — resmî web sitesi
+# Harezmi MEP — resmî web sitesi
 
-**Marka:** Harezmi MEK (kısa ad: MEK) · **Alan adı:** `harezmi.com.tr`
-(alternatif: `harezmi.com`).
+**Marka:** Harezmi MEP (kısa ad: MEP; kısaltma: Mekanik · Elektrik · Tesisat) · **Alan adı:** `buildmepai.com`.
 
 ## 2 Aralık 2026 — ödeme adaptörü, rclone offsite, KVKK envanteri ve lisans kapısı
 
@@ -195,7 +194,7 @@ yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
   webhook'u **401**, geçerli imza bilinmeyen planda **422** (hak vermez);
   güvenlik başlıkları ve hız sınırı sayaçları yanıtta. 18 kontrol, ~4 saniye;
   `--json` makine tarafından okunur çıktı verir, çıkış kodu 0/1.
-- **Çalışan kurulumu denetleme:** `--base-url https://harezmi.com.tr` verildiğinde
+- **Çalışan kurulumu denetleme:** `--base-url https://buildmepai.com` verildiğinde
   süreç başlatmaz ve hiçbir şey yazmaz (sırlar ortamdan okunur). Bu mod yayın
   sonrası duman testi ve olay müdahalesi içindir.
 - **CI:** `Yayın ön denetimi` işi `preflight --strict` sonrasında tatbikatı da
@@ -284,10 +283,10 @@ yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
 ## 30 Kasım 2026 — marka, alan adı ve ücretsiz erişim
 
 - **Marka:** Eski çalışma adı arayüzden, raporlardan ve belgelerden tamamen kaldırıldı.
-  Site adı **Harezmi MEK**; tarayıcı başlığı “Harezmi MEK · Mekanik Tesisat”, yönetici
-  paneli “Harezmi MEK · Yönetici Paneli”, üst çubuk rozeti “HAREZMİ MEK”. Rapor
+  Site adı **Harezmi MEP**; tarayıcı başlığı “Harezmi MEP · Mekanik · Elektrik · Tesisat”, yönetici
+  paneli “Harezmi MEP · Yönetici Paneli”, üst çubuk rozeti “HAREZMİ MEP”. Rapor
   üstbilgileri, PDF meta verisi ve masaüstü yapılandırması da aynı adı kullanır.
-- **Alan adı:** `harezmi.com.tr` (alternatif `harezmi.com`); TLS ters proxyde, oturum
+- **Alan adı:** `buildmepai.com` (`www` köke yönlenir); TLS ters proxyde, oturum
   doğrulama gateway katmanında sonlandırılır (bkz. “Alan adı ve TLS”).
 - **Resmî ama ücretsiz başlangıç:** `free` planı her zaman vardır (0 TL, varsayılan
   sekme başına ayda 3 rapor) ve panelden silinemez. Ücretli planlar isteğe bağlıdır;
@@ -312,7 +311,7 @@ yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
   Playwright 2/2, yük dumanı 80 istek/0 hata (83 rps), tasarım DOM testleri
   12/12 geçti. Ayrıntı: `YAYIN_DEGERLENDIRME.md` §8.3. Sürüm kontrolü §8.2'de kuruldu; LICENSE,
   alan adı satın alma/DNS, TLS + oturum gateway kurulumu, uzak CI ve ödeme adaptörü
-  hâlâ sahibinin kararını bekliyor (alan adı `harezmi.com.tr` olarak belirlendi).
+  hâlâ sahibinin kararını bekliyor (alan adı `buildmepai.com` olarak belirlendi).
 
 ## 30 Kasım 2026 — toparlama
 
@@ -332,7 +331,7 @@ yalnızca hesap/satın alma ve hukuki karar adımları kaldı.
   `full_regression.log` / `revision_test_results.json` kayıtları gitti).
   `agac_olustur.py` artık çıktıyı önce dosyaya yazıyor ve stdout'u UTF-8'e sabitliyor;
   cp1254 konsolunda emoji yüzünden düşmüyor.
-- **Açık kalan yayın kalemleri:** LICENSE seçimi, `harezmi.com.tr` için TLS
+- **Açık kalan yayın kalemleri:** LICENSE seçimi, `buildmepai.com` için TLS
   sertifikası ve ters proxy kurulumu, offsite yedek deposu (NAS/rclone) kurulumu,
   ödeme sağlayıcı adaptörü. Ayrıntılı liste `YAYIN_DEGERLENDIRME.md` §8.2'de.
 
@@ -436,7 +435,7 @@ Kurulum yeniden yapılacaksa `venv\Scripts\python.exe -m pip install -r requirem
 
 ### Alan adı ve TLS
 
-Yayın adresi **`https://harezmi.com.tr`** olarak seçildi; alternatif **`harezmi.com`**
+Yayın adresi **`https://buildmepai.com`** olarak seçildi; `www.buildmepai.com`
 kalıcı yönlendirme ile aynı hosta bağlanır. Üretim iki katmanlıdır, yalnızca TLS
 proxy'si yeterli değildir:
 
@@ -453,10 +452,10 @@ proxy'si yeterli değildir:
 Örnek Caddy (8080 oturum/gateway katmanı, 8000 uygulama):
 
 ```caddy
-harezmi.com {
-    redir https://harezmi.com.tr{uri} permanent
+www.buildmepai.com {
+    redir https://buildmepai.com{uri} permanent
 }
-harezmi.com.tr, www.harezmi.com.tr {
+buildmepai.com {
     encode zstd gzip
     reverse_proxy 127.0.0.1:8080
 }
@@ -465,7 +464,7 @@ harezmi.com.tr, www.harezmi.com.tr {
 nginx kullanıyorsanız yükleme sınırını uygulamanın 25 MB sınırının üstünde tutun
 (`client_max_body_size 32m;`), PDF/rapor uçları için `proxy_read_timeout 300s;`
 verin ve `proxy_set_header X-Forwarded-Proto $scheme;` ile şema bilgisini koruyun.
-`harezmi.com` için DNS'te A/AAAA kaydı tanımlayın; sertifika iki adı da kapsamalıdır.
+`www.buildmepai.com` için DNS'te A/CNAME kaydı tanımlayın; sertifika iki adı da kapsamalıdır.
 
 ### Docker (pilot)
 

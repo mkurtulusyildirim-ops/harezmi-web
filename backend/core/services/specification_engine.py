@@ -30,7 +30,7 @@ class SpecificationEngine:
             try:
                 basarili, mesaj = self.vectordb.belge_ekle(self.dosya_adi, metin)
                 if basarili:
-                    return True, f"'{self.dosya_adi}' başarıyla okundu ve Harezmi MEK hafızasına (VectorDB) kaydedildi. ({len(metin)} karakter)"
+                    return True, f"'{self.dosya_adi}' başarıyla okundu ve Harezmi MEP hafızasına (VectorDB) kaydedildi. ({len(metin)} karakter)"
                 else:
                     return False, f"Vektör kayıt hatası: {mesaj}"
             except Exception as e:
@@ -40,7 +40,7 @@ class SpecificationEngine:
             return False, f"Dosya okuma hatası: {str(e)}"
 
     def mek_ile_sorgula(self, soru):
-        """Harezmi MEK yapay zekâsına gitmeden önce, bu şartname ile ilgili en alakalı parçaları getirir."""
+        """Harezmi MEP yapay zekâsına gitmeden önce, bu şartname ile ilgili en alakalı parçaları getirir."""
         return self.vectordb.sorgula(soru)
 
     # ---------- ALTYAPI OKUYUCULAR ----------

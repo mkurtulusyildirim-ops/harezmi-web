@@ -1,6 +1,6 @@
 """Üçüncü taraf lisans envanteri ve uyum denetimi.
 
-Depodaki ``LICENSE`` tescilli (Harezmi MEK) bir yazılım lisansıdır. Ancak
+Depodaki ``LICENSE`` tescilli (Harezmi MEP) bir yazılım lisansıdır. Ancak
 ürün, üçüncü taraf paketleri **dağıtılmış bir imaj** olarak taşır; bu yüzden
 her bağımlılığın lisansı uyumluluk açısından kayda geçmelidir.
 

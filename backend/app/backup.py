@@ -40,7 +40,7 @@ from . import storage
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="MEK SQLite yedekleme aracı")
+    parser = argparse.ArgumentParser(description="MEP SQLite yedekleme aracı")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--create", action="store_true", help="Yeni yedek oluştur")
     group.add_argument("--status", action="store_true", help="Yedek durumunu göster")

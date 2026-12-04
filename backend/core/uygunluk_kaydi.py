@@ -106,7 +106,7 @@ def metin_uret() -> str:
     satir = []
     satir.append("# Uygunluk Kaydı")
     satir.append("")
-    satir.append(f"**Motor:** Harezmi MEK v{MOTOR_SURUMU} · hesap sözleşmesi "
+    satir.append(f"**Motor:** Harezmi MEP v{MOTOR_SURUMU} · hesap sözleşmesi "
                  f"v{SOZLESME_SURUMU}  ")
     satir.append(f"**Belge türü:** {BELGE_TURU_UYARISI}")
     satir.append("")

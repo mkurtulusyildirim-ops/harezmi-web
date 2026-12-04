@@ -1338,7 +1338,7 @@ class VrvRaporMotoru:
         </table>
 
         <div class="alt-bilgi">
-            Bu rapor <b>Harezmi MEK Mekanik Tesisat Programı</b> tarafından
+            Bu rapor <b>Harezmi MEP Mekanik · Elektrik · Tesisat Programı</b> tarafından
             otomatik üretilmiştir.<br>
             Tarih: {tarih} • Sürüm: v3.7 • Sayfa {{{{PAGE}}}}
         </div>

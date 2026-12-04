@@ -230,7 +230,7 @@ def durum_sayaci(kodlar=()) -> dict:
 def motor_kunyesi(ek_bilgi: dict | None = None) -> dict:
     """Rapor künyesi: motor sürümü, sözleşme sürümü, standart baskıları, belge türü."""
     kunye = dict(
-        motor="Harezmi MEK",
+        motor="Harezmi MEP",
         motor_surumu=MOTOR_SURUMU,
         sozlesme_surumu=SOZLESME_SURUMU,
         uretim_zamani=datetime.now().strftime("%d.%m.%Y %H:%M"),
@@ -248,7 +248,7 @@ def kunye_satirlari(kodlar=()) -> list[tuple[str, str]]:
     secili = [s for s in secili if s["durum"] in ("uygulanir", "kismi")]
     ozet = "; ".join(f'{s["kod"]} ({s["baski"]})' for s in secili if s["baski"]) or "Belirtilmedi"
     return [
-        ("Hesap motoru", f"Harezmi MEK motor v{MOTOR_SURUMU} (sözleşme {SOZLESME_SURUMU})"),
+        ("Hesap motoru", f"Harezmi MEP motor v{MOTOR_SURUMU} (sözleşme {SOZLESME_SURUMU})"),
         ("Standart baskıları", ozet),
         ("Belge türü", BELGE_TURU_UYARISI),
     ]

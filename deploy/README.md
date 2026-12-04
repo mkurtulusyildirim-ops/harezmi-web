@@ -32,25 +32,22 @@ TLS sonlandırma ve kimlik doğrulama. Uygulamanın kendi oturum katmanı yoktur
 
 ## 2. DNS
 
-Uygulama **kök alan adında** yayınlanır (`HAREZMI_DOMAIN=harezmi.com.tr`; `app.`
+Uygulama **kök alan adında** yayınlanır (`HAREZMI_DOMAIN=buildmepai.com`; `app.`
 gibi bir ön ek yok). Alan adı kayıt sağlayıcınızda:
 
 | Kayıt | Ad | Değer |
 |---|---|---|
-| A | `harezmi.com.tr` | VPS'in IPv4 adresi |
-| CNAME | `www` | Tanıtım sayfasının adresi (ör. GitHub Pages) — isteğe bağlı |
+| A | `buildmepai.com` | VPS'in IPv4 adresi |
+| A veya CNAME | `www` | Aynı VPS (veya `www` → kök yönlendirmesi) — isteğe bağlı |
 
-**Dikkat:** `harezmi.com.tr` şu an GitHub Pages IP'lerine
-(`185.199.108.153`, `185.199.109.153`) bakıyorsa tanıtım sayfası kökte duruyor
-demektir. Kök A kaydını VPS'e çevirdiğinizde tanıtım sayfasını `www`'ye taşıyın
-(GitHub Pages'te `www` için CNAME kullanın). Aynı adres hem tanıtım sayfası hem
-uygulama olamaz.
+Yayın için **yalnızca kök A kaydı** yeterlidir; `www`'yi kullanmayacaksanız hiç
+tanımlamayın (tanımsız kayıt tarayıcıda hata verir, uygulamayı etkilemez).
 
-`www.harezmi.com.tr`'yi de uygulamaya yönlendirmek isterseniz Caddyfile'daki site
+`www.buildmepai.com`'yi de uygulamaya bağlamak isterseniz Caddyfile'daki site
 adresine ekleyin — sertifika o ad için de alınır:
 
 ```caddy
-{$HAREZMI_DOMAIN:harezmi.com.tr}, www.{$HAREZMI_DOMAIN:harezmi.com.tr} {
+{$HAREZMI_DOMAIN:buildmepai.com}, www.{$HAREZMI_DOMAIN:buildmepai.com} {
 ```
 
 ## 3. Uygulamayı hazırla
@@ -68,7 +65,7 @@ HAREZMI_GATEWAY_SECRET=<64 hex>       # python -c "import secrets;print(secrets.
 HAREZMI_BACKUP_ENCRYPTION=required
 HAREZMI_BACKUP_PASSPHRASE=<en az 16 karakter; parola yöneticisinde saklayın>
 MEK_ADMIN_USERS=<temel kimlik doğrulama kullanıcı adı>
-HAREZMI_DOMAIN=harezmi.com.tr
+HAREZMI_DOMAIN=buildmepai.com
 HAREZMI_ACME_EMAIL=<izlenen e-posta>
 HAREZMI_BASIC_AUTH=<kullanıcı adı> $$2a$$14$$<bcrypt hash>
 ```
@@ -145,11 +142,11 @@ docker compose --env-file .env.production \
 Doğrulama:
 
 ```bash
-curl -fsS https://harezmi.com.tr/healthz     # {"status":"ok",...}
-curl -fsS https://harezmi.com.tr/readyz      # backups.encryption.active=true
-curl -s -o /dev/null -w '%{http_code}\n' https://harezmi.com.tr/   # 401
+curl -fsS https://buildmepai.com/healthz     # {"status":"ok",...}
+curl -fsS https://buildmepai.com/readyz      # backups.encryption.active=true
+curl -s -o /dev/null -w '%{http_code}\n' https://buildmepai.com/   # 401
 curl -s -u "$KULLANICI:$PANEL_PAROLA" -o /dev/null -w '%{http_code}\n' \
-     https://harezmi.com.tr/                 # 200
+     https://buildmepai.com/                 # 200
 ```
 
 `/healthz`, `/readyz` ve `/api/health` bilerek kimliksizdir (izleme içindir).

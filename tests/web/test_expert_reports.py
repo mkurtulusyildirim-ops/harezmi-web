@@ -72,7 +72,7 @@ class ExpertReports(unittest.TestCase):
                     self.assertEqual(engine, "hakedis:emlak-konut")
                     self.assertIn("HAKEDİŞ RAPORU", text)
                     continue
-                self.assertIn("HAREZMI MEK", text)
+                self.assertIn("HAREZMI MEP", text)
                 self.assertIn(self.project["name"], text)
                 self.assertTrue("Girdiler" in text or "GİRDİ" in text or "GIRDI" in text)
 
@@ -103,7 +103,7 @@ class ExpertReports(unittest.TestCase):
                 pdf = PdfReader(io.BytesIO(yanit.content))
                 self.assertGreaterEqual(len(pdf.pages), 2)
                 metin = "".join(sayfa.extract_text() or "" for sayfa in pdf.pages)
-                self.assertIn("HAREZMI MEK", metin)
+                self.assertIn("HAREZMI MEP", metin)
                 self.assertIn(standart, metin)
 
 
